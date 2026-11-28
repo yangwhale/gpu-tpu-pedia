@@ -50,7 +50,6 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 ⚠️ 公开版模型卡的注意力带一个稀疏索引器（Gated DSA）；我们测的训练配置没有它，讲结构时别混。
 """
 import glob
-import hashlib
 import io
 import os
 import re
@@ -1842,29 +1841,13 @@ for _n, _svg in _NUM_LOCK:
     assert _n in _g, "%s 里没有 %s —— 图脚本改了，正文没跟上" % (_svg, _n)
     assert _n in _html.split("<svg")[0] + re.sub(r"<svg.*?</svg>", "", _html, flags=re.S), "正文里已经没有 %s 了" % _n
 
-# ── 公开仓库闸门兜底：源码与产物里不许出现内部名字。禁词表本身也不能明文写在公开源码里，只存 sha256 前 12 位和长度。──
-_BANNED = [("3a7294dc5c49", 2), ("53874092e000", 2), ("b45053721868", 4), ("2598017b372b", 4), ("9497e96fc92b", 3),
-           ("74f420e96d51", 3), ("fb49d6d5dd71", 7), ("f79644f62819", 7), ("a18c34e127fa", 3),
-           ("8592ab01b75b", 3), ("5c58c51f38f6", 8), ("f4e7da629ad0", 8), ("6054497e09b0", 1), ("63fa3d0b91e7", 2),
-           ("7853225b8ee4", 2), ("216016a8050f", 5), ("4318e97256ef", 8), ("9546ad4ce952", 3),
-           ("ad47da509d1d", 4), ("92b5a20f4e7f", 9), ("eee12f70990b", 6), ("83c44f39a468", 10), ("f3cc87f78b21", 10),
-           ("c68c12825750", 5), ("a943248acb23", 5), ("ed7ff478078e", 9), ("858a712a58d8", 18), ("bce15bacb0b2", 8),
-           ("26f7540d0c46", 7), ("06366e74a9cd", 7)]
-
-
-def _banned_hits(text):
-    hits = set()
-    for n in sorted({n for _h, n in _BANNED}):
-        want = {h for h, k in _BANNED if k == n}
-        for k in range(len(text) - n + 1):
-            if hashlib.sha256(text[k:k + n].encode("utf-8")).hexdigest()[:12] in want:
-                hits.add(text[k:k + n])
-    return hits
-
+# ── 公开仓库闸门兜底：源码与产物里不许出现内部名字。禁词表在仓库外的私有文件里（见 course_banned.py），
+#    公开源码里连哈希都不放 —— 短词的哈希能被反推（2026-11-28 改）。──
+import course_banned  # noqa: E402
 
 _SRC = "\n".join(io.open(_f, encoding="utf-8").read() for _f in sorted(glob.glob(os.path.join(HERE, "topic08b*")) + glob.glob(os.path.join(HERE, "manim", "topic08b*"))))
 _MC_URL = "https://huggingface.co/tencent/Hy4"   # 只为公开模型卡链接放行（11-22 定：可点名公开的 Hy4；客户相关词照拦）
-_hits = _banned_hits(_SRC.replace(_MC_URL, "")) | _banned_hits(_html.replace(_MC_URL, ""))
+_hits = course_banned.find("topic08b", _SRC.replace(_MC_URL, ""), _html.replace(_MC_URL, ""))   # None ＝ CI 里跳过（它自己会打提示）
 assert not _hits, "源码或产物里出现了禁词（%d 处）%s" % (len(_hits), os.environ.get("T8B_SHOWBAN") and _hits or "")
 # 当晚的时间词不许出现；切片规模只许写我们自己测过的 64 片、128 片（不推测生产规模）。客户相关词由上面的禁词表拦。（11-22 改）
 _LAYER_PATS = [r"(?<![\d.])\d+\s*片(?!上)", "\u4eca\u665a"]

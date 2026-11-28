@@ -2513,22 +2513,15 @@ for _n, _svg in _NUM_LOCK:
 for _n in ("1,950", "0.033", "3.45", "1.235", "0.127", "17.1", "2.07e-2"):
     assert _n in _numsub(BODY), "正文里已经没有 %s 了 —— 从 _NUM_LOCK 里删掉这一条" % _n
 # 公开仓库闸门的一道兜底：源码里不许出现内部名字（闸门只挡产物，源码本身也公开）。
-#   ⛔ 禁词表本身也不能明文写在公开源码里，所以只存 sha256 前 12 位和长度，滑窗比对。
-import hashlib  # noqa: E402
-_BANNED = [("850ca8e0ec3f", 5), ("5c58c51f38f6", 8), ("7853225b8ee4", 2), ("53874092e000", 2),
-           ("1637f2d1f2f6", 10), ("e134c033e88f", 7), ("f09761d7a79c", 12), ("c68c12825750", 5)]
+#   ⛔ 禁词表在仓库外的私有文件里（见 course_banned.py），这里连哈希都不放 —— 短词的哈希能被反推。
+import course_banned  # noqa: E402
 import glob  # noqa: E402
 _SRC = "\n".join(io.open(_f, encoding="utf-8").read() for _f in sorted(glob.glob(os.path.join(HERE, "topic08*")) + glob.glob(os.path.join(HERE, "manim", "topic08-anim-*.py"))))
 # 唯一的例外：公开版仓库钉在完整 sha 上的链接（只认这一个前缀；源码里拼成 PUB_REPO 也一并认）
 _SRC = _SRC.replace('PUB_REPO = "https://github.com/yangwhale/" + "jan" + "us"', "")
 _SRC = _SRC.replace("yangwhale/" + "jan" + "us", "")   # 讲义里写仓库全名的地方（只认 owner/仓库 这一个全名）
-_hits = set()
-for _n in sorted({n for _h, n in _BANNED}):
-    _want = {h for h, n in _BANNED if n == _n}
-    for _k in range(len(_SRC) - _n + 1):
-        if hashlib.sha256(_SRC[_k:_k + _n].encode("utf-8")).hexdigest()[:12] in _want:
-            _hits.add(_SRC[_k:_k + _n])
-assert not _hits, "源码里出现了禁词（%d 处）%s" % (len(_hits), os.environ.get("T8_SHOWBAN") and _hits or "")
+_hits = course_banned.find("topic08", _SRC)   # None ＝ CI 里没有私有表、这一项跳过（它自己会打提示）
+assert not _hits, "源码里出现了禁词（%d 处）%s" % (len(_hits), os.environ.get("T8_SHOWBAN") and _hits or "")  # 跳过时 _hits 是 None，这句不触发
 _html = P.add_figonly_toggle(_html)
 # ⭐ 2026-11-16 负责人：专题八课件默认折叠（投屏用）。共用基元默认展开不动，只在这一页改；
 #   存储键换个名字，之前在浏览器里点出来的「展开」不再沿用。
