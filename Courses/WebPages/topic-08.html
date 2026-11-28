@@ -912,7 +912,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="chips">
     <span class="chip">前置 <a href="topic-02.html#s3">专题二 §3</a>（硬件）、专题四 <a href="topic-04.html#s3-2">§3.2</a>／<a href="topic-04.html#s3-3b">§3.3b</a>（混合精度、Adam）、专题五 <a href="topic-05.html#s1-3">§1.3</a>／<a href="topic-05.html#s2-3">§2.3</a>（集合通信、FSDP）；浮点格式 <a href="#s5-1">§5.1</a> 现讲</span>
     <span class="chip">口径 <b>截至 2026-11</b></span>
-    <span class="chip">⏱ <b>照稿约 56 分钟</b>（一次课）</span>
+    <span class="chip">⏱ <b>照稿约 57 分钟</b>（一次课）</span>
   </div>
   <div class="toolbox">🧰 <b>配套开源工具</b>：本课讲的分级检查、噪声尺子、R 比判定和两侧统一的抓数格式，都在这个仓库里实现；混元 3 和第二次迁移的配置、结果和对齐报告也在里面，课上提到的脚本和结果文件都能点过去看；第三次迁移的记录还没公开。
     <a href="https://github.com/yangwhale/janus" target="_blank" rel="noopener">github.com/yangwhale/janus</a></div>
@@ -935,8 +935,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
 <div class="wrap" id="found">
 <div class="foundbox">
-  <div class="ft">开场：真正查清的 18 处</div>
-  <p class="fnote" style="margin:4px 0 6px">读法：先只看左边的分组标题。R：离 FP64 的距离之比（<a href="#s4-2">§4.2</a>）；r：曲线上的差 ÷ GPU 自己的噪声上限，超过 2 判不过（<a href="#s3-3">§3.3</a>）；格：末位差几格（<a href="#s5-5">§5.5</a> 折叠）。</p>
+  <div class="ft">开场：真正查清的 18 处<span class="fnote" style="float:right;font-weight:400;margin:0;padding-top:4px">读法：先只看浅蓝底的分组标题。R：离 FP64 的距离之比（<a href="#s4-2">§4.2</a>）；r：曲线上的差 ÷ GPU 自己的噪声上限，超过 2 判不过（<a href="#s3-3">§3.3</a>）；格：末位差几格（<a href="#s5-5">§5.5</a> 折叠）。</span></div>
   <table class="t9 ftab"><thead><tr><th>查出来的现象</th><th>影响多大</th><th>在哪讲</th></tr></thead><tbody>
 <tr class="fgrp"><td colspan="3"><b>写的，不是生效的</b>　<span>3 处</span></td></tr>
 <tr><td>权重衰减：GPU 框架模板里两个默认值分了家，优化器写 0.1、调度器写 0.033，调度器每步覆盖</td><td class="fimp">实际生效 0.033，0.1 一步没用上<details class="fmore"><summary>…</summary>：差 3 倍；GPU↔TPU 曲线上看不出</details></td><td><a href="#s2-3">§2.3</a></td></tr>
@@ -1046,7 +1045,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s1-2">1.2　那拿什么当尺子：GPU 自己跟自己的差</h3>
   <p>GPU 上跑出来的标准答案叫 <b>golden</b>。同样设置的 GPU 再多跑几次，两两配对，每对算同样的统计量，取绝对值最大的那个，叫噪声上限 <b>N</b>，正负对称。拿它当尺子。</p>
-  <p>道理一句话：如果 TPU 只是换了加法顺序，它跟 GPU 的差，应当跟 GPU 两次重跑之间的差一样大；比这个大，就是真有东西不一样。凭什么一样大：GPU 重跑只差原子加的先后，TPU 是每次矩阵乘都换了切块，两种扰动都很小，可会一步步放大。在默认配置上实测过：只给一处权重（第 0 层注意力输出投影）乘 1＋1e-6，一千步后跟 GPU 重跑的散布同一量级。所以一样大也不算完，能区分的只有一直偏向一边的系统方向。</p>
+  <p>道理一句话：如果 TPU 只是换了加法顺序，它跟 GPU 的差，应当跟 GPU 两次重跑之间的差一样大；比这个大，就是真有东西不一样。凭什么一样大：GPU 重跑只差原子加的先后，TPU 是每次矩阵乘都换了切块，两种扰动都很小，可会一步步放大。在 GPU 全程 FP32 的精确轨迹上（不重算配置）实测过：只给一处权重（第 0 层注意力输出投影）乘 1＋1e-6，一千步后跟 GPU 重跑的散布同一量级。所以一样大也不算完，能区分的只有一直偏向一边的系统方向。</p>
   <details class="foldfig"><summary><b>这条实测只在默认配置上成立</b></summary><p>换到生产 golden 那套配置、按带符号均值量，1e-6 的扰动要几百步才分开，一千步后的差比 GPU 重跑的散布小约 18 倍；拿它当尺子会比真实执行噪声严一个数量级（对齐记录混元 3 goldens.md 注 17）。</p></details>
 <figure class="fbox fwide" id="fig-ruler"><svg viewBox="0 0 1400 476" width="100%" role="img" aria-label="横轴是第 301 到 1000 步 loss 逐步相对差的带符号均值，以第一份 GPU 运行为基线。灰色带以 0 为中心、正负对称，从 −N 到 ＋N，N ＝ 6.76e-5：10 份同设置的 GPU 运行两两配对 45 对，每对算同样的带符号均值，取绝对值最大的那个。浅灰小点是 10 份各自对第一份的读数，只给人看。TPU 三种跑法落在 −1.66e-4、−1.35e-4、−1.03e-4，全在带外，分别是 N 的 2.45、2.00、1.53 倍。"><defs><marker id="ah-202124" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#202124"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">尺子：不问 TPU 跟 GPU 差多少，问它比 GPU 自己跟自己差得多不多</text>
@@ -1232,7 +1231,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li><b>R</b>：被测离 FP64 的距离 ÷ 参照离 FP64 的距离；≤ 1.2 记「换了顺序」，更大记「丢了精度」（<a href="#s4-2">§4.2</a>）。</li>
     <li><b>尺子、刻度</b>：拿来比的那把叫尺子：多步曲线上是噪声上限 N，第 1 步逐张量上是 GPU 几份重跑两两的最大差（混元 3 三份；第二次迁移 GPU 搬 TPU 现行至少六份，TPU 自比仍是三份）；「刻度」只指 FP32 记录值的分辨率（例如混元 3 的参数范数在 3042 附近一格约 2.44e-4）。</li>
     <li><b>留一法</b>：轮流拿一份 GPU 重跑当被测、一份当参照，用被测以外的几份（含参照）两两当尺子，看纯噪声按同一套判法能拿几分（<a href="#s3-4">§3.4</a>）。</li>
-    <li><b>定责</b>：查清一处差来自哪一边、为什么；第 1 步靠对 FP64 的 R 比，分「换了顺序」和「丢了精度」（<a href="#s4-2">§4.2</a>）。签字卡③要的定责比第四节的 R 门槛更严：只认 TPU 离 FP64 不比 GPU 远，或开最高精度后差降下来；R 超过 1.2 只是查清了「TPU 丢了精度」，还不满足③（<a href="#s10-5">§10.5</a>）。</li>
+    <li><b>定责</b>：查清一处差来自哪一边、为什么；第 1 步靠对 FP64 的 R 比，分「换了顺序」和「丢了精度」（<a href="#s4-2">§4.2</a>）。签字卡③要的定责比第四节的 R 门槛更严：只认 TPU 离 FP64 不比 GPU 远，或开最高精度后差降下来；R 超过 1.2 只是查清了「TPU 丢了精度」，不算③满足；混元 3 一部分张量卡在这，③记待定（待验收方拍板，<a href="#s10-5">§10.5</a>）。</li>
     <li><b>程序指纹</b>：编译后的整份程序去掉元数据、名字按出现顺序重新编号以后的哈希。比的是优化后的 HLO 文本，只影响后端代码生成的开关不一定出现在里面，所以编译开关和运行库也要相同：这时指纹一样就说明程序没改，日常回归不用再跑；这份程序自己复跑能不能逐位，另外要验（<a href="#s10-3">§10.3</a>）。</li>
     <li><b>写栅栏</b>：内核发出一笔写以后，等它真正写进目的地再往下走；只等「源读完了」不算（<a href="#s10-3">§10.3</a>）。</li>
     <li><b>SparseCore</b>：TPU 芯片上的专用小核（<a href="topic-02.html#s3">专题二 §3</a>），官方定位是加速嵌入查表这类稀疏计算（Google Cloud TPU 文档）；本课用到两处：集合通信可以卸载给它；v7x 上有一处累加也交给了它（<a href="#s8-6">§8.6</a>）。</li>
@@ -9631,7 +9630,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </svg><figcaption><b>红柱是 GPU 的张量核，误差约是 TPU 那根的十七倍（对数刻度，看着只长一截）。</b><span class="capmore"><br><em>三根柱是同一批数据，参照是各自 logits 在 FP64 里重算的结果；绿柱是 TPU 精确配置，当「准」的刻度。跟前后的 6.5e-4 口径不同：那个只算矩阵乘。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测：三根柱都是 golden 第 1 步、第 0 号卡第 0 个微批；参照是各自的 logits 在 FP64 里算 softmax 减 onehot、再乘 BF16 输出层权重。TPU 两根是同一批输入的输出头回放（另一台 v5p 回放同一批读 −2.4e-5）。</p>
 <p>📌 另一组抓下来的生产张量（第 1 步）把 GPU 拆成两段：交叉熵反向 ＋2.7e-6，矩阵乘 −6.51e-4，所以偏差在矩阵乘；同一组张量上 dgrad 换 FP32、真关 TF32 是 −1.7e-6，没关 TF32 的那一版 −8.08e-4，比 BF16 还差 —— 一度被当成「精确」参照（第十节坑表）。第 100 步 GPU 矩阵乘 −6.10e-4，TPU −7.4e-5。</p>
 <p>📌 求和越长偏得越多（K 从 16,384 到整张词表）另成一张图，在本节折叠里。</p></details></figure>
-  <p>红柱就是开头那张卡里的 dH：GPU 在张量核上沿 12 万的词表做这次求和，结果系统地朝零截了一点（推断是 <a href="#s5-2">§5.2</a> 的抹零），落在「所有 logits 一起升降」这个方向上。这个读数复核过：同一张卡离线重做逐位相同，换掉两种可能的干扰，读数也不变（口径和两处干扰见下面折叠）。TPU 这次为什么准没查，别读成两家硬件精度的高低。</p>
+  <p>红柱就是开头那张卡里的 dH：GPU 在张量核上沿 12 万的词表做这次求和，结果系统地朝零截了一点（推断是 <a href="#s5-2">§5.2</a> 的抹零），落在「所有 logits 一起升降」这个方向上。这个读数复核过：同一张卡离线重做逐位相同，换掉两种可能的干扰，读数几乎不变（口径和两处干扰见下面折叠）。TPU 这次为什么准没查，别读成两家硬件精度的高低。</p>
   <details class="foldfig"><summary><b>这一环哪部分是实测、哪部分是推断；一度判反的那一版</b>（图：求和越长偏得越多）</summary>
 <figure class="fbox fwide" id="fig-headk"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="拿真实的输出头张量，把词表行随机打乱后取 K 行，K 从 16,384 到 120,832（整张词表），沿「所有 logits 一起动」方向的误差从 6.9e-5 涨到 6.5e-4；横纵都是对数刻度。"><defs><marker id="ah-202124" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#202124"/></marker><marker id="ah-5f6368" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#5f6368"/></marker><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">求和越长，偏得越多：K 从 16,384 起</text>
@@ -11720,7 +11719,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   </ul>
   </details>
   <p><b>收尾：上卡验证。</b>还是两头验证那一招：GPU 上把 A、B 拆成三处照 TPU 改，看 GPU 自己长不长出尾巴；TPU 上在对齐配置之上补上，看尾巴下不下去。</p>
-<figure class="fbox fwide" id="fig-verify"><svg viewBox="0 0 1400 616" width="100%" role="img" aria-label="上卡两头验证。左块 GPU 一头：在 GPU 上把候选照 TPU 改，看 GPU 自己长不长出尾巴。注意力输入那处单开 ＋3.0e-6，p 0.021；跟 MoE 输入那处一起开只剩 ＋1.9e-7，p 0.87；每个微批的 dW −3.8e-7，p 0.73。右块 TPU 一头：在对齐配置之上补上，看尾巴下不下去。对齐配置 6 份 ＋6.9e-6；补注意力输入那处 ＋6.1e-6，p 0.67；注意力加 MoE 输入 ＋5.3e-6，p 0.37，都分不开。A 两头都没坐实，B 在 GPU 一头就排除了；C 前向几处后来在 TPU 上补了，也不是。注意力输入那处单开 p 0.021 不算：两处合开就没了，TPU 一头补上也不动。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-5f6368" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#5f6368"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-verify"><svg viewBox="0 0 1400 616" width="100%" role="img" aria-label="上卡两头验证。左块 GPU 一头：在 GPU 上把候选照 TPU 改，看 GPU 自己长不长出尾巴。注意力输入那处单开 ＋3.0e-6，p 0.021；跟 MoE 输入那处一起开只剩 ＋1.9e-7，p 0.87；每个微批的 dW −3.8e-7，p 0.73。右块 TPU 一头：在对齐配置之上补上，看尾巴下不下去。对齐配置 6 份 ＋6.9e-6；补注意力输入那处 ＋6.1e-6，p 0.67；注意力加 MoE 输入 ＋5.3e-6，p 0.37，都分不开。A 两头都没坐实，B 在 GPU 一头就排除了；前向几处后来在 TPU 上补了，也不是。注意力输入那处单开 p 0.021 不算：两处合开就没了，TPU 一头补上也不动。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-5f6368" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#5f6368"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">两头验证：A、B 两类都没坐实</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">第二次迁移，小尺寸，第 551–1000 步主 loss 偏差，每点一份运行，横线是均值</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
@@ -11833,7 +11832,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svglbl" x="20" y="569" fill="#b06000" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">清单是候选，不是结论：A 两头都没坐实，B 在 GPU 一头已排除；前向几处后来在 TPU 一头补过，也不是</tspan></text>
 </svg><figcaption><b>左边改了一处的格子都没稳稳长出尾巴；右边补上的两格跟对齐配置一样高。</b><span class="capmore"><br><em>每点一份运行；实测；判读来自对齐记录。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测（第二次迁移，小尺寸，1000 步，每格 4 份）：第 551–1000 步主 loss 的带符号均值。左块 B200×8，改了一处的格子对 GPU 16 份均值，GPU 自己那格是每份对其余 15 份，p 对 GPU 自己；右块 TPU v5p 8 设备，对 GPU 16 份均值，p 对对齐配置 6 份。「注意力输入」：q、kv 下投影和输出门三份梯度合流；「MoE 输入」：路由、共享专家、路由专家三份梯度合流；「每微批 dW」：每个微批的权重梯度。</p>
 <p>📌 p 值（只当方向性证据）：A · 注意力输入 p 0.021，合开就没了；A · MoE 输入 p 0.47；A · 两处一起 p 0.87；B · 每微批 dW p 0.73；＋补 A · 注意力输入 p 0.67；＋补 A · 两处 p 0.37。</p>
-<p>⚠️ 判读来自对齐记录。之后又验了两批：C 前向几处在 TPU 上补（4 份，＋5.5e-6，对对齐配置 p 0.42）；扫描看不到的注意力内核四处在 GPU 上照 TPU 改（四处全开 ＋2.0e-6，复现不出 TPU 的 ＋6.95e-6）。都不是。剩累加顺序没查；这条线暂停，残余约 ＋7e-6 未定责。</p></details></figure>
+<p>⚠️ 判读来自对齐记录。之后又验了两批：前向几处在 TPU 上补（4 份，＋5.5e-6，对对齐配置 p 0.42）；扫描看不到的注意力内核四处在 GPU 上照 TPU 改（四处全开 ＋2.0e-6，复现不出 TPU 的 ＋6.95e-6）。都不是。剩累加顺序没查；这条线暂停，残余约 ＋7e-6 未定责。</p></details></figure>
   <p>都没坐实：A 两头都没对上，B 在 GPU 一头就排除了；只剩累加顺序没查，这条线暂停，残余约 ＋7e-6 没定责。</p>
   <div class="note ok" style="border-left:6px solid #e8710a"><span class="t">这一节最想让你带走的一招：编一次、扫一遍</span>
   <p>以后碰到这类差，别一处处猜：代码里的往返（FP32 → BF16 → FP32）不改数学，写它的人想的是 <b>这里要舍</b>，可 XLA 不保证舍；把整个训练步离线编译一次（不用上卡），列出写了往返、芯片指令里却没舍的地方。<b>清单是候选，不是结论</b>：每一类还要两头验证（GPU 照 TPU 改看长不长出差，TPU 照 GPU 补看差下不下去）才算数；它也只找得到「写了舍、被省掉」这一类。</p>
@@ -13623,9 +13622,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="note"><span class="t">签字卡：三条都满足，才能说「对齐了」</span>
   ① 地基逐位、两边可复现：L0 全部逐位；TPU 同一份程序复跑逐位（<a href="#s10-3">§10.3</a>）。<br>
   ② 用噪声判的检查全过、没有方向性偏移（本课做法：看带符号均值，同一改动几种跑法是不是都偏同一边）；待定不能直接签，先加参照重判。<br>
-  ③ 超线的都已对 FP64 定责：TPU 离 FP64 不比 GPU 远，或开最高精度后差降下来。<b>第③条不替代第②条</b>：噪声判不过的，定责只说明原因，第②条仍记不满足，接不接受由验收方决定。</div>
+  ③ 超线的都已对 FP64 定责：TPU 离 FP64 不比 GPU 远，或开最高精度后差降下来。<b>第③条不替代第②条</b>：噪声判不过的，定责只说明原因，第②条仍记不满足，接不接受由验收方决定。<br>
+  <em>签字范围：截 4 层、单切片、这份运行库；多切片没测。</em></div>
   <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/reference/principles.md">代码：签字原则（「什么时候能签字」一节）</a></p>
-  <p>照这张卡，混元 3 现在还不能说对齐了：复跑那格在 v5p 上只有间接证据（验收程序本身没复跑过）；噪声那格不满足（那格指第 1 步整步梯度，不是一千步曲线：曲线全过，第 1 步整步梯度用噪声判不过，机理查到）；定责那格待定，一部分张量 R 还没压到 1.2（<a href="#s9-5">§9.5</a> 折叠）。第二次迁移小尺寸九项过八项，也还没签；第三次迁移的记录没公开，这里不报。<b>方法灵不灵和签没签字是两件事</b>：方法看能不能抓到已知的错、放过无害的改动，签字看的是这一个模型、这一份配置。</p>
+  <p>照这张卡，混元 3 现在还不能说对齐了：复跑那格在 v5p 上只有间接证据（验收程序本身没复跑过）；噪声那格不满足（卡在第 1 步整步梯度，一千步曲线对修好的 golden 全过；第 1 步整步梯度用噪声判不过，机理查到）；定责那格待定，一部分张量 R 还没压到 1.2（<a href="#s9-5">§9.5</a> 折叠）。第二次迁移小尺寸九项过八项，也还没签；第三次迁移的记录没公开，这里不报。<b>方法灵不灵和签没签字是两件事</b>：方法看能不能抓到已知的错、放过无害的改动，签字看的是这一个模型、这一份配置。</p>
   <div class="note"><span class="t">这门课带走的三句话</span>
   <b>一、拿 GPU 自己的重跑当尺子</b>：TPU 跟 GPU 的差，不能比 GPU 自己跟自己的差大；超了就查到底是谁的差，当参照的那份也要查。<br>
   <b>二、超了就对 FP64 定责</b>：离真值的距离是 GPU 的 1.2 倍以上才是丢了精度，找到多舍的那一步；没变远就只是换了加法顺序，不修。<br>
