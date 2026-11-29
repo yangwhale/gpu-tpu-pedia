@@ -71,7 +71,7 @@ def fig_init():
     def col(v):
         return PAL[min(4, int(v * 5))]
     f = Fig(W, "示意：一块 4 乘 8 的初始权重，同一个随机种子。左边按切分各自生成：每个设备只按自己那一份的局部位置出随机数，"
-               "切法甲按行切成 4 份、切法乙按列切成 4 份，拼起来的整块不一样，第 0 步 loss 就差 %s。"
+               "切法一按行切成 4 份、切法二按列切成 4 份，拼起来的整块不一样，第 0 步 loss 就差 %s。"
                "右边按全局位置生成，跟怎么切无关，两种切法拼出来是同一块，第 0 步、第 1 步 loss 逐位相同。" % N.INIT_RBG_D_T)
     y0 = f.header("第 0 步就不同：差在初始权重怎么生成，不在计算",
                   "每一格 ＝ 一个初始权重值，颜色深浅 ＝ 值的大小（示意）；粗框 ＝ 一个设备分到的那一份",
@@ -99,7 +99,7 @@ def fig_init():
     for k, (title, mode, losses, c2, verdict) in enumerate(cols):
         X = 60 + k * 680
         f.t(X, py + 50, title, INK, True, 16)
-        for j, (sp, lab) in enumerate((("row", "切法甲（按行切 4 份）"), ("col", "切法乙（按列切 4 份）"))):
+        for j, (sp, lab) in enumerate((("row", "切法一（按行切 4 份）"), ("col", "切法二（按列切 4 份）"))):
             gx = X + j * 300
             f.t(gx, py + 82, lab, GY, True, 13)
             grid(gx, py + 94, mode, sp)

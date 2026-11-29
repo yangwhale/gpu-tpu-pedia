@@ -1490,14 +1490,14 @@ for _n, _svg in _NUM_LOCK:
 import course_banned  # noqa: E402
 
 _SRC = "\n".join(io.open(_f, encoding="utf-8").read() for _f in sorted(glob.glob(os.path.join(HERE, "topic08b*")) + glob.glob(os.path.join(HERE, "manim", "topic08b*"))))
-_MC_URL = "https://huggingface.co/tencent/Hy4"   # 只为公开模型卡链接放行（11-22 定：可点名公开的 Hy4；客户相关词照拦）
+_MC_URL = "https://huggingface.co/tencent/Hy4"   # 只为公开模型卡链接放行（11-22 定：可点名公开的 Hy4）
 _hits = course_banned.find("topic08b", _SRC.replace(_MC_URL, ""), _html.replace(_MC_URL, ""))   # None ＝ CI 里跳过（它自己会打提示）
 assert not _hits, "源码或产物里出现了禁词（%d 处）%s" % (len(_hits), os.environ.get("T8B_SHOWBAN") and _hits or "")
-# 当晚的时间词不许出现；切片规模只许写我们自己测过的 64 片、128 片（不推测生产规模）。客户相关词由上面的禁词表拦。（11-22 改）
-_LAYER_PATS = [r"(?<![\d.])\d+\s*片(?!上)", "\u4eca\u665a"]
+# 写稿那晚的时间词不许出现；切片规模只许写我们自己测过的规模（不推测生产规模）。客户相关词由上面的禁词表拦。（11-22 改）
+_LAYER_PATS = [r"(?<![\d.])\d+\s*片(?!上)", "\u4eca\u665a", "\u5f53\u665a", "\u901a\u5bb5"]   # 11-29 加后两个时间词
 _lay = [(p, m.group(0)) for p in _LAYER_PATS for m in re.finditer(p, re.sub(r"<svg.*?</svg>", "", _SRC + _html, flags=re.S) + "".join(re.findall(r"<text[^>]*>[^<]*</text>", _html)))]
 _lay = [x for x in _lay if re.sub(r"\s", "", x[1]) not in ("64片", "128片", "256片", "512片", "1024片")]   # 256／512／1024 片是第十三节实测过的放大读数（11-29 加）
-assert not _lay, "出现了没测过的切片规模／写稿当晚的说法：%s" % _lay[:8]
+assert not _lay, "出现了没测过的切片规模／写稿那晚的说法：%s" % _lay[:8]
 
 _html = P.add_figonly_toggle(_html)
 # 照专题八：课件默认折叠（投屏用），只在这一页改
