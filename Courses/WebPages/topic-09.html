@@ -1224,7 +1224,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <tr><td>原样跑（短文 12.743 秒），主核 59.3% 在等通信，大半是专家权重收发</td><td class="fimp">换成专家并行那一刀 −45.4%</td><td><a href="#s三">第三节 · 站 1</a></td></tr>
 <tr><td>梯度 BF16 单测 6.5%、一组开关 5.7%，三样一起开</td><td class="fimp">−16.9%：一加一大于二？</td><td><a href="#s六">第六节 · 站 14</a></td></tr>
 <tr><td>优化器里每块专家权重搬了设计的 2.5 倍</td><td class="fimp">修掉 −7.3%（局部修法；正式修法单独 −6.3%），不改精度</td><td><a href="#s九">第九节 · 站 19</a></td></tr>
-<tr><td>一道只改调度、不改数值的屏障</td><td class="fimp">单独量 −6.9%，小核的活一点没少</td><td><a href="#s七">第七节 · 7.1</a></td></tr>
+<tr><td>一道只改先后、不改数值的屏障</td><td class="fimp">单独量 −6.9%，小核的活一点没少</td><td><a href="#s七">第七节 · 7.1</a></td></tr>
 <tr><td>一颗手写的 iHC 融合核报了耗时，调度器把通信排空</td><td class="fimp">不报快 3.8%；报了、调准也慢 10.6%</td><td><a href="#s九">第九节 · 9.5</a></td></tr>
 </tbody></table>
   <details class="foldfig"><summary><b>其余 19 件</b>：按编年史排</summary>
@@ -2641,7 +2641,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p class="station">站 15 · 屏障、all-to-all 交给小核、MoE 分支输出不重算 · 4.410 → 4.147 秒（同作业 −6.0%，对照是同作业重编的站 14）</p>
   <p class="lead">还有一类等跟链长无关：活一样多，调度器把通信排在哪，决定主核等不等。</p>
   <h3 id="s7-1">7.1　一道屏障，快 6.9%</h3>
-  <p>在优化器之前加一道屏障，告诉编译器：优化器那段的通信，别往前挪。不改任何数值。一步从滤后基线 5.311 秒到 4.946 秒（单独量、跨作业；站 15 是三样叠在一起）。</p>
+  <p>在优化器之前加一道屏障，告诉编译器：优化器那段的通信，别往前挪。不改任何数值；它挡住的是调度之前那几步的挪动（推断），最终程序里它已经展开、不留。一步从滤后基线 5.311 秒到 4.946 秒（单独量、跨作业；站 15 是三样叠在一起）。</p>
 <figure class="fbox fwide" id="fig-phases"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="一步按时间段切成五段，每段一根条，画的是加屏障以后这一段变了百分之几：往左是变短，往右是变长。反向循环是一步里最长的一段，2950.0 变 2599.4 毫秒，少了约 12%，省下的时间几乎都在这里；前向之前那段本来很短，180.1 变 114.4，少约 36% 也只是一小截；前向循环 920.8 不变；前后向之间 142.2 变 153.7，多约 8%；优化器段 1055.6 变 1094.9，多约 4%。合计 5248.7 变 4883.2 毫秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">快在哪一段：最长的反向循环少了 351 毫秒，其余几段增减都很小</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 这一段变了百分之几（左短右长）；条的粗细 ＝ 这一段在一步里大致多长；右边是这一段的毫秒（对照 → 加屏障）</text>
@@ -2850,7 +2850,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <details class="foldfig"><summary><b>同一条规矩的另外三个例子（存下输出、交给小核、限在飞条数）</b></summary>
 
   <table class="t9 mini" id="tab-sched-small"><caption>同一条规矩的另外三个例子</caption><thead><tr><th>改动</th><th>省了什么</th><th>一步变化</th><th>为什么</th></tr></thead><tbody><tr><td>iHC 里 MoE 分支的输出存下来、反向不再重算</td><td>主核计算约 116 毫秒，token 规约的等待约 136 毫秒</td><td>5.311 → 5.12 秒（−3.6%）</td><td>兑现的是 token 规约那段等待；专家权重那条链没短（＋6 毫秒），所以只拿到一部分。代价：每层多存一份，峰值显存 ＋1.7 GiB；64 片跑全部 78 层放不下（96.67 ＞ 94.74 GiB），半层底座放得下，站 15 起一直带着</td></tr><tr><td>把每步约 347.6 毫秒的 all-to-all 从主核交给小核（新版本上这批 all-to-all 默认留在主核上同步跑，第八节讲）</td><td>主核上那 347.6 毫秒同步通信</td><td>只少 64 毫秒（−1.3%，叠在屏障之上量的；不加屏障放不下）</td><td>主核还得等小核做完（187 毫秒）；小核跑它要 361 毫秒，不比主核快；不再同步跑 347.6、仍要等小核 187，净该少约 160 毫秒，实测只少 64：差的约 100 推断是这批通信跟专家权重收集、同步 all-reduce 抢链路；挪地方不等于省</td></tr><tr><td>限制同时在飞的通信条数</td><td>—</td><td>4.882 → 5.059 秒（＋3.6%）</td><td>反向循环里括号夹的计算 1261 → 620：括号被压短，通信又露出来</td></tr></tbody></table>
-  <details class="figsrc"><summary>出处与口径</summary><p>实测：三行各自同一个作业里的对照；MoE 分支输出那一行叠在第六节最好那一格上又快 3.7%（4.418 → 4.256 秒）。</p><p>all-to-all 那一行要先加屏障才放得下：不加屏障时强交给小核，调度器把这批通信提前进反向，峰值多 8.1 GiB；加了屏障它们留在优化器段。</p></details>
+  <details class="figsrc"><summary>出处与口径</summary><p>实测：三行各自同一个作业里的对照；MoE 分支输出那一行叠在第六节最好那一格上又快 3.7%（4.418 → 4.256 秒）。</p><p>all-to-all 那一行要先加屏障才放得下：不加屏障时强交给小核，编译器把这批通信提前进反向（推断：调度之前那一步），峰值多 8.1 GiB；加了屏障它们留在优化器段。</p></details>
 
 </details>
 
@@ -2859,7 +2859,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <details class="foldfig"><summary><b>考考自己</b>：加一道屏障，主核一条运算都没少算，小核一条通信都没少传，为什么快了 6.9%？</summary><p>因为排法变了。没有屏障时一块 7.1 GiB 的数据被提前收进来、占着显存活过整个反向，反向循环只能排得很紧，通信括号里塞不进计算，主核停着等（这一步是推断）；加了屏障，这块数据挪回优化器段，反向的通信能叠在计算底下，主核等得少了。</p></details>
   
   <p class="trail-t">回看：这一节的主案子（每一步只看一个数）</p>
-  <div class="trail"><div class="st"><div class="tq">① 现象（7.1）</div><div class="tk">−6.9%</div><div class="tw">加一道只改调度的屏障，一步从 5.311 到 4.946 秒</div></div><div class="ar">→</div><div class="st"><div class="tq">② 快在哪段（7.1）</div><div class="tk">−351 ms</div><div class="tw">反向循环 2950 → 2599 毫秒；小核的活一点没少</div></div><div class="ar">→</div><div class="st"><div class="tq">③ 怎么快的（7.1）</div><div class="tk">801 → 1261</div><div class="tw">通信括号里夹的计算多了，主核等得少了</div></div><div class="ar">→</div><div class="st"><div class="tq">④ 为什么（7.1）</div><div class="tk">7.1 GiB</div><div class="tw">一块被提前收进来的数据，从前向之前活到优化器段</div></div><div class="ar">→</div><div class="st end"><div class="tq">⑤ 反过来（7.2）</div><div class="tk">＋107 ms</div><div class="tw">一颗核快了，完成点被挪到没东西盖住的地方</div></div></div>
+  <div class="trail"><div class="st"><div class="tq">① 现象（7.1）</div><div class="tk">−6.9%</div><div class="tw">加一道只改先后的屏障，一步从 5.311 到 4.946 秒</div></div><div class="ar">→</div><div class="st"><div class="tq">② 快在哪段（7.1）</div><div class="tk">−351 ms</div><div class="tw">反向循环 2950 → 2599 毫秒；小核的活一点没少</div></div><div class="ar">→</div><div class="st"><div class="tq">③ 怎么快的（7.1）</div><div class="tk">801 → 1261</div><div class="tw">通信括号里夹的计算多了，主核等得少了</div></div><div class="ar">→</div><div class="st"><div class="tq">④ 为什么（7.1）</div><div class="tk">7.1 GiB</div><div class="tw">一块被提前收进来的数据，从前向之前活到优化器段</div></div><div class="ar">→</div><div class="st end"><div class="tq">⑤ 反过来（7.2）</div><div class="tk">＋107 ms</div><div class="tw">一颗核快了，完成点被挪到没东西盖住的地方</div></div></div>
 
   <p class="bridge">调度器的一个排法就能左右 7%。而调度器、编译器、运行库本身，也会随着版本变。</p>
 </div></section>
@@ -2948,7 +2948,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </svg><figcaption><b>看紫块在哪条车道：第二行跑到了主核上。</b><span class="capmore"><br><em>块的位置和长短是示意；右边的代价是实测。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（离线编译产物逐条数）：大头是优化器给专家权重换排布的那几块；第四行的屏障就是第七节那一道。块的位置和长短是示意。</p></details></figure>
 <details class="foldfig"><summary><b>四种放法的读数表</b></summary>
 
-  <table class="t9 mini" id="tab-a2a"><caption>默认行为变了：同一份程序里的 97 条 all-to-all</caption><thead><tr><th></th><th>放在哪</th><th>代价</th></tr></thead><tbody><tr><td>旧版本运行库（0.0.49）</td><td>全部交给小核</td><td>—</td></tr><tr><td>新版本（编译器默认）</td><td>全部在主核上同步跑</td><td>每步约 350 毫秒</td></tr><tr><td>新版本，强行交给小核</td><td>全部交给小核</td><td>峰值显存多 8.1 GiB：调度器把这批通信提前到了反向里，放不下</td></tr><tr><td>新版本，强行交给小核 ＋ 优化器前一道屏障</td><td>全部交给小核</td><td>峰值反而少约 2 GiB；步时只多兑现 64 毫秒（第七节）</td></tr></tbody></table>
+  <table class="t9 mini" id="tab-a2a"><caption>默认行为变了：同一份程序里的 97 条 all-to-all</caption><thead><tr><th></th><th>放在哪</th><th>代价</th></tr></thead><tbody><tr><td>旧版本运行库（0.0.49）</td><td>全部交给小核</td><td>—</td></tr><tr><td>新版本（编译器默认）</td><td>全部在主核上同步跑</td><td>每步约 350 毫秒</td></tr><tr><td>新版本，强行交给小核</td><td>全部交给小核</td><td>峰值显存多 8.1 GiB：编译器把这批通信提前到了反向里（推断：调度之前那一步），放不下</td></tr><tr><td>新版本，强行交给小核 ＋ 优化器前一道屏障</td><td>全部交给小核</td><td>峰值反而少约 2 GiB；步时只多兑现 64 毫秒（第七节）</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>实测（离线编译产物逐条数）：大头是优化器给专家权重换排布的那几块。版本一换，默认放的位置就变了，配置里一个字没改。</p></details>
 
 </details>
@@ -3371,7 +3371,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p class="station">定稿之后第二、三步 · 对照 ＝ 定稿之后第一步，4.088 秒</p>
   <p><b>加了一颗更快的核，一步又慢了。</b>在一直占着、反复上卡的那批机器上重测，把 9.3 那颗融合核再单加一次，一步变成 4.522 秒，<b>慢 10.6%</b>。最大的一笔又在专家权重收集上：拼好的 gate/up 那条（专家 FFN 第一层的两块权重），每步露出从 41.5 毫秒涨到 290.5 毫秒。</p>
   <p class="deept"><b>调度器怎么知道一样活要多久</b>　Pallas 核自己报</p>
-  <p>排括号之前，调度器得先估每样活多久。编译器自己生成的计算它会估；用 Pallas（JAX 里手写 TPU kernel 的工具）写的核是黑盒，只能看写核的人在公开接口 <code>pl.CostEstimate</code> 里填的运算量、读写字节，换算成时长。<b>不填的核，按几乎不花时间算。</b>这颗融合核填了。</p>
+  <p>排括号之前，调度器得先估每样活多久。编译器自己生成的计算它会估；用 Pallas（JAX 里手写 TPU kernel 的工具）写的核是黑盒，只能看写核的人在公开接口 <code>pl.CostEstimate</code> 里填的运算量、读写字节，换算成时长。<b>不填的核，按几乎不花时间算（从调度导出看）。</b>这颗融合核填了。</p>
   <p><b>第一步，查报得准不准。</b>拿对照那一格的 profile 一颗一颗对：没有一样准，而且有长有短。</p>
 <figure class="fbox fwide" id="fig-ceratio"><svg viewBox="0 0 1400 698" width="100%" role="img" aria-label="调度器排通信重叠时用的每颗核的耗时，按核自己报的运算量和读写字节换算，再除以实测（每个主核单次）。横轴是对数刻度，中间竖线是估得正好。专家矩阵乘和专家权重梯度 6 颗偏长 2.3 到 2.9 倍；主干注意力两颗偏长 2.2 到 2.5 倍；视觉塔注意力两颗反而偏短，0.34 到 0.47；融合核 4 颗偏短，0.50 到 0.74；小核上的专家权重收集不是核，调度器自己按公式估，偏长约 2.0 倍。另有 3 颗核不报耗时，调度器按几乎不花时间算，实测各 0.3 到 0.6 毫秒。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">调度器手里的「每颗核要多久」：没有一样是准的</text>
@@ -3431,7 +3431,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svglbl" x="20" y="651" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">偏差有长有短、各差两三倍：调度器手里的这张账，本来就不准</tspan></text>
 </svg><figcaption><b>看点落在深色竖线哪一边、离多远：红的估长了，蓝的估短了。</b><span class="capmore"><br><em>每颗核单次；横轴对数刻度；融合核的实测取同形状的另一格。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：每颗核的实测取对照那一格 profile 里一颗芯片、一个主核的单次耗时；融合核在对照里没有，实测取同形状的另一格。估计取编译产物里每颗核随身带的耗时估计（运算量、读写字节），按调度器的换算方式折成时长。</p>
 <p>为什么偏（本课程作者的解释，部分是推断）：专家矩阵乘按整块 MoE 缓冲的行数报运算量，核实际只算有效行，所以偏长约 2.4 倍；注意力核按静态掩码报，运行时又跳掉一截空块，所以偏长，视觉塔那两颗反过来偏短；融合核报的读写字节核过是对的，慢在它只跑到显存带宽的一半左右。</p>
-<p>小核上的收集不是 Pallas 核，没有「报」这回事：调度器按自己的通信公式估 16.2 ms（调度导出里看到的约 26 ms 是发起到完成的距离），实测小核上约 8.2 ms；偏长的 2 倍来自公式让同一设备的两颗小核平分链路带宽（推断：由估计值约为实测 2 倍反推）。</p>
+<p>小核上的收集不是 Pallas 核，没有「报」这回事：调度器按自己的通信公式估 16.2 ms（调度导出里看到的约 26 ms 是发起到完成的距离），实测小核上约 8.2 ms；估计约是实测的 2 倍。</p>
 <p>这张图只说明估计普遍不准；下一张图说明，准不准并不是括号空掉的原因。</p></details></figure>
   <p><b>第二步，看调度器自己排的时间线</b>。盯住 gate/up 那条收集的括号：</p>
 <figure class="fbox fwide" id="anim-cebracket">
@@ -3641,17 +3641,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>只把小核收集的延迟估计调到约 1/3，慢 5.8%；两样一起，慢 6.1%。</p>
 </details>
 
-  <p><b>接着弄清配对规则。</b>这一版编译器里，在主调度器之前还有一个「层调度器」专管给通信找搭档。下面是从最终程序的调度分组反推出的规律（核实的是分组结果，不是读了它的源码）：</p>
-  <p>一句话：报了耗时的核才进得了候选；同一轮里最大的那颗计算，会把通信的完成点钉在自己旁边。</p>
-<details class="foldfig"><summary><b>层调度器的配对规则：三步</b></summary>
-  <ul>
-  <li>先挑出贵的指令当候选：通信，以及报了耗时、单颗估计超过一个门槛的 Pallas 核。门槛默认极低，报了耗时的核几乎都能进来；不报的进不来。</li>
-  <li>按依赖关系把候选一轮一轮剥开（按谁依赖谁分轮，不是模型的层）。同一轮里既有通信又有计算时，挑这一轮估计最大的那颗计算，配给耗时不短于它的通信（可以一次配几条），把这条通信的<b>完成点钉在这颗计算旁边</b>。</li>
-  <li>主调度器再从后往前排。没被钉住的完成点本来会放得尽量晚，贴着用数据的地方；发起按估计的通信时长往前放。被钉住的，完成点就跟着搭档走。</li>
-  </ul>
-
-</details>
-
+  <p><b>接着弄清配对规则。</b>这一版编译器在主调度器之前还有一步，专给通信找搭档（这里叫层调度器）。</p>
+  <p>从编译产物观察到的现象：报了耗时的核才进得了候选；同一轮里最大的那颗计算，会把通信的完成点钉在自己旁边。</p>
 <figure class="fbox fwide" id="fig-celayer"><svg viewBox="0 0 1400 666" width="100%" role="img" aria-label="层调度器怎么给通信找搭档，示意。左边：融合核报了耗时。候选是两条专家权重收集和报了耗时的融合核，按依赖一层层剥开；第一层里同时有通信和计算，最大的计算就是融合核，于是两条收集的完成点都钉在融合核旁边。专家矩阵乘在后面一层，已经没有通信可配。主调度器从后往前排，完成点钉在层体最前面，开始点还要再往前放一个估计的通信时长，前面几乎没有计算，括号是空的，主核在融合核旁边停下来等。右边：融合核不报耗时，进不了候选；第一层只有通信，第一次碰到计算是专家矩阵乘那一层，完成点钉在矩阵乘旁边，也就是真正用这批权重的地方，它上游的计算都能放进括号。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">层调度器：每一层里最大的那颗计算，和一条通信配成一对</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">上排 ＝ 候选按依赖剥成的轮；下排 ＝ 主调度器据此排出的时间线（完成点钉在搭档旁边，开始点往前放一个估计的通信时长）</text>
@@ -3752,7 +3743,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <p><b>最后是正路。</b>所有核照实报耗时，门槛提到 3 毫秒：耗时短的核全挡在外面，专家权重收集（64 片上）没有搭档，完成点贴着用数据的矩阵乘；小核收集的延迟估计乘 0.32（扫出来的值；9.3 那次往大调没用，是因为那时门槛默认、融合核在当搭档；这里门槛 3 ms、收集没有搭档，调小让发起放晚、少挤车道）。融合核照实报也只有零点几毫秒，进不了候选，第二步「不报」就不需要了。门槛从默认扫到 10 毫秒：</p>
 <details class="foldfig"><summary><b>延迟估计为什么乘 0.32</b></summary>
-  <p>调度器估 16.2 毫秒，物理上乘 0.5 得 8.1、对上实测约 8.2；0.32 是判据扫出来更好的值：比物理值还小，等于把收集估得更短，开始点就放得更晚，同一时间挤在小核车道上的通信变少。同一颗小核里的排队，编译器是按串行队列排的；没对上的更可能是同时占两颗小核的集合通信，它们的排队没被算准（推断）。这里的 16.2 是调度器的估计，跟每层图里专家梯度规约的 16.2 毫秒无关。</p>
+  <p>调度器估 16.2 毫秒，物理上乘 0.5 得 8.1、对上实测约 8.2；0.32 是判据扫出来更好的值：比物理值还小，等于把收集估得更短，开始点就放得更晚，同一时间挤在小核车道上的通信变少。同一颗小核里的排队，编译器是按串行队列排的（从调度导出看）；没对上的更可能是同时占两颗小核的集合通信，它们的排队没被算准（推断）。这里的 16.2 是调度器的估计，跟每层图里专家梯度规约的 16.2 毫秒无关。</p>
 </details>
 
 <figure class="fbox fwide" id="fig-cethresh"><svg viewBox="0 0 1400 768" width="100%" role="img" aria-label="所有核照实报耗时、小核收集的延迟估计乘 0.32 以后，把 Pallas 核入选候选的门槛从默认一路提到 10 毫秒，客观判据预测的整步（4 层模型按实测核时长回放，只用来排名）。64 片拓扑：默认 3337，0.75 到 1 毫秒是一个平台 2988 上下，3 毫秒最好 2709，6 毫秒以上不再变化 2945，跟现在的推荐配置 2922 差不多。128 片拓扑：默认 3344，3 毫秒最好 2696，6 毫秒以上 2936，推荐配置 2915。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
@@ -3998,7 +3989,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s9-7">9.7　换成 FP32 梯度：变换挑配置，旧开关会醒</h3>
   <p class="station">定稿之后 · 应要求把保留的三处 BF16 梯度改回 FP32 · 半层底座、长图文，同作业 24 步</p>
-  <p>三处改回 FP32，一步 3.865 → 4.644 秒，多出的几乎全是反向里等通信（规约字节翻倍）。加一个调度后的重叠变换（通信的发起前移、完成点后移），4.354 秒；再把专家梯度规约钉到小核 0，4.223 秒、有效 MFU 24.05%，对只改三处那格逐位相同。3.865 是页首之后又一版推荐配置，跟第十节「改回慢约 6.6%」那份不是同一份。</p>
+  <p>三处改回 FP32，一步 3.865 → 4.644 秒，多出的几乎全是反向里等通信（规约字节翻倍）。加一个调度之后改写程序的重叠变换（上游公开 MaxText 实验分支里的一段 Python 脚本，不是编译器自带的选项；把通信的发起前移、完成点后移），4.354 秒；再把专家梯度规约钉到小核 0，4.223 秒、有效 MFU 24.05%，对只改三处那格逐位相同。3.865 是页首之后又一版推荐配置，跟第十节「改回慢约 6.6%」那份不是同一份。</p>
 <figure class="fbox fwide" id="fig-fp32g"><svg viewBox="0 0 1400 556" width="100%" role="img" aria-label="左边四根横条：BF16 梯度、页首之后又一版（3.865 秒）；三处梯度改回 FP32，4.644 秒；加调度后的重叠变换，4.354 秒；再把专家梯度规约改钉到小核 0，4.223 秒，有效 MFU 24.05%，对只改三处那格逐位相同。右边：BF16 配置上单加这个变换，3.866 变 4.541 秒，反而慢 0.68 秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">应要求改成 FP32 梯度：同一个调度变换，这边救回 0.29 秒，那边多花 0.68 秒</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 一步（秒），从 0 起画，左右同一把尺子；左边一行一步、逐行叠加；右边是同一个变换单加在 BF16 配置上</text>
