@@ -79,6 +79,7 @@ def fig_curve():
         f.line(SX[prev] + HW, Y(tp), bx, Y(t_new), GY2, 1.3, dash="4 3", arrow=False)
         f.box(bx - 5, Y(t_new) - 5, 10, 10, "#fff", GY2, 5, sw=1.5)
         f.t(bx, Y(t_new) - 12, "%.3f" % t_new, GY, size=11.5, anchor="middle")
+        f.t(bx, BOT - 46, "不是变慢", INK, True, 13, "middle")
 
     # 三段台阶
     def stair(pts, col):

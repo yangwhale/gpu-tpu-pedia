@@ -20,8 +20,8 @@ def fig_ladder():
                "序列从 4K 拉到 32K 加上下文并行慢 1.41 倍；加 FP32 精度开关（几处中间结果按 32 位算）慢 1.11 倍；AdamW 换 Muon 慢 1.19 倍。"
                "五项相乘约 3.7 倍（本课推导，假设互不影响）。")
     y0 = f.header("别人 49%、我们 11%：先把别人的配方搬过来，再一个条件一个条件退到我们这边",
-                  "每一行只改一个条件；条长 ＝ 这一步把步时拉长了几倍（对数刻度：长度能首尾相接，接起来就是相乘）",
-                  [(RD, "这一步把步时拉长的倍数"), (GY2, "量在哪一格")])
+                  "每一行只改一个条件；条长 ＝ 这一步把步时拉长了几倍（对数刻度：首尾相接就是相乘）；每行下面的灰字 ＝ 量在哪一格",
+                  [(RD, "这一步把步时拉长的倍数")])
     import math
     n = len(N.LADDER_STEPS)
     PH = 110 + 58 * (n + 1)
@@ -32,7 +32,7 @@ def fig_ladder():
     for i, ((name, a, b, where), x) in enumerate(zip(N.LADDER_STEPS, N.LADDER_X)):
         yy = py + 80 + i * 58
         f.t(30, yy + 16, name, INK, True, 15)
-        f.t(30, yy + 36, where, GY, size=12)
+        f.t(30, yy + 36, where + ("；FP8 位数更少、更快，退回 BF16 就慢" if name.startswith("FP8") else ""), GY, size=12)
         w = math.log(x) * U
         f.box(xs, yy + 4, w, 26, RD, RD, 3)          # 每一行从上一行的末端接着画：越往下越靠右，接起来就是乘积
         f.t(xs + w + 10, yy + 23, "×%.2f" % x, RD, True, 16)
@@ -64,16 +64,17 @@ def fig_selfslow():
                "省下的：隐藏维更窄，专家矩阵乘和胶水约 180；对方那条代码路径每层有一次负载均衡的同步，约 221。"
                "最底下一行把账闭上：列出的几项合计我们多花约 164 毫秒，两边总差是我们快约 370 毫秒，所以其余各类合起来我们省约 534 毫秒（推算：其余类别没有逐项拆）。")
     y0 = f.header("同样条件下，本讲的模型自己多花在哪、省在哪",
-                  "条长 ＝ 一步里比 DeepSeek V3 多（右，红）或少（左，绿）多少毫秒；两边同样层数；注意力一项按最忙的设备修正、其余一项是减出来的（这两项推断），别的几项是同一步 profile 直接相减（实测）",
+                  "条长 ＝ 一步里比 DeepSeek V3 多（右，红）或少（左，绿）多少毫秒；两边同样层数；注意力和「其余」两项是推断，别的是同一步直接相减",
                   [(RD, "本讲的模型多花"), (GR, "本讲的模型省下")])
     _listed = sum(ms for _n, ms in N.SELF_SLOW)
     _rest = N.SAME_TOTAL_DIFF_MS - _listed
     assert _listed == 164 and _rest == -534
-    rows = list(N.SELF_SLOW) + [("其余（含两个窗口之差，没逐项拆）", _rest)]
-    PH = 110 + 50 * len(rows)
+    _ren = {"iHC：4 路残差（含每层一次同步 all-reduce）": "iHC：每层同时传 4 条残差流（含一次同步）"}
+    rows = [(_ren.get(n, n), ms) for n, ms in N.SELF_SLOW] + [("其余（含两个窗口之差，没逐项拆）", _rest)]
+    PH = 134 + 50 * len(rows)
     py = f.panel(0, y0, W, PH, "同样层数，同一步 profile 逐类相减", BL)
     XC, SC = 760, 1.1
-    f.line(XC, py + 40, XC, py + PH - 56, GY2, 1.2, arrow=False)
+    f.line(XC, py + 40, XC, py + PH - 80, GY2, 1.2, arrow=False)
     for i, (name, ms) in enumerate(rows):
         yy = py + 46 + i * 50
         col = RD if ms > 0 else ("#e8eaed" if i == len(rows) - 1 else GR)
@@ -84,9 +85,9 @@ def fig_selfslow():
             f.t(x1 + 10, yy + 21, "约 ＋%d ms" % ms, col, True, 15)
         else:
             f.t(XC + 16, yy + 21, name, INK, True, 15)
-            f.t(x0 - 10, yy + 21, "约 %d ms" % ms, col, True, 15, "end")
-    f.t(30, py + PH - 34, "账要闭合：上面几项合计 ＋%d ms；两边总差 %d ms（本讲的模型快）；其余各类合计约 %d ms（没逐项拆，总差减出来的）"
-        % (_listed, N.SAME_TOTAL_DIFF_MS, _rest), GR, True, 15)
+            f.t(x0 - 10, yy + 21, "约 %d ms" % ms, GY if i == len(rows) - 1 else col, True, 15, "end")
+    f.t(30, py + PH - 58, "账要闭合：上面几项合计 ＋%d ms；两边总差 %d ms（本讲的模型快）" % (_listed, N.SAME_TOTAL_DIFF_MS), GR, True, 15)
+    f.t(30, py + PH - 34, "所以其余各类合计约 %d ms：总差减出来的、没逐项拆，只说明本讲的模型在别处省得更多，不改上面几项的读法" % _rest, GR, True, 15)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "注意力那一项不是核慢，是数据：几乎每步都有一行接近满长的文档", [])
     yb = f.src(yb + 10,

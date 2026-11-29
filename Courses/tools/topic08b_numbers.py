@@ -1247,3 +1247,7 @@ assert abs(15.305 / 6.316 - 2.423) < 0.001 and abs(15.305 / 6.209 - 2.465) < 0.0
 assert round((DSA_TOPK_STEP[0] - DSA_TOPK_STEP[1]) * 1000) == 107 and round((6.518 - 6.209) * 1000) == 309 and round((1 - 6.209 / 6.518) * 100, 1) == 4.7
 DSA_TOPK_EST = 115                         # 推算每颗 SC 每步省（0.65 ms × 176）
 assert round((1.833 - (0.52 + 1.31 * 0.5)) * 176) == 116
+
+# ── 第二节尺子：生效开关乙是尺子的几倍（E1 11-29 夜追加）──
+SML_X = (5.311 - SML_S) / RULER_SAME
+assert abs(SML_X - 109) < 0.1, SML_X

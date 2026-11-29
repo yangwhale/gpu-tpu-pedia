@@ -79,6 +79,8 @@ def fig_perlayer():
             f.box(x + j * 62, YB - h, 52, h, col, col, 3)
             f.t(x + j * 62 + 26, YB - h - 8, "%.1f" % d[k], RD if (k == "wait" and j == 1) else INK, True, 14, "middle")
         f.t(x + 57, YB + 26, lab, INK, True, 15, "middle")
+        if k == "sc0":
+            f.t(x + 57, YB + 46, "规约改由两颗分着跑", GY, size=13, anchor="middle")
     f.line(X0 - 20, YB, X0 + 5 * GAP - 60, YB, GY2, 1.2, arrow=False)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "主核的计算一点没少，少的是等：专家梯度规约每层 %.1f → %.1f 毫秒，字节减半" % (N.RS_WALL_BEFORE, N.RS_WALL_AFTER), [])
@@ -93,7 +95,7 @@ def fig_additive():
     rows = [
         ("① 旧数据单项，相加推", N.COMBO_CTL * (1 - (N.PK_SINGLE_A + N.PK_SINGLE_B) / 100), "单项是在另一份数据上量的", GY2),
         ("② 旧数据单项，相乘推", N.COMBO_CTL * (1 - N.PK_SINGLE_A / 100) * (1 - N.PK_SINGLE_B / 100), "只把加法换成乘法：几乎不变", GY2),
-        ("③ 新数据单项，相乘推", N.PRED_MULT, "三项都在新数据上重测（−12.4%、−2.7%、−4.1%）再相乘", PU),
+        ("③ 新数据单项，相乘推", N.PRED_MULT, "三项都在新数据上重测再相乘", PU),
         ("④ 实测：三项合开", N.COMBO_S, "", INK),
     ]
     f = Fig(W, "同一个对照 5.311 秒。拿旧数据上两个单项相加推，预计 4.663 秒，实测合开 4.413 秒，看着像一加一大于二。"
@@ -113,7 +115,7 @@ def fig_additive():
     for i, (lab, v, note, col) in enumerate(rows):
         yy = py + 70 + i * 52
         f.t(X0 - 14, yy + 22, lab, INK, True, 15, "end")
-        f.line(X(v), yy + 18, X(N.COMBO_CTL), yy + 18, col, 1.4, dash="3 3", arrow=False)
+        f.line(X(v), yy + 18, X(N.COMBO_CTL), yy + 18, col, 0.8, dash="2 4", arrow=False)
         f.box(X(v) - 8, yy + 10, 16, 16, col, col, 8)
         f.t(X(v) - 16, yy + 23, "%.3f" % v, col, True, 15, "end")
         if note:

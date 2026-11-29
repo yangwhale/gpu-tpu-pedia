@@ -16,7 +16,7 @@ Fig.BAND_KEEP_LINES = 0   # 图上落点带只留一行粗体结论，其余进�
 import topic08b_numbers as N
 
 W = 1400
-KCOL = {"egrad": RD, "ew": OR, "tok": PU, "dense": CY, "small": GY2}
+KCOL = {"egrad": GR, "ew": OR, "tok": PU, "dense": CY, "small": GY2}
 KNAME = {"egrad": "专家梯度 reduce-scatter", "ew": "专家权重 all-gather", "tok": "token 收发",
          "dense": "稠密层权重 all-gather", "small": "小集合、数据重排"}
 
@@ -105,13 +105,13 @@ def fig_hide():
 
 # ── fig8b-lanes ─────────────────────────────────────────────────────
 def fig_lanes():
-    f = Fig(W, "一层反向 79.6 毫秒的时间线，三行：主核、小核 0、小核 1。主核浅蓝是在算，色段是停着等，颜色表示等的是哪类通信；"
+    f = Fig(W, "一层反向 79.6 毫秒的时间线，三行：主核、小核 0、小核 1。主核浅蓝是在算，红段是停着等，红段上沿的细色条表示等的是哪类通信；"
                "小核上的色块是各类通信。小核 1 一开始就在做这一层的专家梯度 reduce-scatter，要 16.2 毫秒；"
                "主核在第 6.1 毫秒就走到它的完成点，于是停下来等了 10.1 毫秒。之后主核又等了专家权重 all-gather、token 收发和另一条专家梯度 reduce-scatter，"
                "这一层一共等了 27.7 毫秒，在算 51.9 毫秒。小核 1 这一层忙约 49 毫秒，小核 0 只忙约 8 毫秒。")
     y0 = f.header("一层反向，主核和两颗小核：主核在等，可小工并没有忙不过来",
-                  "横轴 ＝ 这一层里的时间（毫秒）；主核上的色段 ＝ 停着等，颜色 ＝ 等的是哪类通信，色段右端 ＝ 那条通信刚做完",
-                  [(BL, "主核在算"), (RD, "专家梯度 reduce-scatter"), (OR, "专家权重 all-gather"), (PU, "token 收发"),
+                  "横轴 ＝ 这一层里的时间（毫秒）；主核行：红 ＝ 停着等，红段上沿细条的颜色 ＝ 等的是哪类通信，红段右端 ＝ 那条通信刚做完",
+                  [(BL, "主核在算"), (RD, "主核在等"), (GR, "专家梯度 reduce-scatter"), (OR, "专家权重 all-gather"), (PU, "token 收发"),
                    (CY, "稠密层权重 all-gather"), (GY2, "小集合、数据重排")])
     PH = 350
     py = f.panel(0, y0, W, PH, "反向某一层，%.1f 毫秒（实测）" % N.LAYER_MS, BL)
@@ -128,18 +128,19 @@ def fig_lanes():
     yt = rows[0][1]
     f.box(X0, yt, X(N.LAYER_MS) - X0, 36, "#d2e3fc", BL, 3)
     for s, d, k in N.TC_WAITS:
-        f.box(X(s), yt, d * SC, 36, KCOL[k], KCOL[k], 2)
+        f.box(X(s), yt, d * SC, 36, RD, RD, 2)
+        f.box(X(s), yt, d * SC, 7, KCOL[k], KCOL[k], 1)
     f.t(X(6.1) + 4, yt - 10, "等 10.1", RD, True, 14)
-    f.t(X(40.1), yt - 10, "等 5.6", OR, True, 14)
+    f.t(X(40.1), yt - 10, "等 5.6", RD, True, 14)
     f.t(X(66.3), yt - 10, "等 3.6", RD, True, 14)
     for lane, yy in ((N.SC0, rows[1][1]), (N.SC1, rows[2][1])):
         for s, d, k, lab in lane:
             f.box(X(s), yy, max(d * SC, 2.5), 36, KCOL[k], KCOL[k], 2)
     # 两处标注
     y1 = rows[2][1]
-    f.t(X(0) + 4, y1 + 60, "专家梯度 RS 16.2", RD, True, 14)
+    f.t(X(0) + 4, y1 + 60, "专家梯度 RS 16.2", GR, True, 14)
     f.t(X(37.6), y1 + 60, "专家权重 AG 8.1 ＋ 4.1", OR, True, 14)
-    f.t(X(61.5), y1 + 60, "专家梯度 RS 8.4", RD, True, 14)
+    f.t(X(61.5), y1 + 60, "专家梯度 RS 8.4", GR, True, 14)
     f.line(X(16.2), y1 - 2, X(16.2), yt + 40, RD, 1.4, dash="5 4", arrow=False)
     f.t(X(16.2) + 8, rows[1][1] - 18, "它做完，主核才接着算", RD, True, 14)
     f.t(X(80), rows[1][1] - 18, "这一层：主核在算 %.1f、在等 %.1f；小核 1 忙约 %.0f、小核 0 忙约 %.0f" % (N.LAYER_COMPUTE, N.LAYER_WAIT, N.SC1_BUSY, N.SC0_BUSY), GY, size=14, anchor="end")

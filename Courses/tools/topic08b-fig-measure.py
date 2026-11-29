@@ -92,10 +92,11 @@ def fig_docmask():
         b = rx + (pos + L) / S * SZ
         f.poly([(a, ly + (a - rx)), (a, ly + (b - rx)), (b, ly + (b - rx))], "#d2e3fc", BL, 1.2)
         pos += L
-    f.t(rx + SZ / 2, ly + SZ + 32, "按文档切开：只剩 %.0f%%" % (DEMO_FRAC * 100), BL, True, 15, "middle")
+    f.t(rx + SZ / 2, ly + SZ + 32, "按文档切开：示意这 8 篇只剩 %.0f%%" % (DEMO_FRAC * 100), BL, True, 15, "middle")
     f.t(rx + SZ + 20, ly + 120, "真实数据：", INK, True, 15)
     f.t(rx + SZ + 20, ly + 150, "一行约 %d 篇" % N.DOCS_PER_ROW, INK, size=15)
-    f.t(rx + SZ + 20, ly + 180, "文档内只占 %.1f%%–%.1f%%" % (N.PAIR_FRAC_OLD * 100, N.PAIR_FRAC_PK * 100), BL, True, 15)
+    f.t(rx + SZ + 20, ly + 180, "文档内配对只占 %.1f%%–%.1f%%" % (N.PAIR_FRAC_OLD * 100, N.PAIR_FRAC_PK * 100), BL, True, 15)
+    f.t(rx + SZ + 20, ly + 204, "（只算注意力，占整行因果）", GY, size=13)
     f.line(lx + SZ + 40, ly + SZ / 2, rx - 40, ly + SZ / 2, GY2, 1.6)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "静态公式按大三角数，模型要的只是对角线上那几个小三角", [])
@@ -132,10 +133,11 @@ def fig_ruler():
     for v in N.CROSS_JOB:
         f.box(X(v) - 5, y2 - 5, 10, 10, GY2, GY2, 5)
     f.t(X(max(N.CROSS_JOB)), y2 + 40, "十次最大差 %.3f 秒（%.2f%%）" % (N.RULER_CROSS, N.RULER_CROSS_PCT), GY, True, 14, "end")
-    for v, lab in ((N.LEGALIZER_S, "生效开关甲 %.3f：快 %.3f 秒 ＝ 尺子 × %d" % (N.LEGALIZER_S, 5.311 - N.LEGALIZER_S, int(N.LEG_X))),
-                   (N.SML_S, "生效开关乙 %.3f" % N.SML_S)):
+    for v, lab, lab2 in ((N.LEGALIZER_S, "生效开关甲 %.3f" % N.LEGALIZER_S, "快 %.3f 秒 ＝ 尺子 × %d" % (5.311 - N.LEGALIZER_S, int(N.LEG_X))),
+                         (N.SML_S, "生效开关乙 %.3f" % N.SML_S, "快 %.3f 秒 ＝ 尺子 × %d" % (5.311 - N.SML_S, round(N.SML_X)))):
         f.box(X(v) - 7, y1 - 7, 14, 14, RD, RD, 7)
         f.t(X(v), y1 + 34, lab, RD, True, 14, "middle")
+        f.t(X(v), y1 + 54, lab2, RD, True, 14, "middle")
     yax = py + PH - 56
     f.line(X0, yax, X0 + XW, yax, GY2, 1.2, arrow=False)
     for i in range(6):
