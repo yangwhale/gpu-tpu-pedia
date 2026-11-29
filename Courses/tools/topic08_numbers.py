@@ -678,6 +678,7 @@ ABL_BF16_ONESHOT_T = _j3(ABL_BF16_ONESHOT, ("%.2e",) * 3); _lock("ABL_BF16_ONESH
 ABL_FP32_ONESHOT_T = _j3(ABL_FP32_ONESHOT, ("%.1e", "%.2e", "%.2e")); _lock("ABL_FP32_ONESHOT_T", ABL_FP32_ONESHOT_T, "−1.7e-6 ／ −2.56e-4 ／ −2.58e-4")
 ABL_BF16_CHUNK_T = _j3(ABL_BF16_CHUNK, ("%.1e",) * 3); _lock("ABL_BF16_CHUNK_T", ABL_BF16_CHUNK_T, "−6.9e-7 ／ ＋8.3e-7 ／ ＋3.1e-7")
 ABL_FP32_CHUNK_T = _j3(ABL_FP32_CHUNK, ("%.0e", "%.1e", "%.1e")); _lock("ABL_FP32_CHUNK_T", ABL_FP32_CHUNK_T, "＋1e-8 ／ ＋3.5e-7 ／ ＋1.1e-7")
+ABL_FP32_CHUNK_300 = tx(ABL_FP32_CHUNK[2], "%.1e", plus=True)   # 11-29：§7.5 吞小项实测那句引用
 REF_LAYER0_FWD_T, REF_LAYER0_BWD_T = "%.4f" % REF_LAYER0_FWD, "%.4f" % REF_LAYER0_BWD
 _lock("REF_LAYER0_FWD_T", REF_LAYER0_FWD_T, "0.0040"); _lock("REF_LAYER0_BWD_T", REF_LAYER0_BWD_T, "0.0021")
 ABL_MS_FP32_ONESHOT = 65.6        # 升 FP32 一次乘完的单次耗时（同一消融）：分段 FP32 的耗时大头在升 FP32（本课推断）

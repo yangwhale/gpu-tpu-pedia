@@ -110,7 +110,7 @@ def fig_decomp():
     f.box(X(0), yb1, X(N.PN_RCX5) - X(0), 22, RD, RD, 3)
     f.t(X(0) + 8, yb1 + 16, "换成 FP32（去掉截断那条路）＋%.4f" % N.PN_RCX5, "#fff", True, 13)
     f.box(X(N.PN_RCX5), yb1, X(N.PN_PRODCHUNK) - X(N.PN_RCX5), 22, "#f28b82", "#f28b82", 3)
-    f.t(X(N.PN_RCX5) + 8, yb1 + 16, "再分块（去掉吞小项，推断）＋%.4f" % (N.PN_PRODCHUNK - N.PN_RCX5), INK, True, 13)
+    f.t(X(N.PN_RCX5) + 8, yb1 + 16, "再分块（去掉吞小项）＋%.4f" % (N.PN_PRODCHUNK - N.PN_RCX5), INK, True, 13)
     f.box(X(N.PN_PRODCHUNK), yb1, X(N.PN_TRUE) - X(N.PN_PRODCHUNK), 22, LINE2, GY2, 3)
     f.t(X(N.PN_TRUE), yb1 + 46, "两个生产程序都有（对真精确比）：输出头反向的 dlogits 舍成 BF16 ＋%.4f" % N.LADDER_SHARED, GY, True, 13, anchor="end")
     f.t(X0, py + PH - 40, "TPU 生产和 ⑤ 几乎落在同一点；⑥ 真精确 ＝ ④ 再把那次长求和分段（只当参照），TPU 自己的精确轨迹也落在这里", GY, size=13)
