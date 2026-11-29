@@ -5098,7 +5098,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
 
   <h3 id="s11-5">11.5　放进整模型：32K 慢，256K 快</h3>
-  <p>先在一台主机的整层代理里试：单层反而慢 8.7 毫秒，注意力短了，原来盖在它底下的 MoE 通信露了出来（第五节那条规矩，展开见折叠）。再接进整个模型（32 头的模型），四个长度用同一种切法放大，每设备都是 16K 个 token：</p>
+  <p>先在一台主机的整层代理里试：单层反而慢 8.7 毫秒，注意力短了，原来盖在它底下的 MoE 通信露了出来（第五节那条规矩，展开见折叠）。再接进整个模型：用的是同一系列里一个更小的配置（32 头、35 层），要用稀疏注意力训练的就是它，四个长度用同一种切法放大，每设备都是 16K 个 token：</p>
 <details class="foldfig"><summary><b>整层代理：单测快了，省下的师傅时间变成了等通信</b></summary>
 <figure class="fbox fwide" id="fig-dsa-layer"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="一台主机 8 个设备上的整层代理，注意力加 MoE 一个程序前向加反向，64 头。只跑 MoE 30.2 毫秒；只跑注意力，稠密 28.0、稀疏 21.6。整层：稠密 43.3，比两部分相加少 14.9，MoE 的通信藏在注意力底下；稀疏 52.0，比两部分相加还多一点，一点没藏住；稀疏整层比稠密慢 8.7。主核等通信：稠密层 2.2 毫秒，稀疏层 14.3。两层串起来：稠密 99.3、稀疏 99.0，持平。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">单测快了，放进整层：省下的师傅时间，变成了等通信</text>
