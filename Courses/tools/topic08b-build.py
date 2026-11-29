@@ -1082,7 +1082,7 @@ __SHOT_S19__
 ''' + fold('怎么查出来的、还有哪些同类：沿编译产物追操作数；另一类权重用「全收再切」也在白搬', '''
   <ul>
   <li>按参数分组拆优化器段：专家那一组约 420 毫秒，小核上那九条 all-to-all 合计跑 307.5 毫秒（FP32 的每条 41.0、BF16 的每条 20.5），主核停着等其中 «MU_A2A_WAIT_MS» 毫秒。在编译产物里把这几条 all-to-all 沿操作数往上追：一条 FP32 的，输入就是参数本身，不是动量。</li>
-  <li>按头切开的另几类权重（门控、注意力投影的分头块）走另一条路：FP32 的主权重和动量，用「一大组设备全部收齐、再各留一份」的方式搬。同一个修法一起去掉，整步 FP32 的 all-gather 从 18.19 降到 0.53 GiB（少约 97%），整步 all-to-all 字节 29.59 → 12.52 GiB，峰值显存 89.17 → 81.89 GiB（少约 8%，半层底座；128 片全量上省 0）。</li>
+  <li>按头切开的另几类权重（路由、注意力投影的分头块）走另一条路：FP32 的主权重和动量，用「一大组设备全部收齐、再各留一份」的方式搬。同一个修法一起去掉，整步 FP32 的 all-gather 从 18.19 降到 0.53 GiB（少约 97%），整步 all-to-all 字节 29.59 → 12.52 GiB，峰值显存 89.17 → 81.89 GiB（少约 8%，半层底座；128 片全量上省 0）。</li>
   <li>显存省的这一截只在半层底座成立：在 128 片全量（78 层）上离线编，修前修后峰值几乎一样（96.04 对 96.06 GiB；这是没加 128 片版本那项视觉塔逐层重算时的离线峰值，只用来比修前修后，加了以后全量正常步约 89 GiB）。半层底座的峰值在优化器段，正好被这一刀削掉；全量的峰值在反向开头的激活上（离线编译产物），优化器段本来就不是最高点（第三节 3.4）。</li>
   <li>两个不改代码的配置项（把正交化分成几段做、分块做）也能去掉一部分，实测快 2.2% 和 1.8%；改代码把结果钉回参数切法的这一版最干净。</li>
   <li>数值：第 0、1 步 loss 逐位相同，从第 2 步起末位不同：正式修法差约 5e-4（局部修法第 2 步 1.1e-4）。改的是在哪一边相加，不是算法，按第六节那张表处理；怎么判，第十节讲。</li>
@@ -1383,11 +1383,11 @@ FIGS = {
     "__FIG_DSAABLATE__": ("fig-dsa-ablate", "fig8b-dsa-ablate.svg", "topic08b-fig-dsa.py",
         '<b>绿的两根很短，红的七根都往右：变慢的那几刀，右边写的去处大多是小核上的等待。</b><br><em>256K 整模型、真实挑选、同作业。</em>'),
     "__FIG_DSAUNI__": ("fig-dsa-uni", "fig8b-dsa-uni.svg", "topic08b-fig-dsa2.py",
-        '<b>左图看绿线：每个长度都比深蓝那一版高一截，256K 到 2.35；右图最后一格往回退了一点：按下标求导的代价。</b><br><em>每格同作业对稠密、真实挑选回放。</em>'),
+        '<b>左图看绿线：每个长度都比深蓝那一版高一截，256K 到 2.35；右图最后一格是换到现行代码以后的读数。</b><br><em>每格同作业对稠密、真实挑选回放。</em>'),
     "__FIG_DSAORDER__": ("fig-dsa-order", "fig8b-dsa-order.svg", "topic08b-fig-dsa2.py",
         '<b>比三行紫块：屏障那行八块挤在最前，空内核那行每块等前面第四块的核，轮转那行只隔两块。</b><br><em>示意；右边的数是最终编译产物里核出来的。</em>'),
-    "__FIG_DSAFEQ__": ("fig-dsa-feq", "fig8b-dsa-feq.svg", "topic08b-fig-dsa2.py",
-        '<b>左边看下面那组：差 1 个 ulp，梯度一点不给；中间看橙色那一行：比的是重算出来的那份。</b><br><em>右边的演示是在 CPU 上照最终程序的结构写的。</em>'),
+    "__FIG_FEQ__": ("fig-feq", "fig8b-feq.svg", "topic08b-fig-dsa2.py",
+        '<b>左边看下面那组：差 1 个 ulp，梯度一点不给；中间看橙色那一行：比的是重算出来的那份。</b><br><em>通用例子，跟哪个模型无关；左边的数是纯 JAX 在 CPU 上跑的。</em>'),
     "__FIG_DSAFENCE__": ("fig-dsa-fence", "fig8b-dsa-fence.svg", "topic08b-fig-dsa2.py",
         '<b>看虚线：wait 在读完时就返回了，深蓝的写还没落地；下面那行多了一小段绿的，后面的才排在写落地之后。</b><br><em>示意，块长不按比例。</em>'),
     "__FIG_DSAFLAT__": ("fig-dsa-flat", "fig8b-dsa-flat.svg", "topic08b-fig-dsa2.py",
@@ -1480,7 +1480,7 @@ _NUM_LOCK = [("0.58", "fig8b-budget.svg"), ("3.18", "fig8b-budget.svg"), ("2.07"
              ("3800 万", "fig8b-dsa-perrow.svg"), ("111 万", "fig8b-dsa-perrow.svg"), ("1.29", "fig8b-dsa-result.svg"), ("1.61", "fig8b-dsa-result.svg"),
              ("14.9", "fig8b-dsa-layer.svg"), ("14.3", "fig8b-dsa-layer.svg"), ("0.85", "fig8b-dsa-arch.svg"),
              ("2.18", "fig8b-dsa-len.svg"), ("5.11", "fig8b-dsa-3x.svg"), ("1.94", "fig8b-dsa-3x.svg"), ("1.71", "fig8b-dsa-ablate.svg"),
-             ("2.35", "fig8b-dsa-uni.svg"), ("2.40", "fig8b-dsa-uni.svg"), ("3732", "fig8b-dsa-fence.svg"), ("0.83", "fig8b-dsa-flat.svg"), ("0.53", "fig8b-dsa-flat.svg"),
+             ("2.35", "fig8b-dsa-uni.svg"), ("3732", "fig8b-dsa-fence.svg"), ("0.83", "fig8b-dsa-flat.svg"), ("0.53", "fig8b-dsa-flat.svg"),
              ("5044", "fig8b-dsa-budget.svg"), ("3.4 毫秒", "fig8b-dsa-pot.svg"), ("1.34", "fig8b-dsa-slots.svg"), ("57%", "fig8b-dsa-slots.svg"), ("756", "fig8b-dsa-shift.svg"), ("1.69", "fig8b-dsa-rot.svg")]
 for _n, _svg in _NUM_LOCK:
     _g = io.open(os.path.join(HERE, _svg), encoding="utf-8").read()
