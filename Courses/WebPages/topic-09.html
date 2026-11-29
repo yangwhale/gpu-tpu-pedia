@@ -1389,7 +1389,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="542" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="542" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="569" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每段里一站一站往下抠；跨段的高低不能比：衔接①同一配置 2.731 → 5.476 秒，衔接②同一配置 5.311 → 5.553 秒</tspan></text>
-</svg><figcaption><b>三块各看各的：每块从左往右一站一站变矮。</b><span class="capmore"><br><em>颜色：红＝砍通信字节，橙＝给小核队列减负，蓝＝排法与 kernel，灰＝数据，绿＝精度修正。块与块之间换过底座或数据，同一配置量了两次，高低不能跨块比。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（作者私有编年史总表，64 片 v7x）：「对上一步」优先用同一作业里的对照；跨作业的在正文里写明。前 7 站是第 20–35 步均值，从站 7 起第 5–9 步；半层底座首格 5.476 取第 5–9 步。</p>
+</svg><figcaption><b>三块各看各的：每块从左往右一站一站变矮。</b><span class="capmore"><br><em>颜色：深青＝砍通信字节，橙＝给小核队列减负，蓝＝排法与 kernel，灰＝数据，绿＝精度修正。块与块之间换过底座或数据，同一配置量了两次，高低不能跨块比。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（作者私有编年史总表，64 片 v7x）：「对上一步」优先用同一作业里的对照；跨作业的在正文里写明。前 7 站是第 20–35 步均值，从站 7 起第 5–9 步；半层底座首格 5.476 取第 5–9 步。</p>
 <p>衔接①：同一份推荐配置，20 层底座 2.731 秒、有效 MFU 12.25%，半层底座（39 层主干 ＋ 视觉塔 20 层 ＋ MTP 头，每个设备的参数、优化器状态和每层的计算跟 128 片全量一样，激活不同）5.476 秒、11.10%。</p>
 <p>衔接②：站 13 那套配置，短文 5.311 秒、10.98%，长文 5.553 秒、17.83%：长文每行一篇长文，有效分子从 673.5 变成 1148.2 TFLOP，有效 MFU 高了，步时反而长。</p>
 <p>站 10 换预打包数据，分子变大，有效 MFU 跳一档；站 13 滤掉长文档，分子变小，有效 MFU 反而略降。</p></details></figure>
@@ -1936,7 +1936,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="722" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="722" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="749" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">瓶颈一路换类：先是字节，再是排法和小核队列；每砍掉一类，下一类就露出来</tspan></text>
-</svg><figcaption><b>先看颜色：红＝砍通信字节（最上面），蓝＝排法与 kernel，橙＝给小核队列减负，灰＝数据；越往下一刀越小。</b><span class="capmore"><br><em>每一站叠在上一站之上。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：站 0 有效 MFU 2.30%，站 12 12.25%（站 10 换了预打包数据，分子从 325.18 变成 386.56 TFLOP，有效 MFU 从这一站起跳一档）。</p>
+</svg><figcaption><b>先看颜色：深青＝砍通信字节（最上面），蓝＝排法与 kernel，橙＝给小核队列减负，灰＝数据；越往下一刀越小。</b><span class="capmore"><br><em>每一站叠在上一站之上。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：站 0 有效 MFU 2.30%，站 12 12.25%（站 10 换了预打包数据，分子从 325.18 变成 386.56 TFLOP，有效 MFU 从这一站起跳一档）。</p>
 <p>站 2 合了两步：小核分工、token 分两块、先算 top-k（这三项一起开 +0.3%，在噪声内，没单独量过；站 5 时三项打包一起去掉）和搬来已上线的注意力配置 ＋ 层调度器（−29.0%）。前 7 站取第 20–35 步，从站 7 起第 5–9 步。站 0 的有效 MFU 2.30% 用这几步自己的有效分子（本课推导：2.30% × 12.743 × 1155 ≈ 338 TFLOP，跟第二节第 5–9 步的 325.18 不是同一批步）。</p></details></figure>
 <figure class="fbox fwide shot" id="shot-ov"><img src="media/topic08b-shot-ov.webp" loading="lazy" alt="六个节点的一整步，同一把时间尺子：三段路、一次换底座、一次换数据。每张窗宽 13 秒；括号是芯片上被录下的那一步的实测长度；起点 12.7 秒 → 第一段末 2.9 秒（站 12 没录，这格是站 11；终点 2.731 秒）；换半层底座 5.4 秒 → 4.0 秒；换长文 5.5 秒 → 4.2 秒（这格是站 21）" style="width:100%;height:auto;border:1px solid #dadce0;border-radius:6px">
 <figcaption><b>六个节点的一整步，同一把时间尺子：三段路、一次换底座、一次换数据</b><ol class="shotkey" style="margin:.3em 0 .2em 1.2em;padding:0;list-style:none"><li>每张窗宽 13 秒；括号是芯片上被录下的那一步的实测长度</li><li>起点 12.7 秒 → 第一段末 2.9 秒（站 12 没录，这格是站 11；终点 2.731 秒）；换半层底座 5.4 秒 → 4.0 秒；换长文 5.5 秒 → 4.2 秒（这格是站 21）</li></ol><details class="figsrc"><summary>出处与口径</summary><p>实测：XProf，一颗芯片。图里每段标题和括号都是被录下的那一步，跟编年史里的多步均值略有出入。第一段最后一站没录 profile，图上 2.9 秒那一格是前一站，编年史第一段终点是 2.731 秒。换底座时一步里要算的东西也变了，只比每段自己的起点和终点。</p></details></figcaption></figure>
@@ -5410,7 +5410,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s11-6">11.6　倍数怎么比：上限、三种口径、MFU、GPU</h3>
   <p>能快多少有上限（阿姆达尔定律：只有被加速的那部分会缩）。稠密 256K 一步 15.27 秒里，会缩的只有注意力核那 11.86 秒；按计算量缩到稀疏这一侧的 4.2%、其余不动，整步下限约 3.9 秒，<b>上限约 3.9 倍</b>（本课推导，保守口径）。</p>
-  <p><b>整模型倍数、单层倍数、单测倍数不是一回事。</b>同一道理，64K 上注意力只占一半，全省掉整模型也只到约 2 倍出头。所以跟只量注意力的参照（GPU 那组 64K 约 2 倍）比，要用同样只量注意力的口径：单层核心注意力算子组（不含投影、含蒸馏）。</p>
+  <p><b>整模型倍数、单层倍数、单测倍数不是一回事。</b>同一道理，64K 上注意力只占一半，全省掉整模型也只到约 2 倍出头。所以跟只量注意力的参照（GPU 那组 64K 约 2 倍）比，要用同样只量注意力的口径：单层核心注意力算子组（不含投影、含蒸馏：indexer 向主干注意力看齐来学的那份活，11.7 讲）。</p>
 <figure class="fbox fwide" id="fig-dsa-64k"><svg viewBox="0 0 1400 730" width="100%" role="img" aria-label="64K 的两种口径。上：整模型。稠密一步 6.01 秒，注意力约 3.11 秒，其余 2.90 秒不随稀疏变；就算注意力变成零，整步也只能快约 2.07 倍，所以整模型口径到不了 2 倍以上多少。下：单层核心注意力算子组（单层、不含投影、生产层均含蒸馏）。稠密核每层 359 毫秒；稀疏一组推荐配置 215.2 毫秒（1.67 倍），再加四刀 203.6 毫秒（1.76 倍）；到 2 倍要 179 毫秒，还差约 24 毫秒。"><defs><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">对标 GPU 的 2 倍，要看单层算子组口径：64K 整模型的天花板只有约 2 倍</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">上：64K 整模型一步（秒）；下：单层核心注意力算子组，每层毫秒（只量注意力，含蒸馏）</text>
@@ -5824,7 +5824,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="2" y="576" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="603" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">蒸馏贵在重复：同一个学生每层算一遍、教师单独再收再算、前向核重跑；红色几刀合计约 2.5 秒</tspan></text>
 </svg><figcaption><b>看红色虚框那三刀：都是去掉重复计算。</b><span class="capmore"><br><em>阶段按组合顺序，单项收益不能直接相加。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（同作业对照；阶段按记录里的组合顺序，⑤–⑦ 那几项各自在修后底上测过，单项收益不能直接相加）：S 层不重算学生 −1.31 秒；无 sink 的 lse 存成残差、重算时不再整遍重跑注意力前向核 −0.36；S 层教师与 KL 进注意力核、复用已收好的段 −0.35；反向的教师由注意力反向核顺手出 −0.11；indexer 有序 top-k ＋ 打分与选择流水 −1.12；小核收集 4 路 −0.31。</p>
-<p>最后一行是另一个作业：同作业里改前 7.465 秒、改后 7.092 秒（稠密 15.357 秒）；当时的主报那一格 7.085 秒，对同作业稠密 15.335 秒 2.16 倍；上一行 7.457 秒是夜里那个作业。各格都把输出头分 4 份算（共享学生要把缓存留到反向，不分放不下）；修前不分输出头是 11.57 秒。数值：CPU 上梯度相对差 ≤ 2e-7；卡上融合改了求和顺序，24 步末 loss 相对差 ≤ 1.2e-5。各层对学生的梯度在反向里直接相加，梯度不变。</p></details></figure>
+<p>最后一行是另一个作业：同作业里改前 7.465 秒、改后 7.092 秒（稠密 15.357 秒）；当时的主报那一格 7.085 秒，对同作业稠密 15.335 秒 2.16 倍；上一行 7.457 秒是另一个作业。各格都把输出头分 4 份算（共享学生要把缓存留到反向，不分放不下）；修前不分输出头是 11.57 秒。数值：CPU 上梯度相对差 ≤ 2e-7；卡上融合改了求和顺序，24 步末 loss 相对差 ≤ 1.2e-5。各层对学生的梯度在反向里直接相加，梯度不变。</p></details></figure>
   <p>去掉重复以后，全层蒸馏（7.09 秒）反而比只蒸馏 F 层（7.69 秒）快。loss 的数值：加一个值为零的标量输入当探针，反向时把 KL 当作它的梯度带出来，参数的梯度一位不变；不求导的调用（评估）自动走原来的前向。同一个优化，长度不同取舍可能相反：学生梯度的散射放到小核这一项、indexer 打分与挑选流水，当时都是 256K 快、32K 慢，所以那时推荐配置按长度分两套（第十二节统一成一套）。</p>
 </details>
 

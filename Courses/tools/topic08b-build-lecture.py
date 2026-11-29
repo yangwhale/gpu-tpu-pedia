@@ -954,5 +954,13 @@ _s1 = "".join(re.findall(r'<p class="say">(.*?)</p>', html[_secs[0][0]:_secs[1][
 for _w in ("口径问题", "不同的数据", "专家权重那条", "关键路径是专家"):
     assert _w not in _s1, "第一节台词提前点破了：%s" % _w
 
+# 讲义产物也过一遍闸门（11-29 N20 补：此前只扫课件）：私有禁词表 ＋ 时间词
+import course_banned  # noqa: E402
+_lh = course_banned.find("topic08b", "", html)
+assert not _lh, "讲义命中私有禁词：%s" % _lh
+_LEC_TIME = ["\u4eca\u665a", "\u5f53\u665a", "\u901a\u5bb5", "\u591c\u91cc", "\u51cc\u6668", "\u6628\u665a", "\u540c\u665a"]
+_lt = [w for w in _LEC_TIME if w in html]
+assert not _lt, "讲义里出现时间词：%s" % _lt
+
 print("ok  topic-09-lecture.html  %s 字符 · %d 节 · 台词 %s 字 ＋ %d 切图 ＝ 地板 %.1f′（计划 %d′）"
       % (format(os.path.getsize(OUT), ","), len(CH), format(_n, ","), _cuts, _floor, PLAN_SUM))

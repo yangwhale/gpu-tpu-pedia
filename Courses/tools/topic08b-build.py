@@ -1335,9 +1335,9 @@ FIGS = {
     "__FIG_MILE__": ("fig-mile", "fig8b-mile.svg", "topic08b-fig-curve.py",
         '<b>看黑条和最下面那根灰条：同一个底座上量的，能直接相除。</b><br><em>每根灰条后面的倍数是对上一根。</em>'),
     "__FIG_CHRON__": ("fig-chron", "fig8b-chron.svg", "topic08b-fig-chron.py",
-        '<b>三块各看各的：每块从左往右一站一站变矮。</b><br><em>颜色：红＝砍通信字节，橙＝给小核队列减负，蓝＝排法与 kernel，灰＝数据，绿＝精度修正。块与块之间换过底座或数据，同一配置量了两次，高低不能跨块比。</em>'),
+        '<b>三块各看各的：每块从左往右一站一站变矮。</b><br><em>颜色：深青＝砍通信字节，橙＝给小核队列减负，蓝＝排法与 kernel，灰＝数据，绿＝精度修正。块与块之间换过底座或数据，同一配置量了两次，高低不能跨块比。</em>'),
     "__FIG_FRONT__": ("fig-front", "fig8b-front.svg", "topic08b-fig-chron.py",
-        '<b>先看颜色：红＝砍通信字节（最上面），蓝＝排法与 kernel，橙＝给小核队列减负，灰＝数据；越往下一刀越小。</b><br><em>每一站叠在上一站之上。</em>'),
+        '<b>先看颜色：深青＝砍通信字节（最上面），蓝＝排法与 kernel，橙＝给小核队列减负，灰＝数据；越往下一刀越小。</b><br><em>每一站叠在上一站之上。</em>'),
     "__FIG_DSAMOE__": ("fig-dsa-moe", "fig8b-dsa-moe.svg", "topic08b-fig-dsa.py",
         '<b>左边四块全是红框：块里有一个蓝格，整块就得算。右边只剩 8 列，全是这一单要的 key。</b><br><em>玩具账，挑选是编的；真实的重叠程度在出处里。</em>'),
     "__FIG_DSAPERROW__": ("fig-dsa-perrow", "fig8b-dsa-perrow.svg", "topic08b-fig-dsa.py",
@@ -1492,7 +1492,7 @@ _MC_URL = "https://huggingface.co/tencent/Hy4"   # 只为公开模型卡链接�
 _hits = course_banned.find("topic08b", _SRC.replace(_MC_URL, ""), _html.replace(_MC_URL, ""))   # None ＝ CI 里跳过（它自己会打提示）
 assert not _hits, "源码或产物里出现了禁词（%d 处）%s" % (len(_hits), os.environ.get("T8B_SHOWBAN") and _hits or "")
 # 写稿那晚的时间词不许出现；切片规模只许写我们自己测过的规模（不推测生产规模）。客户相关词由上面的禁词表拦。（11-22 改）
-_LAYER_PATS = [r"(?<![\d.])\d+\s*片(?!上)", "\u4eca\u665a", "\u5f53\u665a", "\u901a\u5bb5"]   # 11-29 加后两个时间词
+_LAYER_PATS = [r"(?<![\d.])\d+\s*片(?!上)", "\u4eca\u665a", "\u5f53\u665a", "\u901a\u5bb5", "\u591c\u91cc", "\u51cc\u6668", "\u6628\u665a", "\u540c\u665a"]   # 11-29 加后六个时间词
 _lay = [(p, m.group(0)) for p in _LAYER_PATS for m in re.finditer(p, re.sub(r"<svg.*?</svg>", "", _SRC + _html, flags=re.S) + "".join(re.findall(r"<text[^>]*>[^<]*</text>", _html)))]
 _lay = [x for x in _lay if re.sub(r"\s", "", x[1]) not in ("64片", "128片", "256片", "512片", "1024片")]   # 256／512／1024 片是第十三节实测过的放大读数（11-29 加）
 assert not _lay, "出现了没测过的切片规模／写稿那晚的说法：%s" % _lay[:8]
