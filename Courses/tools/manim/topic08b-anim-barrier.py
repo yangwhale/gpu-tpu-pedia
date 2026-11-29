@@ -10,7 +10,7 @@ r"""专题九 §7.1「一道屏障，快 6.9%」的动画 —— BarrierHoist。
 ⛔ 数据从哪来（全部 import 自 tools/topic08b_numbers.py，断言钉住）
   · BAR_HOIST_GIB ＝ 7.125：没有屏障时被提前到前向之前、一直活到优化器段的那块数据（编译产物实测），画面写 7.1 GiB。
   · BAR_LIVE_GIB ＝ (48.26, 42.23)：反向循环之前产出、之后才用的数据合计，少 6.03 → 画面写「约 6 GiB」。
-  · BAR_BRACKET ＝ (801, 1261)：反向循环里，每条小核通信「放行到完成」之间夹的计算合计。
+  · BAR_BRACKET ＝ (801, 1261)：反向循环里，每条小核通信「发起到完成」之间夹的计算合计。
     画面里三条括号里的蓝色宽度按这个比例放大（INNER2 / INNER1 ＝ 1261 / 801，断言）。
   · BAR_LAYER_CUT_PCT ＝ 11.8：反向每层短了约一成。画面里反向段的宽度按这个比例缩（W2 / W1 ＝ 1 − 0.118，断言）——
     缩掉的那一截正好等于三处红色等待缩掉的合计（W1 由这个条件反解出来）。
@@ -82,7 +82,7 @@ COUNTERS = [
 ]
 LANE_SC, LANE_TC, MEM_LAB, MEM_NOTE, LIMIT = "小工", "师傅", "显存", "（示意）", "显存上限"
 SEGS = ["前向", "反向", "优化器"]
-REL, DONE = "放行", "完成"
+REL, DONE = "发起", "完成点"   # R21：跟专题七对齐，start 叫发起、done 叫完成点
 HOIST_LAB = "%s GiB" % HOIST_S
 FREED_LAB = "反向腾出约 %s GiB" % FREED_S
 for s in CAPS:                          # 每句 ≤ 22 字（半角字符按半个字算）
@@ -201,7 +201,7 @@ class BarrierHoist(Scene):
             for i in range(NB):
                 e = g["d"][i] + g["r"]
                 grp.append(rect(e - D, min(e, c), Y_SC, H_SC - 0.08, ORANGE, 0.7))
-                for x in (e - D, g["d"][i]):          # 括号：放行、完成两条竖线
+                for x in (e - D, g["d"][i]):          # 括号：发起、完成两条竖线
                     if c >= x:
                         grp.append(Line([x, Y_TC - H_TC / 2 - 0.08, 0], [x, Y_SC + H_SC / 2 + 0.08, 0],
                                      color=WHITE, stroke_width=4))
@@ -241,7 +241,7 @@ class BarrierHoist(Scene):
             e0 = g["d"][0] + g["r"]
             rel_t.move_to([e0 - D, Y_TC - H_TC / 2 - 0.3, 0]).set_opacity(1.0 if c >= e0 - D else 0.0)
             done_t.move_to([g["d"][0], Y_TC - H_TC / 2 - 0.3, 0]).set_opacity(1.0 if c >= g["d"][0] else 0.0)
-            # 「挪」是两幕之间的事：过渡时两组位置靠得很近，放行/完成两字分得开就留着
+            # 「挪」是两幕之间的事：过渡时两组位置靠得很近，发起/完成两字分得开就留着
             if done_t.get_left()[0] < rel_t.get_right()[0] + 0.05:
                 rel_t.next_to(done_t, LEFT, buff=0.1)
             x1 = X0 + 1.45
