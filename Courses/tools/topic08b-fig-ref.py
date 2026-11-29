@@ -71,10 +71,10 @@ def fig_selfslow():
     assert _listed == 164 and _rest == -534
     _ren = {"iHC：4 路残差（含每层一次同步 all-reduce）": "iHC：每层同时传 4 条残差流（含一次同步）"}
     rows = [(_ren.get(n, n), ms) for n, ms in N.SELF_SLOW] + [("其余（含两个窗口之差，没逐项拆）", _rest)]
-    PH = 134 + 50 * len(rows)
+    PH = 148 + 50 * len(rows)     # R26：原 134，最底那行压在下边框上；下面三处同步减 14，位置不变
     py = f.panel(0, y0, W, PH, "同样层数，同一步 profile 逐类相减", BL)
     XC, SC = 760, 1.1
-    f.line(XC, py + 40, XC, py + PH - 80, GY2, 1.2, arrow=False)
+    f.line(XC, py + 40, XC, py + PH - 94, GY2, 1.2, arrow=False)
     for i, (name, ms) in enumerate(rows):
         yy = py + 46 + i * 50
         col = RD if ms > 0 else ("#e8eaed" if i == len(rows) - 1 else GR)
@@ -86,8 +86,8 @@ def fig_selfslow():
         else:
             f.t(XC + 16, yy + 21, name, INK, True, 15)
             f.t(x0 - 10, yy + 21, "约 %d ms" % ms, GY if i == len(rows) - 1 else col, True, 15, "end")
-    f.t(30, py + PH - 58, "账要闭合：上面几项合计 ＋%d ms；两边总差 %d ms（本讲的模型快）" % (_listed, N.SAME_TOTAL_DIFF_MS), GR, True, 15)
-    f.t(30, py + PH - 34, "所以其余各类合计约 %d ms：总差减出来的、没逐项拆，只说明本讲的模型在别处省得更多，不改上面几项的读法" % _rest, GR, True, 15)
+    f.t(30, py + PH - 72, "账要闭合：上面几项合计 ＋%d ms；两边总差 %d ms（本讲的模型快）" % (_listed, N.SAME_TOTAL_DIFF_MS), GR, True, 15)
+    f.t(30, py + PH - 48, "所以其余各类合计约 %d ms：总差减出来的、没逐项拆，只说明本讲的模型在别处省得更多，不改上面几项的读法" % _rest, GR, True, 15)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "注意力那一项不是核慢，是数据：几乎每步都有一行接近满长的文档", [])
     yb = f.src(yb + 10,

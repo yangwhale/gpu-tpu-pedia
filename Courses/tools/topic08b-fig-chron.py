@@ -39,6 +39,7 @@ def fig_chron():
         sc = 270.0 / top
         bw = min(34, (w - 40) / len(bars) - 8)
         step = (w - 30) / len(bars)
+        prev_ly = -1e9
         for j, (stn, t, k) in enumerate(bars):
             bx = x + 18 + j * step
             h = t * sc
@@ -47,9 +48,13 @@ def fig_chron():
             else:
                 col = KCOL[k]
                 f.box(bx, base_y - h, bw, h, col, col, 3)
-            # R15：柱距比四位小数窄的段（第一、三段），奇数柱的数抬高一行，上下错开，不再粘成一串
-            lift = 15 if (step < 48 and j % 2) else 0
-            f.t(bx + bw / 2, base_y - h - 8 - lift, "%.3f" % t if t < 10 else "%.2f" % t, INK, True, 11.5, "middle")
+            # R15／R26：柱距比四位小数窄的段（第一、三段），跟左邻的数高度差不到一行就抬到左邻上面一行；
+            #   原来按奇偶抬，左高右低的两根（4.948／4.601 等）抬完正好齐平，又粘上了
+            ly = base_y - h - 8
+            if step < 48 and j and abs(ly - prev_ly) < 15:
+                ly = prev_ly - 16
+            prev_ly = ly
+            f.t(bx + bw / 2, ly, "%.3f" % t if t < 10 else "%.2f" % t, INK, True, 11.5, "middle")
             f.t(bx + bw / 2, base_y + 20, str(stn), GY, True, 13, "middle")
         f.t(x + 18, base_y + 48, "站号", GY, size=12)
         x += w + gap

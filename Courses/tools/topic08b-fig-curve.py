@@ -104,7 +104,7 @@ def fig_curve():
         f.t(xx, py + 26 + 44, "段内 ×%.2f" % N.CURVE_SEG_X[seg - 1], SEGC[seg], size=12.5)
 
     # 每一跳的百分比：大跳粗体写在竖线右边，小跳小字写在台阶下面
-    def jump(xx, tp, t, p, col, name=None, row=0):
+    def jump(xx, tp, t, p, col, name=None, row=0, low=False):
         lab = ("%+.1f%%" % p).replace("-", "−") if p else "±0"
         if abs(p) >= 5:
             ym = (Y(tp) + Y(t)) / 2
@@ -112,20 +112,22 @@ def fig_curve():
             if name:
                 f.t(xx - HW + 5, ym - 12, name, INK, size=12)
         else:
-            f.t(xx, Y(t) + (17 if row == 0 else 31), lab, GY, size=11, anchor="middle")
+            # R26：第三段台阶紧贴「有效 25%」虚线，小百分比整体下移到虚线下面（两行错开不变）
+            off = (17, 31) if not low else (27, 41)
+            f.t(xx, Y(t) + off[row], lab, GY, size=11, anchor="middle")
 
     prev_t = {13: N.HALF_START, 17: N.LONG_START}
     last = None
     for s, n, t, m, p, seg in st:
         tp = prev_t.get(s, last)
         if p is not None:
-            jump(SX[s], tp, t, p, SEGC[seg], N.CURVE_NAME.get(s), s % 2)
+            jump(SX[s], tp, t, p, SEGC[seg], N.CURVE_NAME.get(s), s % 2, low=(seg == 3))
         if s in N.CURVE_NUM:
             f.poly([(SX[s], Y(t) - 13), (SX[s] + 5, Y(t) - 8), (SX[s], Y(t) - 3), (SX[s] - 5, Y(t) - 8)], GR)
         last = t
     for i, (n, t, m, p, c, num) in enumerate(post):
         xx = SX["p%d" % i]
-        jump(xx, last, t, p, PU, row=i % 2)
+        jump(xx, last, t, p, PU, row=i % 2, low=True)
         if num:
             f.poly([(xx, Y(t) - 13), (xx + 5, Y(t) - 8), (xx, Y(t) - 3), (xx - 5, Y(t) - 8)], GR)
         last = t
@@ -156,7 +158,7 @@ def fig_curve():
     f.t(SX[0] + HW + 8, Y(N.FRONT_BASE_S) + 5, "原样 %.3f 秒" % N.FRONT_BASE_S, INK, True, 13)
     f.t(SX[11], Y(N.FRONT_END_S) + 46, "%.3f 秒 · %.2f%%" % (N.FRONT_END_S, N.FRONT_END_MFU), INK, size=12, anchor="middle")
     f.t(SX[16], Y(N.HALF[-1][2]) + 36, "%.3f 秒 · %.2f%%" % (N.HALF[-1][2], N.HALF[-1][3]), INK, size=12, anchor="middle")
-    f.t(SX[25], Y(N.END_S) + 48, "定稿 %.3f 秒 · %.2f%%" % (N.END_S, N.END_MFU), INK, size=12, anchor="middle")
+    f.t(SX[25], Y(N.END_S) + 60, "定稿 %.3f 秒 · %.2f%%" % (N.END_S, N.END_MFU), INK, size=12, anchor="middle")
 
     # 横轴：站号（定稿之后不编号）
     for s, *_r in st:
