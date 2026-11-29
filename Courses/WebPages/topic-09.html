@@ -1128,7 +1128,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="680" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="680" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="707" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">前两刀砍掉一大半，后面每站只抠几个百分点；换底座后每段从自己的起点重新量</tspan></text>
-</svg><figcaption><b>先看两条灰带：那两处往上跳是换了底座／数据，不是变慢；灰带两边各自从头量，不能跨着比。</b><span class="capmore"><br><em>曲线前两段是短文、第三段是以文字为主的长文，没画长图文；各数据的终点见读数对照表。第三段的段内倍数含定稿之后三步。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（作者私有编年史总表与调优记录，64 片 v7x）：台阶旁的百分比是这一站对上一站，优先用同一个作业里的对照；跨作业的（如第 16 站）在编年史正文里写明。</p>
+</svg><figcaption><b>先看两条灰带：那两处往上跳是换了底座／数据，不是变慢；灰带两边各自从头量，不能跨着比。</b><span class="capmore"><br><em>曲线前两段是短文、第三段是以文字为主的长文，没画长图文；各数据的终点见读数对照表；页首 3.9 秒是同一配置在长图文上的读数（3.923），曲线画的长文是 3.868。第三段的段内倍数含定稿之后三步。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（作者私有编年史总表与调优记录，64 片 v7x）：台阶旁的百分比是这一站对上一站，优先用同一个作业里的对照；跨作业的（如第 16 站）在编年史正文里写明。</p>
 <p>段内倍数：第一段 12.743 ÷ 2.731，第二段 5.476 ÷ 4.049，第三段 5.553 ÷ 3.868（本课推导）。</p>
 <p>定稿之后三步各对自己作业里的对照，三个百分比不能串乘：路由先挑 top-k 再收集（同作业对照 4.120 → 4.082 秒）；融合核去掉报给调度器的耗时估计（4.088 → 3.931 秒，绕开了调度器挑锚点的问题）；调度门槛（同一台机器对照 3.907 → 3.868 秒，对照已含编译组合，编译组合本身 −0.5%、在噪声带边上；调度部分 30 步逐位）。三步都过了两道轻检查（第二道用的是执行噪声旁证，长文上没有 GPU 尺子）：只有融合核那步有舍入增删；top-k 那步不逐位但舍入点无增删；门槛那步本身逐位，舍入变化来自对照里的编译组合。终点是 30 步口径；同一配置 200 步长跑 3.941 秒、有效 25.22%（第 5–199 步，0 次回放、0 丢 token），比上一步的长跑 4.018 秒快 1.9%，长跑第一次过 25%。</p>
 <p>灰叉画在它所在底座上的实测步时，百分比对它自己的对照：预取下一层权重 4.948 → 5.388 秒；融合核照原样 4.351 → 4.692 秒；核耗时按实测校准 4.088 → 4.474 秒。</p>
@@ -1225,7 +1225,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <tr><td>梯度 BF16 单测 6.5%、一组开关 5.7%，三样一起开</td><td class="fimp">−16.9%：一加一大于二？</td><td><a href="#s六">第六节 · 站 14</a></td></tr>
 <tr><td>优化器里每块专家权重搬了设计的 2.5 倍</td><td class="fimp">修掉 −7.3%（局部修法；正式修法单独 −6.3%），不改精度</td><td><a href="#s九">第九节 · 站 19</a></td></tr>
 <tr><td>一道只改先后、不改数值的屏障</td><td class="fimp">单独量 −6.9%，小核的活一点没少</td><td><a href="#s七">第七节 · 7.1</a></td></tr>
-<tr><td>一颗手写的 iHC 融合核报了耗时，调度器把通信排空</td><td class="fimp">不报快 3.8%；报了、调准也慢 10.6%</td><td><a href="#s九">第九节 · 9.5</a></td></tr>
+<tr><td>一颗手写的融合核（本讲模型特有的 4 路残差混合，iHC）报了耗时，调度器把通信排空</td><td class="fimp">不报快 3.8%；报了、调准也慢 10.6%</td><td><a href="#s九">第九节 · 9.5</a></td></tr>
 </tbody></table>
   <details class="foldfig"><summary><b>其余 19 件</b>：按编年史排</summary>
   <p class="fnote">子块：注意力按 1024 × 1024 切成的小块；静态公式：模型自带的分子公式，按整行因果和全部 token 算（第二节）。</p>
@@ -2271,7 +2271,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="434" y="308" fill="#fff" text-anchor="middle" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1059</tspan></text>
 <rect x="528.9285714285714" y="282" width="708.5178571428571" height="40" rx="3" fill="#e8eaed" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="1247" y="308" fill="#202124" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">一步 5250</tspan></text>
-<text class="svgsm" x="300" y="370" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">注意力 −672，等待 ＋541，一步只 −195</tspan></text>
+<text class="svgsm" x="300" y="370" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">注意力 −672，等待 ＋541，一步只少 195（两份 profile、不同步；同作业实测是 148）</tspan></text>
 <rect x="0" y="432" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="432" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="432" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -2569,7 +2569,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>「一加一大于二」<b>多半是口径</b>：先查两个单项和合开，是不是同一份数据、同一批机器、同一个窗口量的。</p>
 
   <h3 id="s6-4">6.4　缩不了的，就藏</h3>
-  <p>在现在的切法下，再少搬字节就都要改精度了。不改精度，能做的是藏。</p>
+  <p>在现在的切法下，再少搬字节就都要改精度了。不改精度，能做的是藏：站 14 之后这条链每步还露出 0.38 秒，可它在小核上一共才跑 1.39 秒，原理上藏得住，一部分是跟 token 收发挤在同一条队里晚到了。</p>
 <details class="foldfig"><summary><b>砍完还露出的 0.38 秒是怎么回事</b></summary>
   <p>这条链一步在小核上跑约 1.39 秒，比主核一整步的计算短得多，原理上能全藏住；可砍完站 14 那一刀，它还露出 0.38 秒。这 0.38 秒没再拆账，盖不住和排队两种原因都有；这一节只处理排队：它跟 token 的收发挤在同一颗小核的一条队里，排在后面就晚到了。</p>
 </details>
@@ -3966,7 +3966,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>诊断格（故意改程序，只为看清时间花在哪，不是方案）：优化器换成 AdamW（只为诊断） -41%；视觉塔 20 层减到 10 层（只为诊断） -28%。</p>
 <p>两进程并行编：正常步的产物逐字节相同；回放步的程序逐字节相同，可执行文件只差 3 处模块编号。三刀改的是程序本身，数值见正文。</p>
 <p>编译机是独占的一台 192 vCPU 机器；1522 秒约 25 分钟，页首按半小时取整。</p></details></figure>
-  <p>先不动模型代码：正常步和回放步分两个进程同时编，半层 647 → 361 秒，128 片 1522 → 898 秒，产物逐字节相同。再下三刀：牛顿迭代改循环、同形参数叠成一批、视觉塔改 scan，最后半层 154 秒、128 片 153 秒，<b>128 片和半层一样快</b>：程序一样大了，只差堆叠维度。</p>
+  <p>先不动模型代码：正常步和回放步（缓冲装不下时整步换一个大缓冲的程序重跑）分两个进程同时编，半层 647 → 361 秒，128 片 1522 → 898 秒，产物逐字节相同。再下三刀：牛顿迭代改循环、同形参数叠成一批、视觉塔改 scan，最后半层 154 秒、128 片 153 秒，<b>128 片和半层一样快</b>：程序一样大了，只差堆叠维度。</p>
 <details class="foldfig"><summary><b>第一刀为什么没收</b></summary>
   <p>单开它，一步 3.928 → 4.016 秒（+2.2%），优化器里两组收集多露出约 72 和 41 毫秒、all-reduce 多等约 17，主核一步净长约 86 毫秒。展开写法下，调度器能把不同块、不同叶子的牛顿迭代交错排，让一块的通信藏在另一块的计算底下；改成循环，不同迭代之间就交错不起来了，这些重叠就没了。</p>
 </details>

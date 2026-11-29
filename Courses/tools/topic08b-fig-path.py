@@ -39,7 +39,7 @@ def fig_heavylight():
         x += w * SC
         f.box(x, yy, r * SC, 40, LINE2, GY2, 3)
         f.t(x + r * SC + 10, yy + 26, "一步 %.0f" % step, INK, True, 15)
-    f.t(X0, py + 238, "注意力 −%d，等待 ＋%d，一步只 −%d" % (N.ATTN_SAVED_MS, w1 - w0, N.HL_STEP_DIFF), RD, True, 15)
+    f.t(X0, py + 238, "注意力 −%d，等待 ＋%d，一步只少 %d（两份 profile、不同步；同作业实测是 148）" % (N.ATTN_SAVED_MS, w1 - w0, N.HL_STEP_DIFF), RD, True, 15)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "省下的注意力只有「超出它所盖住的通信」那一截能变成步时", [])
     yb = f.src(yb + 10,
