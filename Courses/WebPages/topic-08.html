@@ -1275,7 +1275,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   </ul>
   <details class="foldfig"><summary><b>随机初始化为什么会随切分变</b>：哪个开关、什么时候不起作用</summary>
   <p>TPU 上不加 <code>--xla_tpu_spmd_rng_bit_generator_unsafe=false</code> 时，随机初始化的权重随并行方式（切分）变；MaxText 又写死了 <code>unsafe_rbg</code> 这种随机数实现，各平台出的随机位也不同。两边载入同一份检查点、dropout 为 0 时，这两样都不起作用。混元 3 两边载入同一份开源权重；第二次迁移的小模型在框架外随机初始化一次、存成一份权重目录，两边都从它载入。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/reference/environment.md">代码：环境与开关（注 3：RNG 相关开关）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan3/config-alignment.md">代码：混元 3 配置对照（注 29：种子）</a></p></details>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/reference/environment.md">代码：环境与开关（注 3：RNG 相关开关）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan3/config-alignment.md">代码：混元 3 配置对照（注 29：种子）</a></p></details>
   <details class="foldfig"><summary><b>张量个数怎么数</b>：两种命名下的计数对得上</summary>
   <p>这里按开源权重的命名数，一个矩阵一个张量：3 个 MoE 层 × 192 个专家 × 3 个矩阵（gate、up、down；Megatron 里 fc1 ＝ gate 和 up 拼在一起，fc2 ＝ down）＝ 1,728，加其余 53 个（norm、投影、路由、共享专家、词嵌入、输出层）。<a href="#s7-4">§7.4</a> 状态互换的文件按 GPU 框架的布局存，q/k/v 合成一个、gate/up 合成一个，每个专家只剩 2 个矩阵：1,152 加其余 41 个，同样的元素数出 1193 个。</p></details>
   <details class="foldfig"><summary><b>加载以后比了哪些张量</b>：参数全部比，FP32 主权重只比了一部分</summary>
@@ -3519,7 +3519,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p class="anote">五个 r 里最大的是梯度范数的 2.62，这次比较就记 2.62，判不过。</p>
   </div>
 
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/janus/checks/base.py">代码：判档：r ＝ |被测| ÷ N，≤1 过、＞2 不过</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/janus/checks/series.py">代码：逐步序列的三种统计</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/janus/checks/base.py">代码：判档：r ＝ |被测| ÷ N，≤1 过、＞2 不过</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/janus/checks/series.py">代码：逐步序列的三种统计</a></p>
   <details class="foldfig"><summary><b>N 和 r 的规则，一条不漏</b>：四步造 N、两条自动处理、两级取最差；为什么取最大值</summary>
   <p>判法一句话：<b>r ＝ |被测| ÷ N</b>，「被测」是 TPU 对基线那一条曲线算出的某个统计量（带符号均值、MARE 或最大单步），N 是 GPU 几份重跑两两成对、同一个统计量里取最大的那个。≤ 1：落在噪声样本的范围里，过；＞ 2：比最坏的噪声还大一倍，不过；中间待定，先补参照再判（2 是协议事先定的界，留出样本少时 N 偏窄的余量）。</p>
   <p>参照对按跟被测一模一样的窗口、分母算三个统计，每个统计取所有对里的<b>最大值</b>当 N：被测如果只是噪声，就是又一个同分布的样本，应当落在已有样本的范围里。规则逐条：</p>
@@ -5007,7 +5007,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>日常回归里判执行级改动（只改融合、调度、分块、重算位置），另有一份 TPU 执行噪声（<a href="#s10-3">§10.3</a>）：只改执行方式、不改数学的几份运行之间的差，只给日常回归（对上一次确认运行）用，不是复跑的散布。它跟这里的验收尺子是两件事，判 GPU→TPU 只用 GPU 尺子。尺子为什么只用 GPU 重跑？第二次迁移里，TPU 同一个程序重跑，换一组机器、换一个集群，结果都<b>逐位相同</b>（单切片实测；本该逐位，不逐位就是要查的毛病，<a href="#s10-3">§10.3</a>）：拿它当尺子，宽度是 0，什么都判不过。硬给 TPU 造点波动来撑宽，又成了被测给自己定门槛（<a href="#s4-3">§4.3</a>）。</p>
   </details>
   <p>第二次迁移一次比较要看 8 项检查（7 条曲线，主 loss 开两个窗口），每项 3 个统计，一共 24 个 r，最差的那个说了算。每个数超过自己尺子的机会不大，24 个里总有一个超的机会就大了。纯噪声按同一套判法能拿几分？把 GPU 的重跑轮流当被测试一遍，这叫留一法（图上的「56 种轮换」）：</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/analysis/gpu_loo_r.py">代码：留一法</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/guide/ruler.md">代码：尺子的入门（文档）</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/analysis/gpu_loo_r.py">代码：留一法</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/guide/ruler.md">代码：尺子的入门（文档）</a></p>
 <figure class="fbox fwide" id="fig-loo"><svg viewBox="0 0 1400 862" width="100%" role="img" aria-label="一根横轴是 r，0 到 1 绿色判过，1 到 2 黄色判待定，大于 2 红色判不过。第一行：GPU 同设置 8 份、300 步，轮流一份当被测、一份当基线，尺子用被测以外的各份（含基线）两两重算，一共 56 种，一个点一种；59% 超过 1，其中 11% 超过 2，最大 2.47。第二行：1000 步、16 份，240 种，22% 在黄区，没有进红区的，最大 1.82。第三行：六个 TPU 改动跑 1000 步，用 8 份的尺子时 r 在 2.00 到 2.75，压线或越过当时纯噪声的最大值 2.00；尺子补到 16 份后落到 1.19 到 1.64，都在纯噪声最大值 1.82 以内。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">纯噪声互相比，也常常超线</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">一个点 ＝ GPU 重跑里挑一份当被测、一份当基线，尺子用被测以外的各份（含基线）两两重算；判法跟 TPU 一样：几十个 r 取最差的（300 步 24 个，1000 步 27 个）</text>
@@ -5381,7 +5381,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>⚠️ 口径：「GPU 轮换（留一法）最大值」是看到 TPU 结果以后才补的解读，只用来读表，不改判档；对齐记录把它事先登记了，再拿后来的新改动和新尺寸检验。</p></details></figure>
   <p>份数少，尺子就窄：300 步、8 份时纯噪声最高 2.47，常常超线；1000 步补到 16 份，纯噪声最高 <b class="kn">1.82</b>。所以 r 落在 1–2 之间，先拿纯噪声的最差 r 对一下：不超过它、第 1 步也没有离 FP64 更远的张量（<a href="#s4-2">§4.2</a> 末尾），就写「跟重跑分不开」。图第三行那六个分不开的 TPU 改动就是这样落定的。「分不开」不等于「没改精度」：这六个里有两个动了精度，这把尺子只是量不出来（第十节）。</p>
   <p><b>要几份</b>：3 份（3 对）起才能诊断，不足 3 对判不了过（最好待定），r 超过 2 照样判不过；签字前同一设置至少 6 份（15 对）；1000 步窗口 16 份（120 对）。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/guide/02-gpu-golden.md">代码：份数的规矩（用户指南第 2 章）</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/guide/02-gpu-golden.md">代码：份数的规矩（用户指南第 2 章）</a></p>
   <details class="foldfig"><summary><b>坦白</b>：这条读法是看到结果以后才补的；为什么份数少，带符号均值最吃亏</summary>
   <ul>
     <li><b>事后补的</b>：「拿纯噪声的最差 r 对一下」是 TPU 那批结果出来以后才想到的读法，所以它只用来解读，不改判档；对齐记录先把它登记下来，再拿之后的新改动和新尺寸去检验它站不站得住。尺子从 8 份扩到 16 份，也是看到灰区以后才定的，那六个改动是重判，不算前瞻检验；那几天梯度范数的分母也同时统一成了参照，两样一起换的，各占多少没拆。</li>
@@ -5553,7 +5553,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li><b>精度路径不同</b>：路由打分那次矩阵乘，GPU 离 FP64 3.8e-6、TPU 4.8e-8，R ≈ 0.013（<a href="#s5-3">§5.3</a>）。R 远小于 1 只说明 TPU 这一处离真值近得多，不是「TPU 算错了」；门槛 1.2 只拦一个方向。</li>
   </ul></details>
   <p>两把参照一起用：第 1 步每个张量既跟基线比（超没超出 GPU 重跑的噪声），又跟 FP64 比（离真值远了没有）。超出噪声、离真值没变远，是换了顺序；<b>离真值的距离是 GPU 的 1.2 倍以上，才是丢了精度</b>。一个张量走四步：① 拿到梯度，② 对基线算差 d，③ 除以这个张量自己的尺子，④ 超过 1 再对 FP64 算 R。下表是走一遍的算例：</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/frameworks/megatron/step1_ref.py">代码：FP64 参照（GPU 一侧代码在 CPU 上整网 FP64）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/analysis/tpu_self_compare.py">代码：从动量反推梯度、逐张量定责、程序指纹</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/frameworks/megatron/step1_ref.py">代码：FP64 参照（GPU 一侧代码在 CPU 上整网 FP64）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/analysis/tpu_self_compare.py">代码：从动量反推梯度、逐张量定责、程序指纹</a></p>
 
   <table class="t9 mini" id="tab-step1"><caption>算例：词嵌入梯度（第二次迁移，TPU 自比；基线离 FP64 4.00e-3，GPU 三份中位数 4.17e-3，尺子 2.48e-3。TPU 自比按 GPU 3 份；GPU 搬 TPU 的判定现行规则至少 6 份，是另一套规则）。修好以后照样超出尺子：③ 之后一定要走 ④</caption><thead><tr><th></th><th>离 FP64</th><th>对基线 d</th><th>③ d ÷ 尺子</th><th>④ R</th><th>记作</th></tr></thead><tbody><tr><td>纯数据并行</td><td>1.51e-2</td><td>1.46e-2</td><td>5.89（超出尺子）</td><td><b>3.62</b></td><td><b style="color:#c5221f">丢了精度</b></td></tr><tr><td>修复后（FP32 累加）</td><td>3.79e-3</td><td>3.37e-3</td><td>1.36（超出尺子）</td><td><b>0.91</b></td><td>换了顺序</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>📌 实测（第二次迁移，TPU v5p 自比，运行库 0.0.46，对 TPU golden）：词嵌入梯度离 FP64 的 rel_L2，golden 4.00e-3、GPU 三份中位数 4.17e-3；纯数据并行 1.51e-2，对 golden 的 d 1.46e-2，尺子 2.48e-3，d ÷ 尺子 5.89，R 3.62；修复后 3.79e-3、d 3.37e-3、1.36、R 0.91。205 个张量的尺子中位数 2.68e-3。</p><p>📌 梯度：TPU 两侧都从第一动量倒推（Adam 参数 m ÷ (1 − β₁)，Muon 参数 buf ÷ (1 − β)），再除以第 1 步的裁剪系数得到裁剪前的梯度；倒推本身带进几个 2⁻²⁴ 量级的相对舍入，所以尺子不低于 2⁻²⁰（GPU 三份逐位相同的张量尺子是 0，205 个里 10 个）。</p><p>⚠️ 门槛 1.2 的来历（推断）：只差加法顺序时 R ≈ 1；多一次同量级的独立舍入，误差方差约翻倍，R ≈ √2 ≈ 1.41；1.2 取在两者之间。FP64 参照是用参照一侧（GPU）的同一套模型代码，在 CPU 上把第 1 步整网改成 FP64 重算的（第二次迁移起；混元 3 是另写的一份）。第二次迁移 GPU↔TPU 第 1 步 R 的分母只用 GPU 几份的中位数（2026-11-11 起 6 份），另有「GPU 重跑噪声为 0、且两边离 FP64 都小于一次 BF16 舍入（2⁻⁸）就按下限判过」一条。</p></details>
@@ -10179,7 +10179,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </svg><figcaption><b>看右边一组：紫柱接近红柱的两倍，橙柱跟红柱一样高。</b><span class="capmore"><br><em>绿柱是 FSDP。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测：同一张按行分组的表（第 1 步，离 FP64 的 rel_L2）。四列每张卡一次 scatter 的下标数：FSDP 32768（收齐 8 张卡的 token，排序）；纯数据并行 8 卡 4096；16 卡 4096（跨卡求和从 8 路变 16 路）；8 卡不做梯度累积 8192（一步的数据不拆微批）。</p>
 <p>📌 高频行：3.26e-3 ／ 1.57e-2 ／ 1.59e-2 ／ 3.07e-2；整张表：FSDP 4.00e-3、纯数据并行 8 卡 1.51e-2、不累积 2.92e-2。各组 rel² 按范数平方加权求和回到整张表的数（本课复算，差 3% 以内）。</p>
 <p>⚠️ 「接近翻倍」是这一步实测到的，不是一般规律：舍入误差有正有负、互不相关时，次数翻倍误差只涨约 1.4 倍；训练里接近线性，推断是舍入误差偏向一边（后加进去的小梯度被系统地吞掉一部分）。</p></details></figure>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/analysis/emb_grad_row_groups.py">代码：按行分组</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/analysis/emb_grad_row_groups.py">代码：按行分组</a></p>
   <p>token 翻倍，误差接近翻倍；卡数翻倍，误差不变。误差跟着本卡加几次走，跨卡多几路它不在乎：第一个假设推翻了，<b>主因在每张卡本地那次 BF16 scatter-add</b>。高频那 <b class="kn">39 行</b>占整张梯度范数平方的 0.90，纯数据并行多出来的误差 99.6% 在它们身上。</p>
   <details class="foldfig"><summary><b>编译产物审计</b>：矩阵乘类权重也有 BF16 跨卡求和，为什么两边一样</summary>
   <p>把两种并行编出来的训练步程序逐个查一遍：每一次梯度跨卡求和是什么类型、在不在累积循环里、跨卡前后各舍几次；再把第 1 步的词嵌入梯度<b>按行分组</b>，每组对 FP64 算一次：</p>
@@ -10333,7 +10333,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>📌 右块（同一次实测，4096 个下标）：出现 1 ／ 2–9 ／ 10–99 ／ ≥ 100 次的行数 961 ／ 402 ／ 60 ／ 3；不排序 0 ／ 2.70e-3 ／ 7.81e-3 ／ 1.46e-2，排序 0 ／ 1.72e-3 ／ 1.66e-3 ／ 1.70e-3。</p>
 <p>📌 后端指令（CPU 上为 v5p 交叉编译，打开后端 dump 数静态条数）：不排序那颗 kernel 每个更新「读 BF16 → 转 FP32 → 加 → 舍回 BF16 → 写回」；排序那颗换成另一颗 kernel，累加器在片上 VMEM 的 FP32 缓冲里；同一份 HLO 只关掉 excess precision，这颗 kernel 多出 12,288 条舍到 BF16 的指令，夹在每次加法前后。条数是静态的，不是执行次数；「舍到 BF16」是由指令名和结果逐位等于仿真推断的。</p>
 <p>⚠️ 更新量是随机数，这张图只比同一行的两列，不跟训练里的数直接对。左块 token 号随手写。</p></details></figure>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/analysis/emb_scatter_sort_probe.py">代码：单算子实验（四格、扫下标数、交叉编译看门槛）</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/analysis/emb_scatter_sort_probe.py">代码：单算子实验（四格、扫下标数、交叉编译看门槛）</a></p>
   <p>四格里只有「排序 ＋ 标记 ＋ excess precision 开」那一格在 FP32 里累加。只排好序不带标记，结果仍逐位等于每次舍：标记告诉后端「同一行的更新已经挨在一起」，后端见到它才换成片上累加的写法：把表一块一块搬进片上的 FP32 缓冲，这一块的更新加完再写回，每行只舍一次（后端指令和逐位结果都核过）。</p>
   </details>
   <details class="foldfig"><summary><b>8 个设备上照两种切法各跑一份</b>：排序一项走了多少</summary>
@@ -10992,7 +10992,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li><b>认参数</b>：形状先认（词嵌入 [120832, 1024]，切开后 [120832, 128]；输出头是 [1024, 120832]，第一维不同）；再看 <code>metadata={op_name="…"}</code>，反向往表里加的那一串里带 <code>scatter-add</code>，前向取行带 <code>gather</code>；还拿不准，顺着数据流看谁用了它。</li>
     <li><b>核对</b>：本课这一份，上卡后存下的程序里集合通信跟离线编的逐条一致（只差设备分组的写法；核对的是只切词嵌入表那份）。</li>
   </ul></details>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/analysis/hlo_comm_bytes.py">代码：列出每条集合通信、每步次数和字节</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/analysis/hlo_comm_bytes.py">代码：列出每条集合通信、每步次数和字节</a></p>
   <p>这把尺子也有边界（字节按形状算这一条写在图下）：</p>
   <ul>
     <li><b>看不到精度</b>：<a href="#s8-5">§8.5</a> 那一格就是程序一字不差、只关一个开关，后端的写法就变了；换运行库也一样（<a href="#s10-2">§10.2</a>）。精度仍要上卡做第 1 步逐张量定责。</li>
@@ -11868,7 +11868,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li>只含往返的 kernel，数 LLO 里打包成 BF16 的指令，应该是 0；再关掉省舍入编一次当负对照，应该不再是 0。</li>
     <li>每一类去对照 GPU 代码，看那里舍不舍；GPU 舍的，才是候选。候选再上卡，两头各改一处验证。</li>
   </ol></details>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/cases/17-late-drift-elided-rounding.md">代码：对齐记录 · 案例 17「后段为什么慢慢偏开」（重点在「先编译、再扫描」一节）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/analysis/elided_rounding_scan.py">代码：扫描脚本</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/alignments/01-mini/results/mini-c-elided-rounding-scan.json">代码：整步扫描结果</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/guide/06-debugging.md">代码：排查指南「扫全图找被省掉的舍入」</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/cases/17-late-drift-elided-rounding.md">代码：对齐记录 · 案例 17「后段为什么慢慢偏开」（重点在「先编译、再扫描」一节）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/analysis/elided_rounding_scan.py">代码：扫描脚本</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/alignments/01-mini/results/mini-c-elided-rounding-scan.json">代码：整步扫描结果</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/guide/06-debugging.md">代码：排查指南「扫全图找被省掉的舍入」</a></p>
   <details class="foldfig" id="s9-accept"><summary><b>验收与 golden 设计</b>：基线换成修好的 golden，全部过；五份 golden、出处总表与拆账、两关验收与定案、开关上不上生产</summary>
   <p><b>两关验收。</b>噪声尺子量不出 golden 自己的偏差，所以验收分两关：第一关必须过，TPU 对修好的 golden（⑤）的一份比，尺子是 ⑤ 自己重跑 10 份、两两 45 对；第二关不判过不过，TPU 对 GPU 生产 golden 的差，写清量级、由哪个查清了的 GPU 偏差造成、证据在哪，记「已解释差异」。当基线的那份 golden 不是一开始就有的：先往精确方向改了两步（GPU 生产 golden → 只换 FP32 → 精确轨迹），查清以后发现只要在 GPU 生产 golden 上改一处，这就是修好的 golden（下文图上标 ⑤）。</p>
 
@@ -12727,7 +12727,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>📌 分堆由对齐记录的生成器按每次实验的结果文件自动归类（共 121 种，其中 33 种另外跑到 1000 步，尺子 GPU 16 份两两 120 对、留一法最大 1.82）。真有影响的 7 件：纯数据并行（不能忍）；输出头反向少舍一次（待拍板（真实的数值缺陷，第 1 步符号能反；曲线看不出））；关省舍入（不能忍）；关小矩阵乘改写（能忍）；RMSNorm 多舍一次（运行库 0.0.46 上能忍；0.0.52 在 v5p FSDP 8 上不能忍（v7x 0.0.52 上略超、和 GPU 重跑分不开））；多路残差不强制舍 BF16（能忍）；上下文并行（能忍（判超是一个随求和顺序跳一倍的张量压线，按事先分类算规则误判））。</p>
 <p>📌 量不出来的 5 种：关掉「投影照 GPU 的 FP32 累加」对齐开关（300 步 0.97，1000 步 1.64）、指数等函数回到 TPU 默认近似（300 步 0.91，1000 步 1.07）、SwiGLU 少舍一次（300 步 0.98，1000 步 1.37）、Muon 正交化改 FP32（300 步 0.98，1000 步 0.97）、索引器打分不用真 FP32（300 步 1.06，1000 步 1.06）。</p>
 <p>⚠️ 蓝点竖着错开只为不重叠；红点一行一件，同一件的几次实验画在一行。</p></details></figure>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/alignments/04-tpu-self/build_tables.py">代码：按结果文件自动分堆的生成器</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/alignments/04-tpu-self/build_tables.py">代码：按结果文件自动分堆的生成器</a></p>
   <p>图上分六堆，要记的是三堆：</p>
   <table class="t9"><thead><tr><th>堆</th><th>哪些改动</th><th>怎么办</th></tr></thead><tbody>
   <tr><td><b>逐位相同</b></td><td>重跑、换机器、换集群（都在单切片上测的，多切片没测；切片＝一组芯片间直连的 TPU）；起名字、拆函数这类不改程序的重构</td><td>不用管；同一份程序复跑不逐位，反倒要查（<a href="#s10-3">§10.3</a>）</td></tr>
@@ -12924,7 +12924,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li><b>一件变强</b>：RMSNorm 多舍一次，r 1.06 → 5.50（1000 步 3.68），主 loss 一直偏高，换一组机器重跑逐位相同；第 1 步看不出，是跑起来攒的。</li>
   </ul>
   <p><b>所以换版本不能当成「只换了加法顺序」</b>：JAX 交出的是同一份程序，编译器优化后的程序和后端的代码生成都一起换了。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/alignments/04-tpu-self/libtpu-052.md">代码：升运行库 0.0.52 的三步与全部结果</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/alignments/04-tpu-self/libtpu-052.md">代码：升运行库 0.0.52 的三步与全部结果</a></p>
   <p>把 RMSNorm 单次舍入的开关开着，这件就没事：<b>换版本时，「开关开着没事」比「这件以前能忍」可靠</b>。</p>
   <details class="foldfig"><summary><b>另外几件在 0.0.52 上</b>：程序变了多少；一件变弱、一个门槛变了、四件不变</summary>
   <ul>
@@ -13131,7 +13131,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>📌 Ⓑ 是推导配实测：FP64 里 400 万个标准正态数，单个 γ，先舍 BF16 再乘 γ 再舍，对比一次舍入，|h| 平均的相对变化。</p>
 <p>⚠️ 为什么只有最后一层要紧是推断：它的输出直接进输出头；层内的输出还要过投影、加回残差、再归一化，整体缩放被冲淡，没有单独量。</p></details></figure>
   <p>两次舍入本该是随机误差，可第二次舍入的输入已经在 BF16 格点上，乘一个贴近 1 的 γ 再舍，往哪边落由 γ 决定，于是输出头的输入被整体缩小。模型学会预测以后，这一点缩小就把预测压平、抬高 loss。<b>所以换版本时，「开关开着没事」比「这件以前能忍」可靠得多</b>。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/alignments/04-tpu-self/impacts/04-rmsnorm-double-rounding.md">代码：RMSNorm 多舍一次：0.0.52 上为什么变强（证据六条）</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/alignments/04-tpu-self/impacts/04-rmsnorm-double-rounding.md">代码：RMSNorm 多舍一次：0.0.52 上为什么变强（证据六条）</a></p>
   </details>
 <details class="foldfig"><summary><b>考考自己</b>：升级运行库以后，新基准跟旧基准在噪声内。能不能直接沿用旧版本上「这几件能忍」的结论？</summary><p>不能。基准运行只说明「这一个配置」换版本跟重跑分不开；别的改动走的 kernel 可能变了。0.0.46 → 0.0.52 就是例子：基准 0.99，可 RMSNorm 多舍一次从 1.06 变成 5.50。要把已知的几件在新版本上重测，或者干脆把相应的开关都开着（RMSNorm 单次舍入）。</p></details>
 
@@ -13201,13 +13201,13 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li><b>判不了的几类</b>：换运行库、换镜像（后端代码生成一起换了，程序相同也不能推出逐位相同）；换芯片代际（本来就是两个程序）；SparseCore 卸载的开关（卸载可能不体现在优化后的程序里，规则上谨慎起见直接上卡；目前程序相同的两个这类开关，实测结果也都逐位）。这几类直接上卡。</li>
     <li><b>程序不同，结果也可能逐位相同</b>：比如全局矩阵乘最高精度，程序变了、结果一位没变。离线筛只会让你多跑，不会让你漏跑。</li>
   </ul></details>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/alignments/04-tpu-self/hlo_screen.py">代码：跑前离线筛</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/alignments/04-tpu-self/setup.md">代码：用法与规范化规则（「跑前离线筛」一节）</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/alignments/04-tpu-self/hlo_screen.py">代码：跑前离线筛</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/alignments/04-tpu-self/setup.md">代码：用法与规范化规则（「跑前离线筛」一节）</a></p>
   <p>PR 一旦声明「会改数值」，1000 步曲线就分不开对错了：混元 3 上故意注入大小已知的改动，无害的、真错的全落「待定」。1000 步后两条轨迹早已各走各的，读到的是被放大的噪声。</p>
   <p><b>改动本身要在第 1 步读</b>：关掉投影的 FP32 累加，第 1 步梯度范数差是 GPU 尺子的 2.7 倍；关掉 RMSNorm 只舍一次，6.1 倍；无害改动都不超过 0.13 倍。回归里就补了一道第 1 步梯度范数的容差门。</p>
   <details class="foldfig"><summary><b>两档读数</b>；第 1 步也分不开的那一种：注意力 dq 累加改 BF16</summary>
   <p>1000 步容差门读数：无害改动最大 1.09 倍、只翻近似平局 1.38 倍，三种真错 1.12–1.62 倍，全落「待定」。</p>
   <p>注意力反向的 dq 累加改成 BF16，第 1 步梯度范数只差 0.05 倍尺子，逐张量看也跟只改求和顺序的无害改动一样大：在混元 3 的设置里，这一档改动不比改求和顺序大。要拦它，只能看编译产物里那颗内核的缓冲精度（FP32 变成了 BF16），或者在算子级对 FP64 比；前一条也只拦得住缓冲直接开成 BF16 的写法，先舍成 BF16 再存回 FP32 的写法（读数用的正是这种），编译产物里也看不出。大错倒是哪道都拦得住：RMSNorm 的 eps 乘 10，1000 步就读 81 倍。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan3/regression/effectiveness.md">代码：混元 3 回归能抓到多大的变化（注入改动的检出表）</a></p></details>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan3/regression/effectiveness.md">代码：混元 3 回归能抓到多大的变化（注入改动的检出表）</a></p></details>
 
   <p>指纹加上噪声尺子和 FP64，还抓到过一个编译器的真 bug：数据并行 ＋ 梯度累积 ＋ 词嵌入梯度 FP32 累加三样同时成立时，第一个微批的梯度被清零、只剩第二个（r 611，第八节撞上的就是它）。</p>
   <details class="foldfig"><summary><b>程序指纹与那个编译器 bug</b>（图）：程序指纹哪些改动一样；1–7 号卡微批 1 被清零的那个 bug</summary>
@@ -13476,10 +13476,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   </ol>
   <p><b>统计别说过头</b>：加栅栏以后合计 7148 个运行步（份数 × 步数）0 次分叉；可同一批里没修的现行版 22 份 5215 步也是 0 次。按现行版合计发生率（10,011 运行步 4 次），加栅栏的 0 次仍有约 6%的概率只是没碰上。定案靠机理、单卡微基准和正对照，不靠堆步数。</p>
   <p><b>改了程序，怎么验「复跑逐位」</b>：冒烟（每次改程序）至少 3 份 × 100 步、同一份产物，每步指纹全逐位；放行（进推荐配置前）合计至少 4400 个运行步 0 次分叉，跨至少 2 个作业、2 个切片。数怎么来：0 次分叉时，发生率的 95% 上界约 3 ÷ 运行步数；这次竞争早期的发生率约 7e-4，要把上界压到它以下需要约 4300 步，取 4400。换了模型、内核或发生率，照同样的算法重算。（对齐记录里的指纹工具还没合进训练框架的共享分支，这里只讲方法。）</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/cases/19-dsa-sc-scatter-add-dma-race.md">代码：对齐记录 · 案例 19「散射只等读、不等写」</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/guide/06-debugging.md">代码：排查指南「同一份程序复跑不逐位：挖到底」</a></p></details>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/cases/19-dsa-sc-scatter-add-dma-race.md">代码：对齐记录 · 案例 19「散射只等读、不等写」</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/guide/06-debugging.md">代码：排查指南「同一份程序复跑不逐位：挖到底」</a></p></details>
 
   <h4>第二个例子：编译器自己的竞争</h4>
-  <p>「复跑不逐位就是 bug」这条规矩，对编译器一样管用。混元 4 带稀疏注意力的 256K 配置，只把专家权重改成沿专家维切 FSDP：同一份程序、同样的输入，参数在随机的一步变成 NaN；学习率为 0 的第 0 步也会坏；有时不 NaN，只是悄悄分叉。学习率为 0 还能坏，就不是更新算出了 NaN，是内存被写坏了。</p>
+  <p>「复跑不逐位就是 bug」这条规矩，对编译器一样管用。混元 4 的一个内部配置（带稀疏注意力，256K），只把专家权重改成沿专家维切 FSDP：同一份程序、同样的输入，参数在随机的一步变成 NaN；学习率为 0 的第 0 步也会坏；有时不 NaN，只是悄悄分叉。学习率为 0 还能坏，就不是更新算出了 NaN，是内存被写坏了。</p>
   <p>怎么钉到位置：<b>屏障二分</b>。先让编译器在每条指令前后都加内存栅栏，问题消失；再一半一半地去掉，最后钉到两条相邻的指令：一条往 SMEM（标量存储）写值的融合内核，和紧跟着读这个值的下一条。隔开任何一侧，问题都消失。</p>
 <figure class="fbox fwide" id="fig-smem"><svg viewBox="0 0 1400 568" width="100%" role="img" aria-label="左右两块，横轴都是时间。左块：一条融合内核收尾时往 SMEM 写每个专家的范数，同时往显存写一个求和，两份共用一个完成信号；内核等两次「到齐 16 块」，唯一一道栅栏跟在第一次等待后面。显存那份先完成时，第一次等待放行的是它，下一条指令开头的标量读越过第二次等待，在 SMEM 那份写好之前就读，读到上一步留下的旧范数。右块：关掉小标量跨指令进 SMEM，范数不再经 SMEM 交给下一条，这一次交接不存在，谁先完成都不影响。修法步时代价约 0.03%，在噪声内；同一份产物 100 步 3 次逐位。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">编译器自己的竞争：两份写共用一个「到了」，栅栏只跟在第一次等待后面</text>
@@ -13526,16 +13526,16 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="830" y="344" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">融合内核交给下一条的 SMEM 值：84 → 0</tspan></text>
 <text class="svgsm" x="830" y="370" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同一份产物 100 步，3 个作业全逐位</tspan></text>
 <text class="svgsm" x="830" y="396" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">步时代价约 0.03%，在噪声内</text>
-<text class="svgsm" x="830" y="442" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">上游主线已修（栅栏挪到所有等待之后），</text>
-<text class="svgsm" x="830" y="466" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">还没进当前稳定版</text>
+<text class="svgsm" x="830" y="442" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">编译器已知问题：当前稳定版 0.0.53.1 ／ 0.0.53.2</text>
+<text class="svgsm" x="830" y="466" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">实测仍在，所以规避要一直开着</text>
 <rect x="0" y="494" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="494" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="494" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="521" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等待放行的可能是另一份；多份写共用一个完成信号时，栅栏要在所有等待之后</tspan></text>
-</svg><figcaption><b>先看左块那条红框：下一条的标量读，排在 SMEM 那份写好之前。</b><span class="capmore"><br><em>右块关掉小标量进 SMEM 以后，这一次交接不存在；时间轴没有刻度。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测（对齐记录混元 4 案例 20，混元 4 带稀疏注意力的 256K 配置，专家权重改沿专家维切 FSDP，TPU v7x）：同一份产物复跑，参数在随机的一步变非有限，学习率为 0 的第 0 步也会坏；屏障二分钉到「输出写 SMEM 的融合内核」和「紧跟着读它的下一条」，隔开任一侧都消失。</p>
+</svg><figcaption><b>先看左块那条红框：下一条的标量读，排在 SMEM 那份写好之前。</b><span class="capmore"><br><em>右块关掉小标量进 SMEM 以后，这一次交接不存在；时间轴没有刻度。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测（对齐记录混元 4 案例 20，混元 4 的一个内部配置，带稀疏注意力，256K，专家权重改沿专家维切 FSDP，TPU v7x）：同一份产物复跑，参数在随机的一步变非有限，学习率为 0 的第 0 步也会坏；屏障二分钉到「输出写 SMEM 的融合内核」和「紧跟着读它的下一条」，隔开任一侧都消失。</p>
 <p>📌 修法：编译开关 --xla_tpu_impure_disable_force_scalars_to_smem=true；融合内核定义的 SMEM 值 84 → 0；不切专家维的现行程序同型结构还在（71 条融合内核把值写进 SMEM 交给下一条），只是没撞上。</p>
 <p>⚠️ 时间轴不带刻度、两份各画一条：真实收尾各 16 块，每份多久没有单独量过。</p></details></figure>
-  <p>机理像寄两个包裹：这条融合内核同时往 SMEM 和显存各寄一份，两份共用一条「到了」的短信；内核等两次短信，栅栏只跟在第一次后面。显存那份先到时，第一次放行的是它，下一条的标量读就越过第二次等待抢跑，读到上一步的旧值。上游主线已修复（栅栏挪到所有等待之后），还没进当前稳定版；我们的规避是关掉「小标量跨指令进 SMEM」，这次交接从构造上就没了，步时代价约 0.03%，在噪声内。</p>
+  <p>机理像寄两个包裹：这条融合内核同时往 SMEM 和显存各寄一份，两份共用一条「到了」的短信；内核等两次短信，栅栏只跟在第一次后面。显存那份先到时，第一次放行的是它，下一条的标量读就越过第二次等待抢跑，读到上一步的旧值。这是编译器已知问题，当前稳定版 0.0.53.1 ／ 0.0.53.2 实测仍在；规避是关掉「小标量跨指令进 SMEM」，这次交接从构造上就没了，步时代价约 0.03%，在噪声内。</p>
   <div class="note"><span class="t">什么才算安全</span>
   跨卡也好，同一颗芯片里标量侧和向量侧之间也好，安全只认构造性的保证：<b>握手、锁、栅栏、按构造不共享地址</b>。时序、余量、配对数为 0、复跑 N 次没出事，都只叫「目前没触发」。</div>
   <details class="foldfig"><summary><b>按调查顺序：从随机的 NaN 到那一对指令</b>；为什么只改切法就撞上；修法怎么验；现行配置算不算安全</summary>
@@ -13547,9 +13547,9 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li><b>读收尾的指令</b>：写 SMEM 的那份和写显存的那份各 16 块，共用一个完成信号；等两次「到齐 16 块」，唯一一道栅栏在第一次之后。等待只卡向量侧，标量侧可以越过它。一个单设备的最小程序（一个优化器步、两个专家）编出来是同样的收尾。</li>
     <li><b>为什么只改切法才撞上</b>：切法一改，不扫描层专家的正交化在本机成了一条直线链，每片专家开头都有一次「写 SMEM 的范数 → 紧接着标量读」，读者离写者只隔 1 到 2 条，同一条内核里还有一份写显存的跟它竞速。原来的切法下，这些参数要先过一次 all-to-all 重排，链的开头没有这次交接。</li>
     <li><b>修法和验收</b>：编译开关 <code>--xla_tpu_impure_disable_force_scalars_to_smem=true</code>，不再把融合内核的小标量跨指令放进 SMEM。融合内核定义的 SMEM 值 84 → 0；改了切法的程序 100 步，同一份产物 3 个作业全逐位；不改切法时步时 6.197 → 6.195 秒。另加一道离线门禁：编出来的程序里，融合内核交给下一条的 SMEM 值必须是 0。</li>
-    <li><b>现行配置也不是按构造安全</b>：不改切法、不开这个开关的现行程序里，同样有 71 条融合内核把值写进 SMEM 交给下一条，门禁不过；它复跑一向逐位，只是没撞上。所以开关留着；上游修复进了稳定版也照样留着，它对这一类交接都按构造安全。</li>
+    <li><b>现行配置也不是按构造安全</b>：不改切法、不开这个开关的现行程序里，同样有 71 条融合内核把值写进 SMEM 交给下一条，门禁不过；它复跑一向逐位，只是没撞上。所以开关留着；以后换了编译器版本也照样留着，它不靠哪一处修复，对这一类交接都按构造安全，换版本前重新验证。</li>
   </ol>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/cases/20-mef-sc-allgather-buffer-race.md">代码：对齐记录 · 案例 20「专家维切 FSDP 以后，参数在随机的一步被写坏」</a></p></details>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/cases/20-mef-sc-allgather-buffer-race.md">代码：对齐记录 · 案例 20「专家维切 FSDP 以后，参数在随机的一步被写坏」</a></p></details>
 
   <p>回归失败了，先补跑一次上次通过的那个提交：它也不逐位，变的是环境（镜像、硬件），或者程序里有自写内核的异步竞争，照上面三种来源的顺序挖；它逐位，再在两次提交之间二分。</p>
   <details class="foldfig"><summary><b>为什么标定要绑死版本</b>：PyTorch 官方不保证跨版本可复现</summary>
@@ -13645,7 +13645,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>归成前面一路埋下的四条暗线：每个结论先问拿什么比；名字对了不等于生效，读回值、工具输出都要实测核对；换了条件就要重验（§5）；先排除自己（包括当参照的那一份），再怀疑硬件。</p>
   <p><b>反向里别靠「两个浮点数相等」找位置。</b>那个长上下文配置里，两份只差一项辅助损失的 TPU 程序对不上，出错的那份正是拿来当参照的：编译器为省显存把算路由打分的那一块重算了一份，末位跟原来不一样（推断）；max 的反向把梯度给「值等于最大值」的位置，重算那份末位一变，谁都对不上，一层路由打分的梯度只剩正确值的 0.948 倍，总梯度范数却只差 9e-6。</p>
   <p><b>总范数只差 9e-6，可能是一个张量差了 5%。</b>逐个张量看差的形状：整体缩小是丢了贡献，方向随机才是舍入。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/cases/18-router-max-jvp-remat-clone.md">代码：对齐记录 · 案例 18「路由 max 的反向在重算克隆下丢梯度」</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/models/hunyuan4/cases/18-router-max-jvp-remat-clone.md">代码：对齐记录 · 案例 18「路由 max 的反向在重算克隆下丢梯度」</a></p>
   <details class="foldfig"><summary><b>坑表</b>：24 行，每行一个坑、一条规矩；max 的反向怎么丢梯度</summary>
   <div class="note"><span class="t">示意：max 的反向怎么丢梯度</span>
   ① max 的反向，把梯度给「值等于最大值」的那个位置。<br>
@@ -13680,7 +13680,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   </tbody></table></details>
   <details class="foldfig"><summary><b>修法里要排先后时</b>：用真实依赖或空内核，不靠 optimization_barrier</summary>
   <p>要排先后，用真实的数据依赖，做不到就让后一步的一个输入过一道空内核；optimization_barrier 不拿来排先后，三级次序和实测见<a href="topic-09.html#s12-2">专题九 §12.2</a>。跟数值有关的只有一句：空内核会挡住跨它的融合，加完要重新验数值。第八节修法里那道屏障是靠上卡结果验过的（r 0.98、golden 重跑逐位），它在最终程序里还在不在，本课没有核。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/guide/06-debugging.md">代码：排查指南「要排先后：用空的 Pallas／Mosaic 内核接真实依赖」</a></p></details>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/guide/06-debugging.md">代码：排查指南「要排先后：用空的 Pallas／Mosaic 内核接真实依赖」</a></p></details>
   <details class="foldfig"><summary><b>第二次迁移：哪些原样带过去省了时间，哪些是新的</b></summary>
   <ul>
     <li><b>原样带过去的</b>：协议在看到结果之前写死，之后每一处改动新旧判定并列；TF32 启动实测；设备 d 对 GPU 第 d 张卡、原样回放数据；每个统计取各对的最大值；逐张量 sha256 清单当地基锚点。第一天就都有了。</li>
@@ -13706,7 +13706,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   ② 用噪声判的检查全过、没有方向性偏移（本课做法：看带符号均值，同一改动几种跑法是不是都偏同一边）；待定不能直接签，先加参照重判。<br>
   ③ 超线的都已对 FP64 定责：TPU 离 FP64 不比 GPU 远，或开最高精度后差降下来。<b>第③条不替代第②条</b>：噪声判不过的，定责只说明原因，第②条仍记不满足，接不接受由验收方决定。<br>
   <em>签字范围：截 4 层、单切片、这份运行库；多切片没测。</em></div>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/reference/principles.md">代码：签字原则（「什么时候能签字」一节）</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/reference/principles.md">代码：签字原则（「什么时候能签字」一节）</a></p>
   <p>照这张卡，混元 3 现在还不能说对齐了：复跑那格在 v5p 上只有间接证据（验收程序本身没复跑过）；噪声那格不满足（卡在第 1 步整步梯度，一千步曲线对修好的 golden 全过；第 1 步整步梯度用噪声判不过，机理查到）；定责那格待定，一部分张量 R 还没压到 1.2（<a href="#s9-5">§9.5</a> 折叠）。第二次迁移小尺寸九项过八项，也还没签；第三次迁移的记录没公开，这里不报。<b>方法灵不灵和签没签字是两件事</b>：方法看能不能抓到已知的错、放过无害的改动，签字看的是这一个模型、这一份配置。</p>
   <div class="note"><span class="t">这门课带走的三句话</span>
   <b>一、拿 GPU 自己的重跑当尺子</b>：TPU 跟 GPU 的差，不能比 GPU 自己跟自己的差大；超了就查到底是谁的差，当参照的那份也要查。<br>
@@ -13717,7 +13717,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s10-6">10.6　拿回去用：清单、速查卡、排查表、练习</h3>
   <p><b>风险地图</b>：两边对不齐，多半出在三类地方（第二次迁移 30 条根因里，精度类占 22 条，§5 开头折叠）。一，配置写的不等于生效的（权重衰减写 0.1、实际 0.033，<a href="#s2-3">§2.3</a>）；二，16 位和 32 位之间的换挡、加上长求和越加越偏；三，编译器改了舍入：省掉写好的，或拆块多舍，换设备数、序列长度、运行库就可能变，要重验（<a href="#s5-3">§5.3</a>、<a href="#s5-4">§5.4</a>、<a href="#s10-2">§10.2</a>）。本课没统计人力和日历时间。</p>
-  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/README.md">代码：README（安装与 demo）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/guide/08-new-model.md">代码：接入新模型</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/janus/dump/megatron.py">代码：Megatron 抓数适配</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/janus/dump/maxtext.py">代码：MaxText 抓数适配</a></p>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/README.md">代码：README（安装与 demo）</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/guide/08-new-model.md">代码：接入新模型</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/janus/dump/megatron.py">代码：Megatron 抓数适配</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/janus/dump/maxtext.py">代码：MaxText 抓数适配</a></p>
 
   <details class="foldfig"><summary><b>动手清单</b>：在自己的模型上做一次 GPU→TPU 对齐，一步一步来</summary>
   <ol>
@@ -13835,7 +13835,7 @@ for c, wins in CHECKS.items():                  # 每个检查项、每个窗口
 
   <details class="foldfig"><summary><b>出处台账</b>：每个结论来自哪一次测量（混元 3 截 4 层；除标「本课推导」外都是实测，步数、配置、单算子还是整网，见右栏）</summary>
   <table class="t9"><thead><tr><th>结论</th><th>材料与测量条件</th></tr></thead><tbody>
-  <tr><td>GPU 一侧的软件版本：本课 GPU 的结论只对这一套成立；张量核「每 16 个对齐、低位朝零截掉」的累加模型只在 B200、cuBLAS 13.8、BF16 输入的矩阵乘上验证过</td><td>B200 × 8；镜像 NeMo 26.10：torch 2.14a、CUDA 13.4、Transformer Engine 2.20.2、cuBLAS 13.8、Megatron-Core 0.20.0、Megatron-Bridge 0.7.0（第二次迁移不用 Bridge）。<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/reference/environment.md">代码：环境与版本（GPU 侧）</a></td></tr>
+  <tr><td>GPU 一侧的软件版本：本课 GPU 的结论只对这一套成立；张量核「每 16 个对齐、低位朝零截掉」的累加模型只在 B200、cuBLAS 13.8、BF16 输入的矩阵乘上验证过</td><td>B200 × 8；镜像 NeMo 26.10：torch 2.14a、CUDA 13.4、Transformer Engine 2.20.2、cuBLAS 13.8、Megatron-Core 0.20.0、Megatron-Bridge 0.7.0（第二次迁移不用 Bridge）。<a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/reference/environment.md">代码：环境与版本（GPU 侧）</a></td></tr>
   <tr><td>BF16 里 1 ＋ 2⁻⁸ ＋ 2⁻⁸ 换个顺序差一格</td><td>本课推导，图脚本里按就近舍入、平局取偶真算</td></tr>
   <tr><td>10 次 GPU 重跑：尾段 loss 带符号均值 −2.5e-5 ± 2.7e-5；TPU −1.03e-4 到 −1.66e-4</td><td>B200×8 默认设置、关分布式优化器，10 份；TPU v5p（8 颗芯片） 三种跑法，各 1000 步，对第一份 GPU</td></tr>
   <tr><td>数据：前 30 步 1,950 项指纹对 GPU 逐位（30 步 × 8 卡 × 2 微批 × 4 个字段，另加每步一个非 padding 总数）；原生加载器 2,000／16,000 同号</td><td>每个单元四个字段各一个 sha256，另比每步非 padding token 数</td></tr>
