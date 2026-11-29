@@ -105,3 +105,4 @@ M1_BEFORE_VIT_FIX = 118.1                   # 视觉塔的 q 块没按上下文�
 FP32G = (("BF16 梯度（现行推荐）", 3.865), ("三处梯度改 FP32", 4.644), ("＋ 调度后重叠变换", 4.354), ("＋ 专家梯度规约改钉小核 0", 4.223))
 FP32G_MFU = 24.05
 SCHED_ON_BF16 = (3.866, 4.541)
+M1_MEM_LIMIT_GIB = 94.74                    # fig-dsa-scale 右半的显存上限线（同 topic08b_numbers.MEM_LIMIT_GIB）

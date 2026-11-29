@@ -111,39 +111,52 @@ def fig_moe():
     f.save("fig8b-dsa-moe.svg", yb + 14)
 
 
+ROW_DMA_NS = (13, 16)            # 主核每行一条 DMA 的实测区间（单设备微基准，见出处）
+PERROW_DENSE_MS = 4.85          # Ⓑ 同一组微基准里稠密前向（原先只写在面板标题里）
+
+
 def fig_perrow():
-    f = Fig(W, "上：每搬一行，后面跟多少乘加。MoE 一行 token 进专家矩阵乘，约 3800 万次；DSA 一行 key 只跟约 111 万次（M ＝ 1024）。"
-               "按峰值算，DSA 这一行的乘法在主核上只要约 1.9 纳秒，主核每行一条 DMA 却要 13 到 16 纳秒，所以搬行要交给小核。"
-               "下：交给小核以后把一层切成段，小核收下一段时主核算这一段；切 1、4、8、16 段，前向 13.9、10.9、9.5、8.8 毫秒。")
+    f = Fig(W, "上：每行两根条。蓝条是主核算这一行要几纳秒（按峰值）：MoE 一行 token 后面跟约 3800 万次乘加，约 65 纳秒；DSA 一行 key 只跟约 111 万次，约 1.9 纳秒。"
+               "紫条是搬这一行要几纳秒：主核每行一条 DMA，13 到 16 纳秒，两种行一样。MoE 那行紫条藏在蓝条底下；DSA 那行紫条远长过蓝条，露出来了，所以搬行要交给小核。"
+               "下：交给小核以后把一层切成段，小核收下一段时主核算这一段；切 1、4、8、16 段，前向 13.9、10.9、9.5、8.8 毫秒，虚线是稠密 4.85 毫秒。")
     y0 = f.header("为什么搬行要交给小工：DSA 每一行后面跟的活太少",
-                  "Ⓐ 每搬一行，后面跟多少乘加（条长按对数画）；Ⓑ 交给小工以后切段重叠，前向耗时随段数下降",
-                  [(GY2, "MoE"), (RD, "DSA"), (GR, "切段以后")])
+                  "Ⓐ 每行两根条：上 ＝ 师傅（主核）算这一行，下 ＝ 搬这一行，同一把纳秒尺子；Ⓑ 交给小工以后切段重叠，前向耗时随段数下降",
+                  [(BL, "算这一行"), (PU, "搬这一行"), (RD, "搬的露在外面"), (GR, "切段以后")])
     PA = 300
-    py = f.panel(0, y0, W, PA, "Ⓐ 每搬一行，后面跟多少乘加（本课推导）", PU)
+    py = f.panel(0, y0, W, PA, "Ⓐ 算一行 vs 搬一行（纳秒；算按峰值是本课推导，搬是实测）", PU)
     X0 = 360
-    import math
-    SC = 150.0
-    for i, (lab, mac, col, note) in enumerate((
-            ("MoE：一行 token（12 KB）", MOE_MAC_ROW, GY2, "约 3800 万次 · 主核算它约 65 纳秒"),
-            ("DSA：一行 key（1.1 KB）", DSA_MAC_ROW, RD, "约 111 万次 · 主核算它约 1.9 纳秒"))):
-        yy = py + 50 + i * 64
-        L = (math.log10(mac) - 5) * SC
-        f.t(X0 - 16, yy + 22, lab, INK, True, 15, "end")
-        f.box(X0, yy + 4, L, 28, col, col, 3)
-        f.t(X0 + L + 12, yy + 23, note, col, True, 15)
-    yy = py + 50 + 2 * 64 + 8
-    f.t(40, yy + 20, "搬一行的固定开销：主核每行一条 DMA 13–16 纳秒（1 KB 到 12 KB 几乎一样）；主核按行取，每行约 11 条标量指令", INK, True, 15)
-    f.t(40, yy + 50, "→ MoE 里固定开销被后面的乘法摊没了；DSA 里它是主角，搬一行比算一行还贵。交给小工：每秒收 4.2 亿行，跟师傅并行", RD, True, 15)
+    SC = 11.0                                           # 像素／纳秒
+    lo, hi = ROW_DMA_NS
+    for i, (lab, mac, sub) in enumerate((
+            ("MoE：一行 token（12 KB）", MOE_MAC_ROW, "后面跟约 3800 万次乘加"),
+            ("DSA：一行 key（1.1 KB）", DSA_MAC_ROW, "后面跟约 111 万次乘加"))):
+        yy = py + 34 + i * 104
+        ns = ROW_NS(mac)
+        f.t(X0 - 16, yy + 24, lab, INK, True, 15, "end")
+        f.t(X0 - 16, yy + 46, sub, GY, False, 12.5, "end")
+        f.box(X0, yy + 6, ns * SC, 26, BL, BL, 3)                       # 算
+        f.box(X0, yy + 38, lo * SC, 20, PU, PU, 3)                      # 搬：区间下沿实色
+        f.box(X0 + lo * SC, yy + 38, (hi - lo) * SC, 20, "#d7bdf7", "#d7bdf7", 3)   # 区间上段浅色
+        f.t(X0 + max(ns, 0) * SC + 10, yy + 25, "算 %s 纳秒" % ("约 %d" % round(ns) if ns > 10 else "%.1f" % ns), BL, True, 14)
+        if ns > hi:
+            f.t(X0 + hi * SC + 10, yy + 54, "搬 %d–%d 纳秒：藏在算的底下" % (lo, hi), GR, True, 14)
+        else:
+            f.box(X0 + ns * SC, yy + 34, (hi - ns) * SC, 28, "none", RD, 4, sw=2, dash="5,3")
+            f.t(X0 + hi * SC + 12, yy + 54, "搬 %d–%d 纳秒：比算还长，露在外面" % (lo, hi), RD, True, 14)
+    f.t(40, py + PA - 50, "固定开销按行算，跟行多大几乎无关（1 KB 到 12 KB 一样）。交给小工：每秒收 4.2 亿行，跟师傅并行", INK, True, 14.5)
     f._pan = None
     PB = 60 + 46 * len(N.DSA_V4_KSWEEP_32H)
-    pyb = f.panel(0, py + PA + 24, W, PB, "Ⓑ 交给小工以后，一层切成几段重叠（32 头，合成挑法，只看前向，实测；稠密 4.85 ms）", BL)
+    pyb = f.panel(0, py + PA + 24, W, PB, "Ⓑ 交给小工以后，一层切成几段重叠（32 头，合成挑法，只看前向，实测）", BL)
     SCk = 50.0
     for i, (k, v) in enumerate(N.DSA_V4_KSWEEP_32H):
         y2 = pyb + 40 + i * 46
         f.t(X0 - 16, y2 + 20, "切 %d 段" % k if k > 1 else "不切段（小工收完、师傅再算）", INK, True, 15, "end")
         c = GR if k == 16 else "#a8dab5"
         f.box(X0, y2 + 4, v * SCk, 24, c, c, 3)
-        f.t(X0 + v * SCk + 10, y2 + 21, "%.1f ms" % v, c, True, 15)
+        f.t(X0 + v * SCk + 10, y2 + 21, "%.1f ms" % v, GR, True, 15)      # 字一律深绿：浅绿字投屏看不清
+    xd = X0 + PERROW_DENSE_MS * SCk
+    f.line(xd, pyb + 8, xd, pyb + PB - 36, GY, 1.6, dash="6,4", arrow=False)     # pyb 是标题栏下沿
+    f.t(xd + 6, pyb + 24, "稠密 %.2f ms" % PERROW_DENSE_MS, GY, True, 13)
     f._pan = None
     yb = f.band(pyb + PB + 20, "ok", "固定开销按行算的活，交给专门搬行的小核；主核只看到连续的大块", [])
     yb = f.src(yb + 10,
@@ -163,11 +176,11 @@ def fig_arch():
     y0 = f.header("稀疏核的软件架构：五步，三种执行单元，两两重叠",
                   "框的颜色 ＝ 谁来跑：蓝 主核（TensorCore）上的 Pallas 核；紫 小核（SparseCore）上的 Pallas 核；灰 编译器（XLA）自己生成的计算",
                   [(BL, "主核 Pallas"), (PU, "小核 Pallas"), (GY2, "XLA")])
-    PA = 330
+    PA = 250
     py = f.panel(0, y0, W, PA, "Ⓐ 一层稀疏注意力的数据流（定稿配置）", BL)
     steps = [
-        ("① 分块选 top-k", "indexer 按 query 块打分", "小核基数选择 · 2048 个下标", BL, False),
-        ("② 账本", "合并 → 标记 → 压紧（一个核）", "段表 · 成员位 · 散射范围", BL, False),
+        ("① 分块选 top-k", "indexer 按 query 块打分", "小核：基数选择出 2048 个下标", BL, False),
+        ("② 账本", "合并 → 标记 → 压紧（一个核）", "XLA：段表、逐段数组", BL, False),
         ("③ 收行", "按段收并集 key 行进暂存", "每秒 4.2 亿行", PU, False),
         ("④ 流式计算", "QK → 掩码 → softmax → PV", "反向：dQ、部分梯度行", BL, False),
         ("⑤ 散射累加", "部分梯度按 key 加回 dKV", "每秒 3.9 亿行，按固定顺序", PU, False),
@@ -179,19 +192,16 @@ def fig_arch():
         f.box(x, BY, BW, BH, "#fff", col, 8, sw=2.0, dash="6,4" if dash else None)
         f.t(x + 14, BY + 30, t1, col, True, 16)
         f.t(x + 14, BY + 62, t2, INK, False, 13.5, w=BW - 20)
-        f.t(x + 14, BY + 90, t3, GY, False, 13.5, w=BW - 20)
         unit = {BL: "主核 Pallas", PU: "小核 Pallas"}[col]
-        if i == 0:
-            unit = "主核 Pallas ＋ 小核选择"
-        if i == 1:
-            unit = "主核 Pallas ＋ XLA 段表"
+        second = {0: PU, 1: GY2}.get(i)                   # ①② 有一半活不在主核上：那一半单独框出来，框色照样 ＝ 谁来跑
+        if second:
+            f.box(x + 8, BY + 72, BW - 16, 32, "#fff", second, 6, sw=1.8)
+            f.t(x + 16, BY + 93, t3, PU if second == PU else GY, True, 13, w=BW - 30)
+        else:
+            f.t(x + 14, BY + 90, t3, GY, False, 13.5, w=BW - 20)
         f.t(x + 14, BY + BH - 16, unit, col, True, 13, w=BW - 20)
         if i:
             f.line(x - GAP + 4, BY + BH / 2.0, x - 6, BY + BH / 2.0, GY2, 1.8)
-    yy = BY + BH + 30
-    f.t(BX, yy, "账本只跟下标有关：几层共用一份挑选时共用一份账本（按 4 层一组），前向反向共用；32K 每组 3.1–3.5 ms", GY, size=13.5)
-    f.t(BX, yy + 26, "XLA 另做几样零碎：delta ＝ Σ dO · O、q 和 dQ 换布局；整模型里反向再收一遍暂存（几十层的暂存留不住，每层多 3.6–4.2 ms）", GY, size=13.5)
-    f.t(BX, yy + 52, "④ 每段连续读一块 1024 行，主核看不到一行一行的下标；⑤ 每个小核子核独占 128 个 key、按块顺序加，所以重跑逐位", GY, size=13.5)
     f._pan = None
 
     PB = 260
@@ -230,6 +240,9 @@ def fig_arch():
     yb = f.src(yb + 10,
                "①：indexer 按 1024 个 query 一块打分（融合的 Pallas 核，不落整行分数），选 top-k 用小核上的基数选择（借自 tokamax），第 k 名有并列时按框架原来的规则重选；把账本的并集那一步接到 indexer 每块最后一步，是下一步。",
                "②：账本是整数计算，放在求导之外（照 MoE 的做法：整数映射只依赖专家号，只有收集本身求导）；合并、标记同一个 key 的成员位、把并集压到前面，三步在一颗 Pallas 核里做完，段表和逐段数组是 XLA。",
+               "图上省掉的三条：账本只跟下标有关，几层共用一份挑选时共用一份账本（按 4 层一组），前向反向共用，32K 每组 3.1–3.5 ms；"
+               "XLA 另做几样零碎：delta ＝ Σ dO · O、q 和 dQ 换布局，整模型里反向再收一遍暂存（几十层的暂存留不住，每层多 3.6–4.2 ms）；"
+               "④ 每段连续读一块 1024 行，主核看不到一行一行的下标；⑤ 每个小核子核独占 128 个 key、按块顺序加，所以重跑逐位。",
                "时间线是示意：段的个数照定稿配置（8 段、8 组），块长不按比例；0.85 ms 来自合成挑法、切 8 段那一格的 profile，11.1 ms 的拆账来自真实挑选、一单 1024 行那一版的 profile（32 头）。")
     f.save("fig8b-dsa-arch.svg", yb + 14)
 
@@ -436,7 +449,7 @@ def fig_share():
                "注意力核自己的效率两种长度都在 52% 到 54%。右：横轴序列长度，纵轴每设备每步万亿次运算，按对数画。稠密注意力随长度成正比涨，其余矩阵乘不变，两条线在约 17K 相交；"
                "稀疏注意力几乎不随长度变，约 115；indexer 打分随长度涨，但只有稠密注意力的 2.6%。")
     y0 = f.header("每设备的 token 不变，变的是每个 query 要看多少 key：注意力从 63% 涨到 93%",
-                  "Ⓐ 稠密一步要算的量里各占多少（柱高按占比画，两根总量不同）；Ⓑ 四类计算随序列长度怎么涨（万亿次／设备／步，纵轴按对数画，本课推导，32 头的模型，每设备 16K 个 query）",
+                  "Ⓐ 稠密一步要算的量里各占多少（柱高按占比，两根总量不同）；Ⓑ 四类计算随长度怎么涨（万亿次／设备／步，对数纵轴，本课推导，32 头模型，每设备 16K 个 query）",
                   [(GY2, "稠密注意力"), (OR, "其余矩阵乘"), (GR, "稀疏注意力"), (RD, "indexer 打分")])
     PH = 484
     LW = 430
@@ -494,7 +507,7 @@ def fig_step():
                "但多了 indexer、账本、等小核 0.49，露出的通信从 0.35 涨到 0.72，比稠密慢。256K：稠密 15.27 秒，注意力核 11.86；稀疏 7.82 秒，注意力核 1.48，"
                "多了 indexer 1.80、等小核 0.68、账本 0.09，露出的通信 1.14，快约 1.95 倍。虚线是阿姆达尔下限约 3.9 秒：只有注意力核那段会缩，其余不变。")
     y0 = f.header("集中优化之前那一版的拆账：32K 慢 15%，256K 快 1.95 倍",
-                  "每行一步（秒，profile 中位步，同一把尺子）；灰 ＝ 注意力核，浅灰 ＝ 注意力的投影等，红 ＝ 稀疏新增（indexer、账本、等小核），橙 ＝ MoE 与其余计算，紫 ＝ 露出的通信",
+                  "每行一步（秒，profile 中位步，同一把尺子）；红 ＝ 稀疏新增（indexer、账本、等小核）；橙 ＝ MoE 与其余计算；虚线 ＝ 只有注意力核会缩时的下限",
                   [(GY2, "注意力核"), ("#bdc1c6", "投影等"), (RD, "稀疏新增"), (OR, "MoE 等"), (PU, "露出的通信"), (LINE, "其余")])
     PH = 440
     py = f.panel(0, y0, W, PH, "一步的时间去哪了（32 头的模型 · 64 片 · 每设备 16K token · 合成挑选）", BL)
@@ -591,7 +604,7 @@ def fig_aux():
                "24.3 秒里 20.4 秒是覆盖全部可见 key 的教师；稀疏阶段的蒸馏只在挑中的 2048 个 key 上，开蒸馏多出的时间 32K、256K 都约 0.58 秒，不随长度涨。")
     y0 = f.header("indexer 少挑几层，蒸馏少看几个 key",
                   "Ⓐ 哪几层跑 indexer（蓝 ＝ 自己打分挑下标的 F 层，灰 ＝ 借本组下标的 S 层）；Ⓑ 两个训练阶段里蒸馏的代价（256K，一步的秒数）",
-                  [(BL, "F 层"), (GY2, "S 层"), (RD, "教师"), ("#f6aea9", "热身一步的其余")])
+                  [(BL, "F 层"), (GY2, "S 层"), (RD, "教师"), ("#f6aea9", "热身一步（前两版没拆出教师）")])
     PA = 188
     py = f.panel(0, y0, W, PA, "Ⓐ 35 层里只有 11 层跑 indexer（32 头的模型：34 层 ＋ 1 层 MTP，每 4 层一组）", BL)
     BW, GAP, X0 = 33, 4, 30
@@ -665,7 +678,7 @@ def fig_len():
     ax0, ax1 = RX + 70, RX + RWd - 60
     ay0, ay1 = py2 + 300, py2 + 50
     Y = lambda v: ay0 - (v - 0.5) / 2.0 * (ay0 - ay1)
-    X = lambda i: ax0 + i * (ax1 - ax0) / 3.0
+    X = lambda i: ax0 + 40 + i * (ax1 - ax0 - 40) / 3.0      # 第一个点离开纵轴刻度字
     for v in (0.5, 1.0, 1.5, 2.0, 2.5):
         f.line(ax0, Y(v), ax1, Y(v), LINE2 if v != 1.0 else GY, 1.4 if v == 1.0 else 1, dash="5,4" if v == 1.0 else None, arrow=False)
         f.t(ax0 - 10, Y(v) + 5, "%.1f×" % v, GY, False, 12.5, "end")
@@ -775,10 +788,10 @@ def fig_ablate():
                   "每行一刀，条 ＝ 整模型一步多（右，红）或少（左，绿）几秒；右边写时间去了哪",
                   [(GR, "采用"), (RD, "不采用")])
     rows = [(l, v, GR, "") for l, v in A] + [(l, v, RD, why) for l, v, why in Rj]
-    PH = 50 + 48 * len(rows)
+    PH = 70 + 48 * len(rows)
     py = f.panel(0, y0, W, PH, "256K 整模型，一步多几秒（同作业）", RD)
     XZ, SC = 560, 170.0
-    f.line(XZ, py + 30, XZ, py + PH - 10, GY, 1.4, arrow=False)
+    f.line(XZ, py + 30, XZ, py + PH - 44, GY, 1.4, arrow=False)      # py 是标题栏下沿，面板下沿在 py + PH - 30
     for i, (lab, v, col, why) in enumerate(rows):
         yy = py + 40 + i * 48
         short = lab.split("（")[0] if col == GR else lab
@@ -928,9 +941,9 @@ def fig_cap():
                "256K 用真实挑选回放，某些层每块最多要 726 段，原来的容量 720 段（1.4 倍）不够，改成 768 段（1.5 倍）；32K 最多 525 段，624 段（1.2 倍）够用。"
                "溢出有两种后果：不开回放时，容量以外的段不算，这些 key 被静默丢掉；开回放时，这一步换大一档容量的程序重跑，不丢。")
     y0 = f.header("容量：编译时定死的段数上限；真实挑选比合成的尾巴更重，256K 要放大",
-                  "条 ＝ 每块最多要几段（真实挑选回放）；竖线 ＝ 容量（编译时定死）；超过竖线的红段就是溢出",
+                  "条 ＝ 每块最多要几段（真实挑选回放，横轴从 400 段画起）；竖线 ＝ 容量（编译时定死）；超过竖线的红段就是溢出",
                   [(BL, "要的段数"), (RD, "旧容量"), (GR, "新容量")])
-    PH = 250
+    PH = 226
     py = f.panel(0, y0, W, PH, "Ⓐ 要多少段、给了多少段", BL)
     X0, SC, B0 = 300, 2.4, 400          # 横轴从 400 段画起，放大差别
     for i, (lab, need, caps) in enumerate((("256K", C["256K"]["need_max"], [(RD, C["256K"]["cap_old"]), (GR, C["256K"]["cap_new"])]),
@@ -946,12 +959,43 @@ def fig_cap():
             x = X0 + (segs - B0) * SC
             f.line(x, yy - 6, x, yy + 42, col, 2.4, arrow=False)
             f.t(x + (-6 if (lab == "256K" and j == 0) else 6), yy - 10 + (j * 64 if lab == "256K" else 0), "%d 段（%.1f 倍）" % (segs, frac), col, True, 13.5, "end" if (lab == "256K" and j == 0) else None)
-    f.t(X0, py + PH - 30, "横轴从 400 段画起", GY, False, 12.5)
     f._pan = None
-    PB = 170
-    pyb = f.panel(0, py + PH + 24, W, PB, "Ⓑ 溢出以后两种结果", RD)
-    f.t(40, pyb + 56, "✕ 不开回放：多出来的段丢掉（每块至少留一段，输出不是脏内存，但少了 key）", RD, True, 15)
-    f.t(40, pyb + 96, "✓ 开回放：记下溢出 → 换大一档的程序重跑这一步；不溢出时零代价", GR, True, 15)
+    PB = 220
+    pyb = f.panel(0, py + PH + 24, W, PB, "Ⓑ 溢出以后两种结果（示意：一格 ＝ 一段，格数不按比例）", RD)
+    U, G = 34, 5
+    XT = X0
+    cell = lambda x, y, fill, stroke, dash=None: f.box(x, y, U, 24, fill, stroke, 3, sw=1.4, dash=dash)
+    # ① 不开回放：容量以外的两段不算
+    y1 = pyb + 30
+    f.t(X0 - 16, y1 + 18, "✕ 不开回放", RD, True, 15, "end")
+    for k in range(10):
+        cell(XT + k * (U + G), y1, BL, BL)
+    xc = XT + 10 * (U + G) - G / 2.0
+    f.line(xc, y1 - 8, xc, y1 + 32, GY, 2.2, arrow=False)
+    f.t(xc, y1 - 12, "容量", GY, True, 12.5, "middle")
+    for k in range(2):
+        x = xc + G / 2.0 + k * (U + G)
+        cell(x, y1, "none", RD, "4,3")
+        f.t(x + U / 2.0, y1 + 18, "✕", RD, True, 14, "middle")
+    f.t(xc + 2 * (U + G) + 14, y1 + 18, "多出的段不算，这些 key 静默丢掉", RD, True, 14)
+    # ② 开回放：小档跑到溢出 → 记下 → 换大一档重跑这一步
+    y2 = pyb + 108
+    f.t(X0 - 16, y2 + 18, "✓ 开回放", GR, True, 15, "end")
+    for k in range(10):
+        cell(XT + k * (U + G), y2, "#e8eaed", GY2, "4,3")
+    f.line(xc, y2 - 8, xc, y2 + 32, GY, 2.2, arrow=False)
+    f.box(xc + 6, y2, 92, 24, "#fce8e6", RD, 3, sw=1.4)
+    f.t(xc + 52, y2 + 17, "记下溢出", RD, True, 12.5, "middle")
+    xa = xc + 6 + 92 + 8
+    f.line(xa, y2 + 12, xa + 34, y2 + 12, GR, 2)
+    x2 = xa + 44
+    for k in range(12):
+        cell(x2 + k * (U + G), y2, GR, GR)
+    xc2 = x2 + 12 * (U + G) + 6
+    f.line(xc2, y2 - 8, xc2, y2 + 32, GR, 2.2, arrow=False)
+    f.t(xc2, y2 - 12, "大一档容量", GR, True, 12.5, "middle")
+    f.t(XT, y2 + 52, "这一步换大一档的程序重跑一次，一段不丢；不溢出时零代价", GR, True, 14)
+    f.t(XT, y2 + 74, "灰虚框 ＝ 作废的那一遍", GY, False, 12.5)
     f._pan = None
     yb = f.band(pyb + PB + 20, "ok", "容量按真实挑选定，留余量；同时开溢出回放、盯溢出计数", [])
     yb = f.src(yb + 10,
@@ -979,7 +1023,7 @@ def fig_64k():
     yy2 = yy + 60
     f.t(X0 - 16, yy2 + 22, "注意力全省掉", INK, True, 15, "end")
     f.box(X0, yy2 + 4, 2.90 * SC, 30, "#bdc1c6", "#bdc1c6", 3)
-    f.t(X0 + 2.90 * SC + 12, yy2 + 24, "6.01 ÷ 2.90 ≈ 2.07 倍：整模型口径的极限（现在 5.835 秒，1.03 倍）", RD, True, 14.5)
+    f.t(X0 + 2.90 * SC + 12, yy2 + 24, "6.01 ÷ 2.90 ≈ 2.07 倍：整模型口径的极限（当时 5.835 秒，1.03 倍）", RD, True, 14.5)
     f._pan = None
     PB = 250
     pyb = f.panel(0, py + PA + 24, W, PB, "Ⓑ 单层核心注意力算子组 64K：每层几毫秒（真实挑选回放，4 个切片平均）", GR)

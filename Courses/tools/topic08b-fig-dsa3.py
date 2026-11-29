@@ -81,7 +81,7 @@ def fig_rank():
                "往后涨到 1.06 到 1.08 附近饱和。profile 一直取的就是 rank 0，最轻的那颗。")
     y0 = f.header("露出 1057 毫秒，41% 是在等最慢的那颗；而 profile 取的正是最轻的那颗",
                   "上：一步露出按等待原因拆（毫秒）；下：16 个上下文并行 rank 的稀疏注意力负载（÷ 均值）",
-                  [(RD, "等最慢的那颗"), (OR, "小核队列"), (PU, "依赖"), (GY2, "发晚")])
+                  [("#c5221f", "等最慢的那颗"), ("#ee675c", "排在它后面"), (OR, "小核队列"), (PU, "依赖"), (GY2, "发晚")])
     PH1 = 164
     py = f.panel(0, y0, W, PH1, "Ⓐ 一步露出的 1057 毫秒，在等什么", RD)
     X0, SC = 60, (W - 160) / 1057.0
@@ -105,7 +105,7 @@ def fig_rank():
     X = lambda r: ax0 + r * (ax1 - ax0) / 15.0
     for v in (0.7, 0.8, 0.9, 1.0, 1.1):
         f.line(ax0, Y(v), ax1, Y(v), GY if v == 1.0 else LINE2, 1.4 if v == 1.0 else 1, dash="5,4" if v == 1.0 else None, arrow=False)
-        f.t(ax0 - 10, Y(v) + 5, "%.1f" % v, GY, False, 12.5, "end")
+        f.t(ax0 - 28, Y(v) + 5, "%.1f" % v, GY, False, 12.5, "end")
     for r in range(16):
         f.t(X(r), ay0 + 24, "%d" % r, INK, r in (0, 13), 12.5, "middle")
     f.t(ax1, ay0 + 46, "上下文并行 rank（rank 0 拿着序列最前面那一段）", GY, False, 12.5, "end")
@@ -215,11 +215,11 @@ def fig_window():
 def fig_scale():
     S = D.SCALE
     f = Fig(W, "左：256K、每设备 16K token，FSDP 8 乘上下文并行 16，多出来的片数给数据并行：64 片一步 6.521 秒，128 片 7.401，256 片 6.934，512 片 6.976，1024 片 7.146 秒；"
-               "1024 片弱扩展效率 91.3%，每秒约 470 万 token。右：1M 长度在 64 片上：方案 A 上下文并行 128、每设备 8K，一步 7.372 秒、显存 53.08 GiB；"
-               "方案 B 上下文并行 64、每设备 16K，一步 12.502 秒、89.07 GiB；稠密 1M 离线编译就放不下（121.6 和 133.7 GiB）。1M 的读数全部是合成挑选。")
+               "1024 片弱扩展效率 91.3%，每秒约 470 万 token。右：1M 长度在 64 片上：条长画显存，红线是上限 94.74 GiB。方案 A 上下文并行 128、每设备 8K，一步 7.372 秒、显存 53.08 GiB；"
+               "方案 B 上下文并行 64、每设备 16K，一步 12.502 秒、89.07 GiB；稠密 1M 离线编译就放不下（121.6 和 133.7 GiB），画成越过红线的虚框。1M 的读数全部是合成挑选。")
     y0 = f.header("放大：256K 到 1024 片还剩 91.3%；1M 在 64 片上跑通",
-                  "左：片数翻倍、每设备的活不变，一步多少秒（越平越好）；右：1M 长度两种切法（合成挑选）",
-                  [(BL, "256K 一步"), (PU, "1M 一步"), (RD, "稠密放不下")])
+                  "左：片数翻倍、每设备的活不变，一步多少秒（越平越好）；右：1M 长度每设备要多少显存，红线是上限（合成挑选）",
+                  [(BL, "256K 一步"), (PU, "1M 显存"), (RD, "稠密放不下")])
     PH = 330
     LW = 780
     py = f.panel(0, y0, LW, PH, "Ⓐ 256K：每设备的活不变，片数从 64 到 1024", BL)
@@ -241,14 +241,23 @@ def fig_scale():
     RWd = W - RX
     py2 = f.panel(RX, y0, RWd, PH, "Ⓑ 1M（1,048,576）：64 片", PU)
     X1 = RX + 30
+    SCm = 4.0                                            # 像素／GiB：条长画显存，秒数作标签
+    LIM = D.M1_MEM_LIMIT_GIB
+    xl = X1 + LIM * SCm
     for i, (lab, s, gib) in enumerate(D.M1):
-        yy = py2 + 50 + i * 86
+        yy = py2 + 50 + i * 80
         f.t(X1, yy, lab, INK, True, 14)
-        f.box(X1, yy + 12, s * 26, 26, PU, PU, 3)
-        f.t(X1 + s * 26 + 10, yy + 31, "%.3f 秒　%.2f GiB" % (s, gib), PU, True, 14)
-    yy = py2 + 50 + 2 * 86
-    f.t(X1, yy, "稠密 1M", INK, True, 14)
-    f.t(X1, yy + 28, "离线编译就放不下：%.1f／%.1f GiB（上限 94.74）" % D.M1_DENSE_GIB, RD, True, 14)
+        f.box(X1, yy + 10, gib * SCm, 28, PU, PU, 3)
+        f.t(X1 + gib * SCm - 8, yy + 29, "%.2f GiB" % gib, "#fff", True, 13.5, "end")
+        f.t(X1, yy + 58, "一步 %.3f 秒" % s, PU, False, 13)
+    yy = py2 + 50 + 2 * 80
+    lo_g, hi_g = D.M1_DENSE_GIB
+    f.t(X1, yy, "稠密 1M（%.1f／%.1f GiB）" % D.M1_DENSE_GIB, RD, True, 14)
+    f.box(X1, yy + 10, LIM * SCm, 28, "#fce8e6", RD, 3, sw=1.6, dash="5,3")
+    f.box(xl, yy + 10, (lo_g - LIM) * SCm, 28, "#f6aea9", RD, 3, sw=1.6, dash="5,3")
+    f.t(xl + (lo_g - LIM) * SCm / 2.0, yy + 29, "越过上限", RD, True, 13, "middle")
+    f.line(xl, py2 + 30, xl, yy + 48, RD, 2, arrow=False)
+    f.t(xl + 6, py2 + 22, "显存上限 %.2f GiB" % LIM, RD, True, 13)
     f._pan = None
     yb = f.band(y0 + PH + 20, "ok", "加数据并行要先修一处：延后的那条专家梯度规约在数据并行上复制，每层白做一次 2.21 GiB 的 all-reduce（多 0.86–1.07 秒）", [])
     yb = f.src(yb + 10,
