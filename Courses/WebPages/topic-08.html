@@ -912,7 +912,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="chips">
     <span class="chip">前置 <a href="topic-02.html#s3">专题二 §3</a>（硬件）、专题四 <a href="topic-04.html#s3-2">§3.2</a>／<a href="topic-04.html#s3-3b">§3.3b</a>（混合精度、Adam）、专题五 <a href="topic-05.html#s1-3">§1.3</a>／<a href="topic-05.html#s2-3">§2.3</a>（集合通信、FSDP）；浮点格式 <a href="#s5-1">§5.1</a> 现讲</span>
     <span class="chip">口径 <b>截至 2026-11</b></span>
-    <span class="chip">⏱ <b>照稿约 58 分钟</b>（一次课）</span>
+    <span class="chip">⏱ <b>照稿约 60 分钟</b>（一次课）</span>
   </div>
   <div class="toolbox">🧰 <b>配套开源工具</b>：本课讲的分级检查、噪声尺子、R 比判定和两侧统一的抓数格式，都在这个仓库里实现；混元 3 和第二次迁移的配置、结果和对齐报告也在里面，课上提到的脚本和结果文件都能点过去看；第三次迁移的记录还没公开。
     <a href="https://github.com/yangwhale/janus" target="_blank" rel="noopener">github.com/yangwhale/janus</a></div>
@@ -6462,7 +6462,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="note"><span class="t">两个案子，各一个数</span>
   案子一（<a href="#s5-3">§5.3</a>）：8 个设备上，几个投影离 FP64 是 GPU 的 <b class="kn">1.41 倍</b>，像多舍了一次；同样是投影，另两个正好 1 倍。<br>
   案子二（<a href="#s5-4">§5.4</a>）：换到 32K 序列，1000 步主 loss 偏离，是 GPU 噪声尺子的 <b class="kn">7.8 倍</b>；4K 上验过「没用」的一个开关，在这里管用。<br>
-  收成一句：<b>换了条件，之前的验证就不作数。</b></div>
+  收成一句：<b>换了条件，之前的验证就不作数。</b>只改了专家权重的切法，一个原本藏着的编译器竞争就冒出来了（<a href="#s10-3">§10.3</a> 第二个例子）。</div>
   <details class="foldfig"><summary><b>两边对不上，差只有三种</b>：噪声、语义、精度</summary>
 <figure class="fbox fwide" id="fig-kinds"><svg viewBox="0 0 1400 640" width="100%" role="img" aria-label="三张卡片。第一张：只换了加法顺序，两边精度一样，差是噪声，不修，用噪声尺子兜住；认法是离 64 位真值没有变远。第二张：丢了精度，一个值在 16 位和 32 位之间换挡时一侧多舍了一次，或者长求和越加越偏；认法是离真值变远，或者五格表里有一格不同；要修。第三张：语义不同，两边的公式或定义不一样；认法是读代码对公式；必须对齐。底下一条横条：第二次迁移查清的 30 条根因，本课归类后精度 22 条、语义 6 条、两样都有 1 条、顺序 1 条。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">两边对不上，差只有三种</text>
@@ -8707,7 +8707,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>📌 实测：v5p 上加抓数输出的训练程序和生产程序不逐位；XLA 默认在融合内部跳过中间的 BF16 舍入（excess precision），融合一变，舍入位置就变。</p>
 <p>注：中格四个算子、融合切成几块、舍几次都是示意（跟 <a href="#s5-4">§5.4</a> 折叠里那张省舍入示意图同一种画法）；真实的融合怎么切由编译器决定。</p></details></figure>
 
-  <div class="note"><span class="t">证据要从训练程序外面拿</span>三条不碰训练程序的路：步间读状态（6.1）、隔离回放（6.2）、固定探针（6.3）。</div>
+  <div class="note"><span class="t">证据要从训练程序外面拿</span>三条不碰训练程序的路：步间读状态（6.1）、隔离回放（6.2）、固定探针（6.3）。查编译器那次竞争时就撞上过：在训练程序里加一点读，问题就消失（调度变了）；最后是另起一个程序、在步与步之间读状态算指纹，才抓到第一片坏掉的参数（<a href="#s10-3">§10.3</a> 第二个例子）。</div>
 
   <h3 id="s6-1">6.1　步与步之间读状态，从动量里倒推梯度</h3>
   <p>主权重、Adam 的两个动量、路由偏置，训练步和训练步之间从状态里读。梯度不用另抓：从相邻两步的一阶动量倒推。</p>
@@ -13477,6 +13477,79 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p><b>统计别说过头</b>：加栅栏以后合计 7148 个运行步（份数 × 步数）0 次分叉；可同一批里没修的现行版 22 份 5215 步也是 0 次。按现行版合计发生率（10,011 运行步 4 次），加栅栏的 0 次仍有约 6%的概率只是没碰上。定案靠机理、单卡微基准和正对照，不靠堆步数。</p>
   <p><b>改了程序，怎么验「复跑逐位」</b>：冒烟（每次改程序）至少 3 份 × 100 步、同一份产物，每步指纹全逐位；放行（进推荐配置前）合计至少 4400 个运行步 0 次分叉，跨至少 2 个作业、2 个切片。数怎么来：0 次分叉时，发生率的 95% 上界约 3 ÷ 运行步数；这次竞争早期的发生率约 7e-4，要把上界压到它以下需要约 4300 步，取 4400。换了模型、内核或发生率，照同样的算法重算。（对齐记录里的指纹工具还没合进训练框架的共享分支，这里只讲方法。）</p>
   <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/cases/19-dsa-sc-scatter-add-dma-race.md">代码：对齐记录 · 案例 19「散射只等读、不等写」</a>　<a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/docs/guide/06-debugging.md">代码：排查指南「同一份程序复跑不逐位：挖到底」</a></p></details>
+
+  <h4>第二个例子：编译器自己的竞争</h4>
+  <p>「复跑不逐位就是 bug」这条规矩，对编译器一样管用。混元 4 带稀疏注意力的 256K 配置，只把专家权重改成沿专家维切 FSDP：同一份程序、同样的输入，参数在随机的一步变成 NaN；学习率为 0 的第 0 步也会坏；有时不 NaN，只是悄悄分叉。学习率为 0 还能坏，就不是更新算出了 NaN，是内存被写坏了。</p>
+  <p>怎么钉到位置：<b>屏障二分</b>。先让编译器在每条指令前后都加内存栅栏，问题消失；再一半一半地去掉，最后钉到两条相邻的指令：一条往 SMEM（标量存储）写值的融合内核，和紧跟着读这个值的下一条。隔开任何一侧，问题都消失。</p>
+<figure class="fbox fwide" id="fig-smem"><svg viewBox="0 0 1400 568" width="100%" role="img" aria-label="左右两块，横轴都是时间。左块：一条融合内核收尾时往 SMEM 写每个专家的范数，同时往显存写一个求和，两份共用一个完成信号；内核等两次「到齐 16 块」，唯一一道栅栏跟在第一次等待后面。显存那份先完成时，第一次等待放行的是它，下一条指令开头的标量读越过第二次等待，在 SMEM 那份写好之前就读，读到上一步留下的旧范数。右块：关掉小标量跨指令进 SMEM，范数不再经 SMEM 交给下一条，这一次交接不存在，谁先完成都不影响。修法步时代价约 0.03%，在噪声内；同一份产物 100 步 3 次逐位。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">编译器自己的竞争：两份写共用一个「到了」，栅栏只跟在第一次等待后面</text>
+<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">同一颗 TensorCore 里，向量侧写 SMEM、下一条指令的标量侧读；横轴是时间，没有刻度（每份写要多久没单独量过）</text>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">写进 SMEM 的那份（范数）</text>
+<rect x="248.60000000000002" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
+<text class="svgsm" x="269" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">写进显存的那份</text>
+<rect x="405.36" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="426" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">栅栏</text>
+<rect x="0" y="102" width="760" height="372" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="102" width="760" height="4" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="0" y="104" width="760" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<line x1="0" y1="132" x2="760" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svglbl" x="14" y="122" fill="#a50e0e" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">Ⓐ 显存那份先完成（偶尔发生）</tspan></text>
+<text class="svgsm" x="136" y="198" fill="#174ea6" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">SMEM</tspan></text>
+<rect x="150" y="176" width="420" height="32" rx="5" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="360" y="198" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">写每个专家的范数（还在路上）</tspan></text>
+<text class="svgsm" x="136" y="246" fill="#b06000" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">显存</tspan></text>
+<rect x="150" y="224" width="200" height="32" rx="5" fill="#fef7e0" stroke="#e8710a" stroke-width="1.0"/>
+<text class="svgsm" x="250" y="246" fill="#b06000" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">写一个求和</tspan></text>
+<line x1="350" y1="168" x2="350" y2="332" stroke="#d93025" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text class="svgsm" x="356" y="282" fill="#a50e0e" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等待 1：到齐 16 块</tspan></text>
+<rect x="356" y="292" width="56" height="26" rx="5" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="384" y="310" fill="#0d652d" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">栅栏</tspan></text>
+<line x1="570" y1="168" x2="570" y2="332" stroke="#5f6368" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text class="svgsm" x="576" y="282" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等待 2：后面没有栅栏</tspan></text>
+<rect x="460" y="348" width="150" height="30" rx="5" fill="#fce8e6" stroke="#d93025" stroke-width="1.6"/>
+<text class="svgsm" x="535" y="368" fill="#a50e0e" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">下一条：标量读</tspan></text>
+<text class="svgsm" x="535" y="404" fill="#a50e0e" text-anchor="middle" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">抢在 SMEM 写好之前读：拿到上一步的旧范数</tspan></text>
+<text class="svgsm" x="30" y="442" fill="#202124" style="font-size:13.1px;font-variant-numeric:tabular-nums">两次等待各等「到齐 16 块」，等的是哪一份，取决于谁先完成</text>
+<text class="svgsm" x="30" y="466" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">后果：后面的正交化发散成 NaN；旧值离新值不远时不 NaN，只是悄悄分叉</text>
+<rect x="790" y="102" width="610" height="372" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="790" y="102" width="610" height="4" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="790" y="104" width="610" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<line x1="790" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svglbl" x="804" y="122" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">Ⓑ 关掉「小标量跨指令进 SMEM」</tspan></text>
+<rect x="830" y="192" width="260" height="32" rx="5" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="960" y="214" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">范数留在向量侧</tspan></text>
+<rect x="1130" y="192" width="210" height="32" rx="5" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="1235" y="214" fill="#0d652d" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">下一条照常用</tspan></text>
+<text class="svgsm" x="830" y="272" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">没有「写 SMEM → 下一条标量读」这一次交接，</tspan></text>
+<text class="svgsm" x="830" y="298" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">谁先完成都不影响：按构造安全，不是挪开时序</tspan></text>
+<text class="svgsm" x="830" y="344" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">融合内核交给下一条的 SMEM 值：84 → 0</tspan></text>
+<text class="svgsm" x="830" y="370" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同一份产物 100 步，3 个作业全逐位</tspan></text>
+<text class="svgsm" x="830" y="396" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">步时代价约 0.03%，在噪声内</text>
+<text class="svgsm" x="830" y="442" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">上游主线已修（栅栏挪到所有等待之后），</text>
+<text class="svgsm" x="830" y="466" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">还没进当前稳定版</text>
+<rect x="0" y="494" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="494" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="2" y="494" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<text class="svglbl" x="20" y="521" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等待放行的可能是另一份；多份写共用一个完成信号时，栅栏要在所有等待之后</tspan></text>
+</svg><figcaption><b>先看左块那条红框：下一条的标量读，排在 SMEM 那份写好之前。</b><span class="capmore"><br><em>右块关掉小标量进 SMEM 以后，这一次交接不存在；时间轴没有刻度。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测（对齐记录混元 4 案例 20，混元 4 带稀疏注意力的 256K 配置，专家权重改沿专家维切 FSDP，TPU v7x）：同一份产物复跑，参数在随机的一步变非有限，学习率为 0 的第 0 步也会坏；屏障二分钉到「输出写 SMEM 的融合内核」和「紧跟着读它的下一条」，隔开任一侧都消失。</p>
+<p>📌 修法：编译开关 --xla_tpu_impure_disable_force_scalars_to_smem=true；融合内核定义的 SMEM 值 84 → 0；不切专家维的现行程序同型结构还在（71 条融合内核把值写进 SMEM 交给下一条），只是没撞上。</p>
+<p>⚠️ 时间轴不带刻度、两份各画一条：真实收尾各 16 块，每份多久没有单独量过。</p></details></figure>
+  <p>机理像寄两个包裹：这条融合内核同时往 SMEM 和显存各寄一份，两份共用一条「到了」的短信；内核等两次短信，栅栏只跟在第一次后面。显存那份先到时，第一次放行的是它，下一条的标量读就越过第二次等待抢跑，读到上一步的旧值。上游主线已修复（栅栏挪到所有等待之后），还没进当前稳定版；我们的规避是关掉「小标量跨指令进 SMEM」，这次交接从构造上就没了，步时代价约 0.03%，在噪声内。</p>
+  <div class="note"><span class="t">什么才算安全</span>
+  跨卡也好，同一颗芯片里标量侧和向量侧之间也好，安全只认构造性的保证：<b>握手、锁、栅栏、按构造不共享地址</b>。时序、余量、配对数为 0、复跑 N 次没出事，都只叫「目前没触发」。</div>
+  <details class="foldfig"><summary><b>按调查顺序：从随机的 NaN 到那一对指令</b>；为什么只改切法就撞上；修法怎么验；现行配置算不算安全</summary>
+  <ol>
+    <li><b>加一点读，问题就消失</b>：为了找第一片坏参数，在训练程序里加了读（算更新量、读更新后的参数），改了切法的那几格反而不坏。加读改了调度，是调度相关问题的典型样子，这条路走不通（§6：证据要从程序外面拿）。</li>
+    <li><b>坐实是竞争</b>：两份最终程序除源码行号外完全相同、同数据，第 4 步 loss 就不同，坏的步一次第 8 步、一次第 10 步；同一份产物再跑，第 4 步 NaN。同一份程序、同样的输入，结果不同。</li>
+    <li><b>不改训练程序的指纹</b>：训练程序不动，另起一个程序在步与步之间读训练状态，按位算指纹。同一份产物跑 5 次，第一次跟多数不同的步分别是第 0（学习率为 0 的那步）、1、6、9、9 步；有一次 24 步内都不 NaN，只看 NaN 会漏掉它。逐片看，第一片坏的总是不扫描层路由专家的参数；那一步动量没变、只有参数变了，问题落在「动量 → 正交化（NS）→ 参数更新」的后半段。</li>
+    <li><b>屏障二分</b>：按调度位置一半一半地收（全部融合内核 → 优化器尾段 1175 条 → 588 → 294 → 147 → 74），再按种类和内存空间切：只给输出写 SMEM 的 65 条融合内核加栅栏，2 次全逐位；只给读那个值的小标量内核加，也全逐位。路上被否掉的两个头号嫌疑：SparseCore 集合通信的放行点、某个异步读者，给它们加栅栏都不管用。</li>
+    <li><b>读收尾的指令</b>：写 SMEM 的那份和写显存的那份各 16 块，共用一个完成信号；等两次「到齐 16 块」，唯一一道栅栏在第一次之后。等待只卡向量侧，标量侧可以越过它。一个单设备的最小程序（一个优化器步、两个专家）编出来是同样的收尾。</li>
+    <li><b>为什么只改切法才撞上</b>：切法一改，不扫描层专家的正交化在本机成了一条直线链，每片专家开头都有一次「写 SMEM 的范数 → 紧接着标量读」，读者离写者只隔 1 到 2 条，同一条内核里还有一份写显存的跟它竞速。原来的切法下，这些参数要先过一次 all-to-all 重排，链的开头没有这次交接。</li>
+    <li><b>修法和验收</b>：编译开关 <code>--xla_tpu_impure_disable_force_scalars_to_smem=true</code>，不再把融合内核的小标量跨指令放进 SMEM。融合内核定义的 SMEM 值 84 → 0；改了切法的程序 100 步，同一份产物 3 个作业全逐位；不改切法时步时 6.197 → 6.195 秒。另加一道离线门禁：编出来的程序里，融合内核交给下一条的 SMEM 值必须是 0。</li>
+    <li><b>现行配置也不是按构造安全</b>：不改切法、不开这个开关的现行程序里，同样有 71 条融合内核把值写进 SMEM 交给下一条，门禁不过；它复跑一向逐位，只是没撞上。所以开关留着；上游修复进了稳定版也照样留着，它对这一类交接都按构造安全。</li>
+  </ol>
+  <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/d727f0a8323c0d6fddd7c46ddf9ec2d8fef39a1f/models/hunyuan4/cases/20-mef-sc-allgather-buffer-race.md">代码：对齐记录 · 案例 20「专家维切 FSDP 以后，参数在随机的一步被写坏」</a></p></details>
 
   <p>回归失败了，先补跑一次上次通过的那个提交：它也不逐位，变的是环境（镜像、硬件），或者程序里有自写内核的异步竞争，照上面三种来源的顺序挖；它逐位，再在两次提交之间二分。</p>
   <details class="foldfig"><summary><b>为什么标定要绑死版本</b>：PyTorch 官方不保证跨版本可复现</summary>
