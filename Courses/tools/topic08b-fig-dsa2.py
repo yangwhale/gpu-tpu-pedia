@@ -27,12 +27,12 @@ LBL = "#a8c7fa"
 def fig_uni():
     R, U, V = N.DSA_REAL_LEN_X, N.DSA_UNI_X, N.DSA_UNI_NOR_X
     f = Fig(W, "左：四个长度对稠密快几倍。第二轮之后（第十一节）是 0.83、1.08、1.46、2.18 倍；四个长度统一成一套配置以后是 0.97、1.22、1.65、2.40 倍；"
-               "再把路由改成按整数下标求导（多 0.11 到 0.12 秒）是 0.95、1.19、1.62、2.35 倍，这是第十二节那时的读数（之后的读数在第十三节）。"
+               "再把路由改成按整数下标求导（多约 0.1 秒，0.105–0.124）是 0.95、1.19、1.62、2.35 倍，这是第十二节那时的读数（之后的读数在第十三节）。"
                "右：256K 一步从 7.03 秒到 6.51 秒，每一格各自同作业对稠密：专家权重收集提前发并攒批统计量 6.81 秒，专家梯度跨卡规约改 BF16 6.50 秒，两项通信重叠 6.40 秒，"
                "四个长度统一一套 6.38 秒，路由按整数下标求导 6.51 秒。")
     y0 = f.header("四个长度一套：256K 2.35 倍，每个长度都比上一版快一截",
                   "左：对稠密快几倍，每个长度稠密与稀疏同一作业，每设备 16K 个 token；右：256K 每多做一件事后的一步（秒），右侧是对同作业稠密的倍数",
-                  [(LBL, "第二轮之后"), (GY2, "统一配置，路由按浮点相等"), (BL, "统一配置 ＋ 按下标求导")])
+                  [(BL, "第二轮之后"), (GY2, "统一配置，路由按浮点相等"), (GR, "统一配置 ＋ 按下标求导")])   # R15：第二轮之后那组数在长度图里是深蓝，这里保持深蓝；新配置换绿
     PH = 400
     LW = 640
     py = f.panel(0, y0, LW, PH, "Ⓐ 四个长度，对稠密快几倍", BL)
@@ -45,15 +45,15 @@ def fig_uni():
         f.t(ax0 - 10, Y(v) + 5, "%.1f×" % v, GY, False, 12.5, "end")
     for i, k in enumerate(KS):
         f.t(X(i), ay0 + 26, k, INK, True, 14, "middle")
-    for col, D, dy in ((LBL, R, 30), (GY2, V, -30), (BL, U, -12)):
+    for col, D, dy in ((BL, R, 30), (GY2, V, -30), (GR, U, -12)):
         pts = [(X(i), Y(D[k])) for i, k in enumerate(KS)]
-        f.path(pts, col, 3.0 if col == BL else 2.2, arrow=False)
+        f.path(pts, col, 3.0 if col == GR else 2.2, arrow=False)
         for i, (x, yv) in enumerate(pts):
             f.box(x - 5, yv - 5, 10, 10, col, col, 5)
-            if col == BL and i == 3:                          # 256K 的深蓝数字放左上，免得跟灰线的 2.40 叠在一起
-                f.t(x - 12, yv - 8, "%.2f" % D[KS[i]], BL, True, 13, "end")
+            if col == GR and i == 3:                          # 256K 的绿数字放左上，免得跟灰线的 2.40 叠在一起
+                f.t(x - 12, yv - 8, "%.2f" % D[KS[i]], GR, True, 13, "end")
             elif col != GY2 or i == 3:
-                f.t(x + (16 if col == GY2 else 0), yv + dy + (18 if col == GY2 else 0), "%.2f" % D[KS[i]], GY if col != BL else BL, True, 13, "start" if col == GY2 else "middle")
+                f.t(x + (16 if col == GY2 else 0), yv + dy + (18 if col == GY2 else 0), "%.2f" % D[KS[i]], GY if col == GY2 else col, True, 13, "start" if col == GY2 else "middle")
     f.t(ax1 - 4, Y(1.0) + 20, "打平", GY, True, 13, "end")
     f._pan = None
     RX = LW + 30
@@ -65,9 +65,9 @@ def fig_uni():
         yy = py2 + 22 + i * 52
         lab2 = lab.split("（")[0]
         f.t(X0 - 14, yy + 21, lab2, INK, True, 13.5, "end")
-        col = BL if i == len(N.DSA_UNI_PATH) - 1 else (LBL if i == 0 else GY2)
+        col = GR if i == len(N.DSA_UNI_PATH) - 1 else (BL if i == 0 else GY2)
         f.box(X0, yy + 4, (s - B0) * SC, 26, col, col, 3)
-        f.t(X0 + (s - B0) * SC + 10, yy + 22, "%.2f 秒　%.2f×" % (s, d / s), BL if i == len(N.DSA_UNI_PATH) - 1 else GY, True, 13.5)
+        f.t(X0 + (s - B0) * SC + 10, yy + 22, "%.2f 秒　%.2f×" % (s, d / s), GR if i == len(N.DSA_UNI_PATH) - 1 else GY, True, 13.5)
     f.t(X0, py2 + PH - 52, "条从 5 秒画起；每一格的稠密 15.31–15.33 秒", GY, False, 12.5)
     f._pan = None
     yb = f.band(y0 + PH + 20, "ok", "四个长度一套配置都比各自原来的推荐快；为了正确性多付的那一刀（按下标求导）约 2%，倍数照写", [])
@@ -191,7 +191,7 @@ def fig_feq():
                "JAX（0.11／0.12）里 reduce_max 的导数规则：位置指示 ＝ operand ＝＝ 前向答案，梯度按并列个数平分（CPU 实测 [1,3,3] → [0,0.5,0.5]，[1,3,3−1ulp] → [0,1,0]）。"
                "编译器在显存紧张时会把一颗融合重算一份（名字带 .remat），融合体和切块可以不同，末位就可能不同；计数那颗融合若读原值，比较失败处被 select 选成 0，所以静默。",
                "演示（纯 JAX，CPU）：照最终程序里那两颗融合的结构写出 max 的反向，计数读原分数、散回读「重算的那份」；随机挑 5% 的 (token, k) 槽位，把重算值往上挪 1 ulp，这 1517 个槽位的梯度全部变成 0，其余逐位不变，没有 NaN。"
-               "按整数下标的反向（Σk gk·[idxk＝e]）在同样的扰动下逐位不变。整模型上换成按下标，每步多 0.11–0.12 秒（约 2%），前向融合跟着变，要重定基线。")
+               "按整数下标的反向（Σk gk·[idxk＝e]）在同样的扰动下逐位不变。整模型上换成按下标，每步多约 0.1 秒（0.105–0.124，约 2%），前向融合跟着变，要重定基线。")
     f.save("fig8b-dsa-feq.svg", yb + 14)
 
 
@@ -242,7 +242,7 @@ def fig_fence():
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "每对 start／wait 问清等的是哪一段；同一地址写完还要读或再写，先等写落地", [])
     yb = f.src(yb + 10,
-               "JAX 的小核下沉代码里写明：间接散射只有一个信号量，跟踪本地的源，wait 只等读。这颗核每个查询块的加法排空后就开始下一块，最后再把小核共享暂存拷回 HBM，这两处都只靠时序。",
+               "JAX 的小核降级（lowering）代码里写明：间接散射只有一个信号量，跟踪本地的源，wait 只等读。这颗核每个查询块的加法排空后就开始下一块，最后再把小核共享暂存拷回 HBM，这两处都只靠时序。",
                "证据：单卡微基准（每个子核对同一 key 发两笔加法）不加栅栏 75 次 3732 个元素读到旧值，加栅栏 0 个；换一种把同一 key 的加法挤得更密的散射写法当正对照，不加栅栏 10/10 份第 0 步就和基线不同，加了 8/8 份 24 步逐位。"
                "长跑：栅栏版 7148 运行步、按程序顺序累加的向量后备 8670 运行步，都没出现过复跑不逐位。代价：整模型每步 ＋3–6 毫秒（约 0.1%，在同程序两格之间 5–10 毫秒的噪声里）。")
     f.save("fig8b-dsa-fence.svg", yb + 14)
@@ -413,9 +413,10 @@ def fig_slots():
                "右：每个向量子核只有 2 个在途加载槽时，每条加载的延迟都露在外面；提前到 4 槽，延迟被后面的加载盖住，每次调用 2.52 → 1.34 毫秒，加法顺序和写栅栏不变，输出逐位相同。")
     y0 = f.header("dKV 散射：在途加载 2 → 4 槽，一次调用快 47%",
                   "先量带宽锚点和利用率，再拆账，最后才动手；单卡单测，640 宽，回放形状的合成输入（生产核跑它 2.55 毫秒，profile 实测 2.56）",
-                  [(GY2, "峰值锚点"), (BL, "生产核"), (OR, "加载在等"), (PU, "加进累加区")])
+                  [(GY2, "峰值锚点"), (BL, "生产核"), (RD, "加载在等（露在外面）"), (OR, "在途加载"), (PU, "加进累加区")])
     PH = 330
     W1, W2 = 430, 380
+    # R15：面板底两行原来按 py（标题栏下沿）＋PH 算，落在下边框上；改按面板上沿 y0 算
     py = f.panel(0, y0, W1, PH, "Ⓐ 带宽锚点（两核，TB/s）", BL)
     rows = (("顺序搬运峰值", B["seq"], GY2), ("scatter-add 峰值", B["sadd"], GY2), ("现状（按字节）", B["now"], BL), ("同配置：16 行／2 槽", B["prod"], BL))
     X0, SC = 170, 62.0
@@ -424,19 +425,19 @@ def fig_slots():
         f.t(X0 - 12, yy + 20, lab, INK, True, 13, "end")
         f.box(X0, yy + 4, v * SC, 24, col, col, 3)
         f.t(X0 + v * SC + 8, yy + 21, "%.2f" % v, col if col != GY2 else GY, True, 13)
-    f.t(24, py + PH - 52, "利用率 ＝ 1.32 ÷ 2.33 ＝ %d%%：" % N.DSA_SCAT_UTIL, BL, True, 13.5)
-    f.t(24, py + PH - 28 - 0, "已顶到同深度的上限，空间在加深在途", BL, False, 13)
+    f.t(24, y0 + PH - 52, "利用率 ＝ 1.32 ÷ 2.33 ＝ %d%%：" % N.DSA_SCAT_UTIL, BL, True, 13.5)
+    f.t(24, y0 + PH - 28, "已顶到同深度的上限，空间在加深在途", BL, False, 13)
     f._pan = None
     RX = W1 + 20
     py2 = f.panel(RX, y0, W2, PH, "Ⓑ 一次调用 2.56 毫秒由什么组成", OR)
-    cols = (OR, BL, "#669df6", "#aecbfa")
+    cols = (RD, BL, "#669df6", "#aecbfa")   # R15：「在等」统一红
     yy = py2 + 30
     for j, (nm, pc) in enumerate(N.DSA_SCAT_FIT):
         f.box(RX + 24, yy, pc * 4.4, 30, cols[j], cols[j], 3)
         f.t(RX + 24 + pc * 4.4 + 10, yy + 21, "%d%%　%s" % (pc, nm), INK, True, 13)
         yy += 48
-    f.t(RX + 24, py2 + PH - 52, "每个范围多半只有一条描述符：", GY, False, 13)
-    f.t(RX + 24, py2 + PH - 28, "2 槽时每条加载的延迟都露在外面", OR, True, 13)
+    f.t(RX + 24, y0 + PH - 52, "每个范围多半只有一条描述符：", GY, False, 13)
+    f.t(RX + 24, y0 + PH - 28, "2 槽时每条加载的延迟都露在外面", RD, True, 13)
     f._pan = None
     RX2 = RX + W2 + 20
     W3 = W - RX2
@@ -454,7 +455,7 @@ def fig_slots():
             f.box(lx, yy, 2.0 * UU, 20, "#fde1cd", OR, 3, sw=1)
             ax = lx + 2.0 * UU if k == 2 else x + 2.0 * UU + i * 1.2 * UU
             f.box(ax, yy + 26, 1.0 * UU, 20, PU, PU, 3)
-        f.t(RX2 + 70, yy + 72, "每次调用 %.2f 毫秒" % ms, GR if k == 4 else GY, True, 13.5)
+        f.t(RX2 + 70, yy + 72, "单测每次调用 %.2f 毫秒" % ms, GR if k == 4 else GY, True, 13.5)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "只把加载提前，加法顺序和写栅栏不变：输出和 2 槽逐位相同；3 槽和 4 槽差不多，4 槽已顶到本地缓冲的容量", [])
     yb = f.src(yb + 10,
@@ -496,6 +497,11 @@ def fig_shift():
     f.save("fig8b-dsa-shift.svg", yb + 14)
 
 
+def _r2(v):
+    from decimal import Decimal, ROUND_HALF_UP
+    return str(Decimal(str(v)).quantize(Decimal("0.01"), ROUND_HALF_UP))
+
+
 def fig_rot():
     T = N.DSA_TOPK_T
     f = Fig(W, "top-k 第一级：每个 query 的 262,144 个 key 切 8 个列块，一次调用 8192 行分 256 波发给 32 条车道，每波 32 行。行号 ＝ query × 8 ＋ 列块号，"
@@ -529,10 +535,10 @@ def fig_rot():
         f.t(X0 - 12, yy + 26, lab, INK, True, 13.5, "end")
         a, b = T[k]
         f.box(X0, yy + 4, a * SC, 20, GY2, GY2, 3)
-        f.t(X0 + a * SC + 8, yy + 19, "%.2f" % a, GY, True, 12.5)
+        f.t(X0 + a * SC + 8, yy + 19, _r2(a), GY, True, 12.5)       # R16：2.905 四舍五入写 2.91（%.2f 会给 2.90，跟 aria、正文对不上）
         f.box(X0, yy + 28, b * SC, 20, GR, GR, 3)
-        f.t(X0 + b * SC + 8, yy + 43, "%.2f" % b, GR, True, 12.5)
-    f.t(RX + 20, py2 + PH - 44, "错开后 t ≈ 0.52 ＋ 2.39 × 可见比例：接近理想", GR, True, 13)
+        f.t(X0 + b * SC + 8, yy + 43, _r2(b), GR, True, 12.5)
+    f.t(RX + 20, py2 + PH - 44, "错开后 t ≈ %.2f ＋ %.2f × 可见比例：接近理想" % N.DSA_TOPK_FIT, GR, True, 13)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "利用率低未必是字节不够：时间不跟着工作量变，就去查活是怎么分的", [])
     yb = f.src(yb + 10,

@@ -7,7 +7,7 @@ fig8b-additive  回答：一加一大于二吗？—— 三组「单项推出来
 fig8b-twoqueue  回答：链短不了，怎么藏？—— 示意：同一颗小核的队列里权重和 token 排在一起；分到两颗小核以后各走各的。
 """
 import topic08_figfont  # noqa: F401
-from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU
+from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU, CY
 Fig.BAND_KEEP_LINES = 0
 import topic08b_numbers as N
 
@@ -19,7 +19,7 @@ def fig_linkbw():
                "五个点都落在同一条过原点的直线上，斜率约每设备每秒 186 GB。耗时只跟字节有关，跟用几颗小核无关。")
     y0 = f.header("耗时只跟字节走：最可能卡在芯片之间的链路上（推断）",
                   "横轴 ＝ 每设备要收的字节（MB）；纵轴 ＝ 一次的耗时（ms）；虚线 ＝ 每设备 186 GB/s",
-                  [(BL, "收集（all-gather，空心圈）"), (RD, "规约（reduce-scatter，实心点）")])
+                  [(CY, "收集（all-gather，空心圈）"), (PU, "规约（reduce-scatter，实心点）")])   # R15：红蓝在全课是「等／算」，这里是通信类别，换深青和紫
     PH = 400
     py = f.panel(0, y0, W, PH, "同一份 profile 与对照 profile 里的五种组合（实测）", BL)
     X0, Y0 = 200, py + PH - 60
@@ -41,9 +41,9 @@ def fig_linkbw():
     f.t(X(3150) - 6, Y(3150 / 186.0) - 12, "186 GB/s", GY, True, 14, "end")
     for i, (name, mb, ms) in enumerate(N.LINK_ROWS):
         if "收集" in name:
-            f.box(X(mb) - 10, Y(ms) - 10, 20, 20, "none", BL, 10, sw=3)
+            f.box(X(mb) - 10, Y(ms) - 10, 20, 20, "none", CY, 10, sw=3)
         else:
-            f.box(X(mb) - 6, Y(ms) - 6, 12, 12, RD, RD, 6)
+            f.box(X(mb) - 6, Y(ms) - 6, 12, 12, PU, PU, 6)
     f.t(X(755) + 16, Y(4.05) + 22, "BF16：单核收集、双核规约，都是约 4.05 ms", INK, True, 14)
     f.t(X(1510) + 16, Y(8.15) + 22, "两份拼一起收集 ／ FP32 另一份规约：约 8.15 ms", INK, True, 14)
     f.t(X(3020) - 16, Y(16.19) + 6, "FP32 规约 16.19 ms", INK, True, 14, "end")
@@ -67,11 +67,11 @@ def fig_perlayer():
     y0 = f.header("梯度改 BF16 ＋ 两个开关：反向每层快的 21 毫秒，全是等待",
                   "每组两根：浅灰 ＝ 改之前，深灰 ＝ 改之后（主核在等那根标红）；单位毫秒，反向各层的中位数",
                   [(GY2, "改之前"), (GY, "改之后"), (RD, "主核在等（改之后）")])
-    PH = 320
+    PH = 340                 # R15：原 320，「规约改由两颗分着跑」掉到面板外
     py = f.panel(0, y0, W, PH, "反向每层（实测，各层中位数）", BL)
     keys = [("interval", "每层时长"), ("compute", "主核在算"), ("wait", "主核在等"), ("sc0", "小核 0 忙"), ("sc1", "小核 1 忙")]
     X0, GAP = 150, 240
-    YB, SC = py + PH - 60, 2.6
+    YB, SC = py + PH - 80, 2.6
     for i, (k, lab) in enumerate(keys):
         x = X0 + i * GAP
         for j, (d, col) in enumerate(((b, GY2), (a, RD if k == "wait" else GY))):
@@ -126,7 +126,7 @@ def fig_additive():
     yb = f.src(yb + 10,
                "实测：两个单项 −6.5%%、−5.7%% 是在原数据上测的；合开 −16.9%% 是在滤掉长文档的数据上测的。另一组不含精度改动的改动（对照 %.3f）三个单项按相乘推出 %.3f（本课推导，不是实测），实测 %.3f，比推的再快约 %.1f%%；单项和合开不在同一个作业，这点差不当作协同的证据（原因没查）。" % (N.NOPREC_CTL, N.NOPREC_PRED_MULT, N.NOPREC_S, (1 - N.NOPREC_S / N.NOPREC_PRED_MULT) * 100),
                "实测：在新数据上重测梯度 BF16 单项：%.3f → %.3f 秒（另一个作业，对照与本作业对照差 0.003 秒，在跨作业尺子 0.018 秒以内）。" % (N.F5_CAP_CTL, N.F5_CAP_S),
-               "📌 为什么旧数据上量小了：原数据上最忙设备的注意力很长，把专家梯度那条链大半盖住了，等它的时间只有 %.0f ms；新数据上露出来 %.0f ms，砍它就砍得多（梯度 BF16 单项省得比这还多，多出的部分没拆账）。" % (N.RS_WAIT_PK, N.RS_WAIT_CAP),
+               "📌 为什么旧数据上量小了：原数据上最忙设备的注意力很长，把专家梯度那条链大半盖住了；只算专家梯度规约那一段的等待，原数据 %.0f → 新数据 %.0f ms，砍它就砍得多（梯度 BF16 单项省得比这还多，多出的部分没拆账）。" % (N.RS_WAIT_PK, N.RS_WAIT_CAP),
                "⚠️ 本课推导：相乘那一行 ＝ 5.311 × (4.650 ÷ 5.308) × (1 − 开关甲 2.7%%) × (1 − 开关乙 4.1%%) ＝ %.3f（4.650 ÷ 5.308 是梯度 BF16 在新数据上的单测；开关甲、乙是那两条开关在新数据上各自的单测）；相加那一行 ＝ 5.311 × (1 − 12.2%%)；旧数据相乘那一行 ＝ 5.311 × (1 − 6.5%%) × (1 − 5.7%%)。" % N.PRED_MULT)
     f.save("fig8b-additive.svg", yb + 14)
 

@@ -6,13 +6,14 @@ fig8b-chron   回答：从 12.7 秒到 4.1 秒，一路走了哪几站？—— 
 fig8b-front   回答：前半程（20 层底座）每一站砍掉多少、砍在哪类瓶颈上？—— 站 0–12 的步时横条，颜色 ＝ 这一刀打在哪类瓶颈上。
 """
 import topic08_figfont  # noqa: F401
-from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU
+from topic03_draw import Fig, BL, OR, GR, GY, INK, GY2, LINE, LINE2, PU, CY
 Fig.BAND_KEEP_LINES = 0
 import topic08b_numbers as N
 
 W = 1400
-KCOL = {"bytes": RD, "scq": OR, "sched": BL, "data": GY2, "num": GR}
-KLAB = [(RD, "通信字节"), (OR, "小核队列"), (BL, "排法、kernel 与优化器"), (GY2, "数据（分子变了）"), (GR, "精度修正（不为提速）")]
+KCOL = {"bytes": CY, "scq": OR, "sched": BL, "data": GY2, "num": GR}
+# R15：红只留给「主核停着等」，通信字节这一类用深青
+KLAB = [(CY, "通信字节"), (OR, "小核队列"), (BL, "排法、kernel 与优化器"), (GY2, "数据（分子变了）"), (GR, "精度修正（不为提速）")]
 
 
 def fig_chron():
@@ -33,7 +34,7 @@ def fig_chron():
     base_y = y0 + 30 + 330
     for si, (title, bars, _x) in enumerate(segs):
         w = widths[si]
-        py = f.panel(x, y0, w, PH, title, (RD, BL, OR)[si])
+        py = f.panel(x, y0, w, PH, title, (GY, BL, OR)[si])
         top = max(t for _s, t, _k in bars)
         sc = 270.0 / top
         bw = min(34, (w - 40) / len(bars) - 8)
@@ -46,7 +47,9 @@ def fig_chron():
             else:
                 col = KCOL[k]
                 f.box(bx, base_y - h, bw, h, col, col, 3)
-            f.t(bx + bw / 2, base_y - h - 8, "%.3f" % t if t < 10 else "%.2f" % t, INK, True, 11.5, "middle")
+            # R15：柱距比四位小数窄的段（第一、三段），奇数柱的数抬高一行，上下错开，不再粘成一串
+            lift = 15 if (step < 48 and j % 2) else 0
+            f.t(bx + bw / 2, base_y - h - 8 - lift, "%.3f" % t if t < 10 else "%.2f" % t, INK, True, 11.5, "middle")
             f.t(bx + bw / 2, base_y + 20, str(stn), GY, True, 13, "middle")
         f.t(x + 18, base_y + 48, "站号", GY, size=12)
         x += w + gap

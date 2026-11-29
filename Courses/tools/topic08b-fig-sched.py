@@ -77,7 +77,7 @@ def fig_phases():
     XC, SC = 700, 9.0
     SIZE = {n: "%.1f → %.1f ms" % (a, b) for n, a, b in N.BAR_PHASES_MS}
     THICK = {"前向之前": 6, "前向循环": 20, "前后向之间": 6, "反向循环": 30, "优化器段": 14}
-    f.line(XC, py + 34, XC, py + PH - 14, GY2, 1.2, arrow=False)
+    f.line(XC, py + 34, XC, y0 + PH - 14, GY2, 1.2, arrow=False)   # R15：原按 py＋PH 算，伸出面板 16 px
     for i, (name, pct) in enumerate(N.BAR_PHASES):
         yy = py + 40 + i * 58
         f.t(250, yy + 18, name, INK, True, 15, "end")

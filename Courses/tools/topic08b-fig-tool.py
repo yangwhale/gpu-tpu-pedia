@@ -53,7 +53,7 @@ def fig_vmem():
     PH = 70 + 52 * len(rows)
     py = f.panel(0, y0, W, PH, "整步 %.1f → %.1f ms（实测）" % N.VMEM_STEP, BL)
     XC, SC = 820, 5.0
-    f.line(XC, py + 36, XC, py + PH - 14, GY2, 1.2, arrow=False)
+    f.line(XC, py + 36, XC, y0 + PH - 14, GY2, 1.2, arrow=False)   # R15：原按 py＋PH 算，伸出面板 16 px
     for i, (n, v) in enumerate(rows):
         yy = py + 42 + i * 52
         col = RD if v > 0 else GR
@@ -79,7 +79,7 @@ def fig_flip():
     PH = 60 + 120 * len(rows)
     py = f.panel(0, y0, W, PH, "步时变化（实测）", BL)
     XC, SC = 860, 90.0
-    f.line(XC, py + 36, XC, py + PH - 14, GY2, 1.2, arrow=False)
+    f.line(XC, py + 36, XC, y0 + PH - 14, GY2, 1.2, arrow=False)   # R15：原按 py＋PH 算，伸出面板 16 px
     for i, (n, a, b) in enumerate(rows):
         yy = py + 44 + i * 120
         f.t(40, yy + 40, n, INK, True, 16)
@@ -101,7 +101,8 @@ def fig_flip():
 
 def fig_a2a():
     """fig8b-a2a  回答：版本一换，同一份程序里的那批 all-to-all 放哪了、付了什么？—— 四行：放在主核还是小核、代价。"""
-    rows = [("旧版本运行库（0.0.49，默认）", "sc", "—", GY),
+    LANE = "#c6dafc"          # R15：主核车道和图例同一个浅蓝
+    rows = [("旧版本运行库（0.0.49，默认）", "sc", "默认交给小核", GY),   # R15：原来是一道「—」，像个减号
             ("新版本运行库（默认）", "tc", "主核同步跑，每步约 %d 毫秒" % N.A2A_MS, RD),
             ("新版本，强行交给小核", "sc", "峰值显存多 %.1f GiB，放不下" % N.A2A_FORCE_GIB, RD),
             ("新版本，强行交给小核 ＋ 优化器前一道屏障", "sc", "峰值反而少约 %.0f GiB；步时只多兑现 %d 毫秒" % (N.A2A_BAR_SAVED_GIB, N.A2A_SAVED_MS), GR)]
@@ -110,21 +111,21 @@ def fig_a2a():
                % (N.A2A_N, N.A2A_MS, N.A2A_FORCE_GIB, N.A2A_BAR_SAVED_GIB, N.A2A_SAVED_MS))
     y0 = f.header("配置一个字没改，版本一换：那批 all-to-all 换了地方",
                   "每行两条车道：上 ＝ 主核，下 ＝ 小核；紫块 ＝ 这批 all-to-all 放在哪；右边是代价",
-                  [(PU, "那批 all-to-all"), (BL, "主核其余计算（示意）")])
+                  [(LANE, "主核其余计算（示意）"), (PU, "那批 all-to-all")])   # R15：ASCII 多的图例放最后，免得宽度估小顶到下一项
     PH = 60 + 92 * len(rows)
     py = f.panel(0, y0, W, PH, "同一份程序，四种放法（实测）", BL)
     LX, LW = 440, 360
     for i, (lab, where, cost, col) in enumerate(rows):
         yy = py + 44 + i * 92
         f.t(LX - 16, yy + 30, lab, INK, True, 15, "end")
-        f.box(LX, yy, LW, 24, "#e8f0fe", "#c6dafc", 3)
+        f.box(LX, yy, LW, 24, LANE, "#aecbfa", 3)
         f.box(LX, yy + 30, LW, 24, "#f1f3f4", GY2, 3)
         bx = LX + 220
         if where == "tc":
             f.box(bx, yy, 90, 24, PU, PU, 3)
         else:
             f.box(bx, yy + 30, 90, 24, PU, PU, 3)
-        f.t(LX + LW + 24, yy + 34, cost, col, True, 15)
+        f.t(LX + LW + 48, yy + 34, cost, col, True, 15)
     f.t(LX + 6, py + 36, "主核", GY, size=12)
     f.t(LX + LW + 6, py + 44 + 48, "小核", GY, size=12)
     f._pan = None

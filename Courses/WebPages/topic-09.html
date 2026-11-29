@@ -1130,7 +1130,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svglbl" x="20" y="707" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">前两刀砍掉一大半，后面每站只抠几个百分点；换底座后每段从自己的起点重新量</tspan></text>
 </svg><figcaption><b>先看两条灰带：那两处往上跳是换了底座／数据，不是变慢；灰带两边各自从头量，不能跨着比。</b><span class="capmore"><br><em>曲线前两段是短文、第三段是以文字为主的长文，没画长图文；各数据的终点见读数对照表。第三段的段内倍数含定稿之后三步。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（作者私有编年史总表与调优记录，64 片 v7x）：台阶旁的百分比是这一站对上一站，优先用同一个作业里的对照；跨作业的（如第 16 站）在编年史正文里写明。</p>
 <p>段内倍数：第一段 12.743 ÷ 2.731，第二段 5.476 ÷ 4.049，第三段 5.553 ÷ 3.868（本课推导）。</p>
-<p>定稿之后三步：路由先挑 top-k 再收集（同作业对照 4.120 → 4.082 秒）；融合核去掉报给调度器的耗时估计（4.088 → 3.931 秒，绕开了调度器挑锚点的问题）；调度门槛（同一台机器对照 3.907 → 3.868 秒，对照已含编译组合，编译组合本身 −0.5%、在噪声带边上；调度部分 30 步逐位）。三步都过了两道轻检查（第二道用的是执行噪声旁证，长文上没有 GPU 尺子）：只有融合核那步有舍入增删；top-k 那步不逐位但舍入点无增删；门槛那步本身逐位，舍入变化来自对照里的编译组合。终点是 30 步口径；同一配置 200 步长跑 3.941 秒、有效 25.22%（第 5–199 步，0 次回放、0 丢 token），比上一步的长跑 4.018 秒快 1.9%，长跑第一次过 25%。</p>
+<p>定稿之后三步各对自己作业里的对照，三个百分比不能串乘：路由先挑 top-k 再收集（同作业对照 4.120 → 4.082 秒）；融合核去掉报给调度器的耗时估计（4.088 → 3.931 秒，绕开了调度器挑锚点的问题）；调度门槛（同一台机器对照 3.907 → 3.868 秒，对照已含编译组合，编译组合本身 −0.5%、在噪声带边上；调度部分 30 步逐位）。三步都过了两道轻检查（第二道用的是执行噪声旁证，长文上没有 GPU 尺子）：只有融合核那步有舍入增删；top-k 那步不逐位但舍入点无增删；门槛那步本身逐位，舍入变化来自对照里的编译组合。终点是 30 步口径；同一配置 200 步长跑 3.941 秒、有效 25.22%（第 5–199 步，0 次回放、0 丢 token），比上一步的长跑 4.018 秒快 1.9%，长跑第一次过 25%。</p>
 <p>灰叉画在它所在底座上的实测步时，百分比对它自己的对照：预取下一层权重 4.948 → 5.388 秒；融合核照原样 4.351 → 4.692 秒；核耗时按实测校准 4.088 → 4.474 秒。</p>
 <p>为什么不把三段串乘成一个总倍数：每站对上一站的倍数串乘起来约 9.1 倍，同一底座实测只有 5.80 倍——换了底座，同一刀的收益不一样大。</p>
 <p>有效 25% 的线按长文有效分子 1148.2 TFLOP 推：1148.2 ÷（0.25 × 1155）≈ 3.98 秒（本课推导），只对长文那一段有意义。</p></details></figure>
@@ -1254,16 +1254,16 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <tr><td>定稿 300 步对长文起点比 loss</td><td class="fimp">性能改动只差 −1.7e-6；定稿对起点 −3.5e-5，几乎都来自保留的三处 BF16</td><td><a href="#s十">第十节</a></td></tr>
 <tr class="fgrp"><td colspan="3"><b>旁线 · 稀疏注意力核（公开 Hy4 的 DSA）</b>　<span>4 处</span></td></tr>
 <tr><td>每个 query 只挑 2048 个 key，交给现成的块稀疏核</td><td class="fimp">块一块都跳不掉（激活 100%），算量跟稠密一样</td><td><a href="#s十一">第十一节</a></td></tr>
-<tr><td>照 MoE 的分工写一颗稀疏核：小核搬行、主核只做大块乘法</td><td class="fimp">单层单测 32K 快 1.29／1.61 倍、256K 快 5.9／8.2 倍；接进整模型，256K 快 2.18 倍，32K 还慢</td><td><a href="#s十一">第十一节</a></td></tr>
+<tr><td>照 MoE 的分工写一颗稀疏核：小核搬行、主核只做大块乘法</td><td class="fimp">单层单测 32K 快 1.29／1.61 倍、256K 快 5.9／8.2 倍；接进整模型，256K 快 2.18 倍，32K 还慢（第十一节时；第十三节 32K 第一次快过稠密）</td><td><a href="#s十一">第十一节</a></td></tr>
 <tr><td>冲 3 倍时，把主核每步露出的约 1.06 秒按等待原因拆开</td><td class="fimp">最大一块不像通信；profile 取的是哪一颗，也成了问题</td><td><a href="#s十三">第十三节</a></td></tr>
-<tr><td>两个省掉换布局的开关，快了约 0.28 秒</td><td class="fimp">快了，复跑却分叉，先停下等根因</td><td><a href="#s十三">第十三节</a></td></tr>
+<tr><td>两个省掉换布局的开关，快了约 0.28 秒</td><td class="fimp">快了，复跑却分叉，先停下；查清编译器那一处以后接回</td><td><a href="#s十三">第十三节</a></td></tr>
 </tbody></table>
   </details>
   <details class="foldfig"><summary><b>编年史全图</b>：三段、28 站，一站一站往下</summary>
 <figure class="fbox fwide" id="fig-chron"><svg viewBox="0 0 1400 616" width="100%" role="img" aria-label="优化编年史，三段底座。第一段 20 层底座：站 0 原样 12.743 秒，到站 12 2.731 秒。衔接一：同一配置放到半层底座是 5.476 秒。第二段半层底座短文：站 13 5.311 秒，到站 16 4.049 秒。衔接二：站 13 那套配置换长文是 5.553 秒。第三段半层底座长文：站 17 4.804 秒，到站 24 4.094 秒；站 25 到 27 三站精度修正，步时持平、+0.2%、+0.1%，终点 4.116 秒，有效 MFU 24.18%。三段的纵轴各自独立，段与段之间不能比高低。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">优化编年史：三段，28 站，12.743 秒 → 4.116 秒</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每根柱一站，柱高 ＝ 步时（秒）；颜色 ＝ 这一刀打在哪类瓶颈上；灰框 ＝ 换底座或换数据以后的起点。三段纵轴各自独立，不能跨段比高低</text>
-<rect x="0" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">通信字节</text>
 <rect x="109.72" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <text class="svgsm" x="130" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">小核队列</text>
@@ -1276,45 +1276,45 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="806.2" y="63" width="14" height="14" rx="3" fill="#e8eaed" stroke="#e8eaed" stroke-width="1.0"/>
 <text class="svgsm" x="827" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">换底座／换数据后的起点</text>
 <rect x="0" y="102" width="530" height="420" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
-<rect x="0" y="102" width="530" height="4" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="0" y="102" width="530" height="4" rx="2" fill="#5f6368" stroke="#5f6368" stroke-width="1.0"/>
 <rect x="0" y="104" width="530" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="530" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svglbl" x="14" y="122" fill="#a50e0e" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">第一段 · 20 层底座</tspan></text>
-<rect x="18.0" y="192.0" width="29.692307692307693" height="270.0" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<text class="svglbl" x="14" y="122" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">第一段 · 20 层底座</tspan></text>
+<rect x="18.0" y="192.0" width="29.692307692307693" height="270.0" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
 <text class="svgsm" x="32" y="184" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">12.74</tspan></text>
 <text class="svgsm" x="32" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0</tspan></text>
-<rect x="56.46153846153846" y="314.721494153653" width="29.692307692307693" height="147.278505846347" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="71" y="306" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6.951</tspan></text>
+<rect x="56.46153846153846" y="314.721494153653" width="29.692307692307693" height="147.278505846347" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<text class="svgsm" x="71" y="291" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6.951</tspan></text>
 <text class="svgsm" x="71" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1</tspan></text>
 <rect x="94.92307692307692" y="357.1612650082398" width="29.692307692307693" height="104.83873499176019" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="109" y="349" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.948</tspan></text>
 <text class="svgsm" x="109" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2</tspan></text>
 <rect x="133.3846153846154" y="364.5135368437574" width="29.692307692307693" height="97.48646315624265" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="148" y="356" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.601</tspan></text>
+<text class="svgsm" x="148" y="341" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.601</tspan></text>
 <text class="svgsm" x="148" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3</tspan></text>
 <rect x="171.84615384615384" y="371.7386800596406" width="29.692307692307693" height="90.26131994035941" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="186" y="363" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.260</tspan></text>
 <text class="svgsm" x="186" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4</tspan></text>
 <rect x="210.3076923076923" y="375.10758847994975" width="29.692307692307693" height="86.89241152005023" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="225" y="367" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.101</tspan></text>
+<text class="svgsm" x="225" y="352" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.101</tspan></text>
 <text class="svgsm" x="225" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">5</tspan></text>
 <rect x="248.76923076923077" y="376.80263674174057" width="29.692307692307693" height="85.19736325825944" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="263" y="368" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.021</tspan></text>
 <text class="svgsm" x="263" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6</tspan></text>
 <rect x="287.2307692307692" y="386.2101545946794" width="29.692307692307693" height="75.78984540532058" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="302" y="378" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.577</tspan></text>
+<text class="svgsm" x="302" y="363" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.577</tspan></text>
 <text class="svgsm" x="302" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">7</tspan></text>
 <rect x="325.6923076923077" y="387.9263909597426" width="29.692307692307693" height="74.0736090402574" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <text class="svgsm" x="340" y="379" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.496</tspan></text>
 <text class="svgsm" x="340" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">8</tspan></text>
 <rect x="364.15384615384613" y="396.316879855607" width="29.692307692307693" height="65.683120144393" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
-<text class="svgsm" x="379" y="388" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.100</tspan></text>
+<text class="svgsm" x="379" y="373" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.100</tspan></text>
 <text class="svgsm" x="379" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">9</tspan></text>
 <rect x="402.6153846153846" y="397.7788589814015" width="29.692307692307693" height="64.22114101859846" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="417" y="389" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.031</tspan></text>
 <text class="svgsm" x="417" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">10</tspan></text>
 <rect x="441.07692307692304" y="399.57984775955424" width="29.692307692307693" height="62.420152240445745" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
-<text class="svgsm" x="455" y="391" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.946</tspan></text>
+<text class="svgsm" x="455" y="376" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.946</tspan></text>
 <text class="svgsm" x="455" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">11</tspan></text>
 <rect x="479.53846153846155" y="404.135289963117" width="29.692307692307693" height="57.864710036883" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="494" y="396" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.731</tspan></text>
@@ -1331,7 +1331,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="635.0" y="200.1355003652301" width="34" height="261.8644996347699" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="652" y="192" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">5.311</tspan></text>
 <text class="svgsm" x="652" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">13</tspan></text>
-<rect x="687.0" y="244.41234477720963" width="34" height="217.58765522279037" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="687.0" y="244.41234477720963" width="34" height="217.58765522279037" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
 <text class="svgsm" x="704" y="236" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.413</tspan></text>
 <text class="svgsm" x="704" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">14</tspan></text>
 <rect x="739.0" y="257.52775748721695" width="34" height="204.47224251278305" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -1350,37 +1350,37 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="923" y="184" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">5.553</tspan></text>
 <text class="svgsm" x="923" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">起</tspan></text>
 <rect x="948.0" y="228.41815235008102" width="31.166666666666664" height="233.58184764991898" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="963" y="220" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.804</tspan></text>
+<text class="svgsm" x="963" y="205" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.804</tspan></text>
 <text class="svgsm" x="963" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">17</tspan></text>
 <rect x="988.0" y="234.54457050243113" width="31.166666666666664" height="227.45542949756887" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="1003" y="226" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.678</tspan></text>
 <text class="svgsm" x="1003" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">18</tspan></text>
-<rect x="1028.0" y="251.12479740680715" width="31.166666666666664" height="210.87520259319285" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="1043" y="243" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.337</tspan></text>
+<rect x="1028.0" y="251.12479740680715" width="31.166666666666664" height="210.87520259319285" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<text class="svgsm" x="1043" y="228" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.337</tspan></text>
 <text class="svgsm" x="1043" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">19</tspan></text>
 <rect x="1068.0" y="255.30632090761748" width="31.166666666666664" height="206.69367909238252" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="1083" y="247" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.251</tspan></text>
 <text class="svgsm" x="1083" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">20</tspan></text>
-<rect x="1108.0" y="256.57050243111837" width="31.166666666666664" height="205.42949756888166" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="1123" y="248" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.225</tspan></text>
+<rect x="1108.0" y="256.57050243111837" width="31.166666666666664" height="205.42949756888166" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<text class="svgsm" x="1123" y="233" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.225</tspan></text>
 <text class="svgsm" x="1123" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">21</tspan></text>
 <rect x="1148.0" y="258.1750405186385" width="31.166666666666664" height="203.82495948136145" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="1163" y="250" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.192</tspan></text>
 <text class="svgsm" x="1163" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">22</tspan></text>
 <rect x="1188.0" y="258.8557536466775" width="31.166666666666664" height="203.14424635332253" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="1203" y="250" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.178</tspan></text>
+<text class="svgsm" x="1203" y="235" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.178</tspan></text>
 <text class="svgsm" x="1203" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">23</tspan></text>
-<rect x="1228.0" y="262.94003241491083" width="31.166666666666664" height="199.05996758508917" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="1228.0" y="262.94003241491083" width="31.166666666666664" height="199.05996758508917" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
 <text class="svgsm" x="1243" y="254" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.094</tspan></text>
 <text class="svgsm" x="1243" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">24</tspan></text>
 <rect x="1268.0" y="262.79416531604534" width="31.166666666666664" height="199.20583468395463" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<text class="svgsm" x="1283" y="254" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.097</tspan></text>
+<text class="svgsm" x="1283" y="239" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.097</tspan></text>
 <text class="svgsm" x="1283" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">25</tspan></text>
 <rect x="1308.0" y="262.25931928687197" width="31.166666666666664" height="199.74068071312803" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="1323" y="254" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.108</tspan></text>
 <text class="svgsm" x="1323" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">26</tspan></text>
 <rect x="1348.0" y="261.87034035656404" width="31.166666666666664" height="200.12965964343596" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<text class="svgsm" x="1363" y="253" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.116</tspan></text>
+<text class="svgsm" x="1363" y="238" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.116</tspan></text>
 <text class="svgsm" x="1363" y="482" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">27</tspan></text>
 <text class="svgsm" x="908" y="510" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">站号</text>
 <text class="svgsm" x="534" y="302" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">衔接①</tspan></text>
@@ -1877,7 +1877,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="fig-front"><svg viewBox="0 0 1400 796" width="100%" role="img" aria-label="前半程 20 层底座，十三站的步时：站 0 原样跑：专家按 FSDP 切 12.743 秒；站 1 换切法：权重只收八分之一，其余挪 token 6.951 秒，-45.4%；站 2 搬来已上线的注意力配置（少重算、块更大） 4.948 秒，-29.0%；站 3 换新版的专家矩阵乘 kernel 4.601 秒，-7.0%；站 4 专家权重收集流水化 4.260 秒，-7.5%；站 5 注意力的通信改成收压缩后的中间量 4.101 秒，-3.7%；站 6 注意力里几次小矩阵乘并成一次 4.021 秒，-2.0%；站 7 Muon 换切法只搬一段 3.577 秒，-11.2%；站 8 注意力反向跳过空块 3.496 秒，-2.2%；站 9 token 排序挪回主核 3.100 秒，-11.3%；站 10 数据换成离线预打包 3.031 秒，-2.4%；站 11 MoE 缓冲只读写有效行 2.946 秒，-2.9%；站 12 对照参照，重分小核的活 ＋ 缓冲 4 倍 2.731 秒，-7.3%。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">前半程：20 层底座，13 站，12.743 → 2.731 秒</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 步时；颜色 ＝ 这一刀打在哪类瓶颈上；右边是这一站对上一站快了多少</text>
-<rect x="0" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">通信字节</text>
 <rect x="109.72" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <text class="svgsm" x="130" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">小核队列</text>
@@ -1893,11 +1893,11 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="14" y="122" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">64 片 v7x，20 层底座（实测）</tspan></text>
 <text class="svgsm" x="456" y="171" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">站 0　原样跑：专家按 FSDP 切</tspan></text>
-<rect x="470" y="156" width="637.15" height="24" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="1117" y="174" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">12.743 秒　有效 MFU 2.30%</tspan></text>
+<rect x="470" y="156" width="637.15" height="24" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<text class="svgsm" x="1117" y="174" fill="#007b83" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">12.743 秒　有效 MFU 2.30%</tspan></text>
 <text class="svgsm" x="456" y="211" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">站 1　换切法：权重只收八分之一，其余挪 token</tspan></text>
-<rect x="470" y="196" width="347.54999999999995" height="24" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="827" y="214" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6.951 秒　-45.4%</tspan></text>
+<rect x="470" y="196" width="347.54999999999995" height="24" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<text class="svgsm" x="827" y="214" fill="#007b83" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6.951 秒　-45.4%</tspan></text>
 <text class="svgsm" x="456" y="251" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">站 2　搬来已上线的注意力配置（少重算、块更大）</tspan></text>
 <rect x="470" y="236" width="247.40000000000003" height="24" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="727" y="254" fill="#174ea6" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.948 秒　-29.0%</tspan></text>
@@ -2076,7 +2076,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="610" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="610" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="610" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
-<text class="svglbl" x="20" y="637" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">最大的几刀都是条件：精度、实现、序列长度、优化器（结构有没有影响，看 4.2）</tspan></text>
+<text class="svglbl" x="20" y="637" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">最大的几刀都是条件：精度、实现、序列长度、优化器（结构有没有影响，看「同样条件下直接比」）</tspan></text>
 </svg><figcaption><b>每一行只改一个条件，红条越长这一步越贵；红条首尾相接，接起来就是五项相乘。</b><span class="capmore"><br><em>专用实现＝上游只为 DeepSeek V3 手写的代码路径；通用实现＝本讲模型也走的那套。每一行前后两格都是实测；最后一行是推导。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测：每一行前后两格的步时：FP8 → BF16 4.198 → 5.631 秒；上游专用实现 → 通用实现 1.149 → 1.712 秒；序列 4K → 32K，加上下文并行 8 1.712 → 2.418 秒；加 FP32 精度开关（几处中间结果按 32 位算） 2.418 → 2.682 秒；AdamW → Muon 2.418 → 2.869 秒。</p>
 <p>📌 公开锚点：上游 MaxText 公开仓库一个分支里 DeepSeek V3 专用实现的 README：v7x、全量 FP8、序列 8192、C4 数据，稳态 4.24 秒、48.85%（它自己的 MFU 口径，分母按 BF16 峰值）。</p>
 <p>📌 实测（本课程作者，同样 64 片 v7x，合成数据）：上游 8K 配方原样跑 5.473 秒；关掉 BF16 中间结果传播（上游 16K 配方里用的开关）4.198 秒；再把一项流水线内存开关设成上游 C4 配方的取值 4.133 秒（同口径 50.15%，比 README 快 2.5%）。FP8 → BF16 那一步从 4.198 秒那格起。</p>
@@ -2401,9 +2401,9 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="fig-linkbw"><svg viewBox="0 0 1400 626" width="100%" role="img" aria-label="横轴是一条集合通信每设备要收的字节，纵轴是它的耗时。五种组合：专家权重收集和专家梯度规约，FP32 和 BF16，一颗小核和两颗小核，五个点都落在同一条过原点的直线上，斜率约每设备每秒 186 GB。耗时只跟字节有关，跟用几颗小核无关。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">耗时只跟字节走：最可能卡在芯片之间的链路上（推断）</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">横轴 ＝ 每设备要收的字节（MB）；纵轴 ＝ 一次的耗时（ms）；虚线 ＝ 每设备 186 GB/s</text>
-<rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">收集（all-gather，空心圈）</text>
-<rect x="241.88000000000002" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="241.88000000000002" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
 <text class="svgsm" x="262" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">规约（reduce-scatter，实心点）</text>
 <rect x="0" y="102" width="1400" height="400" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -2422,11 +2422,11 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="190" y="228" fill="#5f6368" text-anchor="end" style="font-size:13.1px;font-variant-numeric:tabular-nums">15 ms</text>
 <line x1="200.0" y1="472.0" x2="1085.9375" y2="191.35483870967744" stroke="#80868b" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="6 5"/>
 <text class="svgsm" x="1079" y="179" fill="#5f6368" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">186 GB/s</tspan></text>
-<rect x="402.34375" y="394.72" width="20" height="20" rx="10" fill="none" stroke="#1a73e8" stroke-width="3"/>
-<rect x="406.34375" y="399.0514285714286" width="12" height="12" rx="6" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<rect x="614.6875" y="327.2742857142857" width="20" height="20" rx="10" fill="none" stroke="#1a73e8" stroke-width="3"/>
-<rect x="1043.375" y="197.70857142857142" width="12" height="12" rx="6" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<rect x="618.6875" y="330.4457142857143" width="12" height="12" rx="6" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="402.34375" y="394.72" width="20" height="20" rx="10" fill="none" stroke="#00838f" stroke-width="3"/>
+<rect x="406.34375" y="399.0514285714286" width="12" height="12" rx="6" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="614.6875" y="327.2742857142857" width="20" height="20" rx="10" fill="none" stroke="#00838f" stroke-width="3"/>
+<rect x="1043.375" y="197.70857142857142" width="12" height="12" rx="6" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="618.6875" y="330.4457142857143" width="12" height="12" rx="6" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
 <text class="svgsm" x="428" y="426" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">BF16：单核收集、双核规约，都是约 4.05 ms</tspan></text>
 <text class="svgsm" x="640" y="358" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">两份拼一起收集 ／ FP32 另一份规约：约 8.15 ms</tspan></text>
 <text class="svgsm" x="1033" y="209" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">FP32 规约 16.19 ms</tspan></text>
@@ -2445,7 +2445,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s6-2">6.2　砍一刀：梯度改 BF16，再加两个开关</h3>
   <p>专家梯度原来按 FP32 规约。改成 BF16，字节减半；再加上公开配方里的两条运行库开关（开关甲、开关乙，都是让编译器排通信更自由）。</p>
-<figure class="fbox fwide" id="fig-perlayer"><svg viewBox="0 0 1400 546" width="100%" role="img" aria-label="反向每一层的五个数，改动前后并排。每层时长 79.7 变 58.4 毫秒；主核在算 50.2 变 49.9，基本不变；主核在等 29.5 变 8.5；小核 0 忙 9.3 变 21.6；小核 1 忙 52.3 变 40.6。快的全是等待。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-perlayer"><svg viewBox="0 0 1400 566" width="100%" role="img" aria-label="反向每一层的五个数，改动前后并排。每层时长 79.7 变 58.4 毫秒；主核在算 50.2 变 49.9，基本不变；主核在等 29.5 变 8.5；小核 0 忙 9.3 变 21.6；小核 1 忙 52.3 变 40.6。快的全是等待。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">梯度改 BF16 ＋ 两个开关：反向每层快的 21 毫秒，全是等待</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每组两根：浅灰 ＝ 改之前，深灰 ＝ 改之后（主核在等那根标红）；单位毫秒，反向各层的中位数</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
@@ -2454,7 +2454,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="115" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">改之后</text>
 <rect x="188.08" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="209" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">主核在等（改之后）</text>
-<rect x="0" y="102" width="1400" height="320" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="102" width="1400" height="340" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
@@ -2486,16 +2486,16 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="1198" y="278" fill="#202124" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">40.6</tspan></text>
 <text class="svgsm" x="1167" y="418" fill="#202124" text-anchor="middle" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">小核 1 忙</tspan></text>
 <line x1="130" y1="392" x2="1290" y2="392" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<rect x="0" y="472" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
-<rect x="0" y="472" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<rect x="2" y="472" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
-<text class="svglbl" x="20" y="499" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">主核的计算一点没少，少的是等：专家梯度规约每层 24.6 → 12.0 毫秒，字节减半</tspan></text>
+<rect x="0" y="492" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="492" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="2" y="492" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<text class="svglbl" x="20" y="519" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">主核的计算一点没少，少的是等：专家梯度规约每层 24.6 → 12.0 毫秒，字节减半</tspan></text>
 </svg><figcaption><b>只看第三组：主核在等，29.5 → 8.5。</b><span class="capmore"><br><em>各层中位数。小核 0 忙时翻倍：梯度规约不再固定在小核 1，改由编译器分给两颗跑；变快靠的是字节减半，不是两颗一起跑。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：同一个作业，对照 5.311 秒 → 合开 4.413 秒（−16.9%）；profile 第 11 步，反向各层逐层切开取中位数。</p>
 <p>实测：代价是两份专家权重改在运行时拼接，主核多算约 197.5 ms（一步的账里，已经算在「在算」那一侧）。</p>
 <p>📌 小核 0 变忙、小核 1 变闲：梯度规约不再固定在小核 1 上，改由编译器分给两颗；但它变快靠的是字节减半（上一张图），不是两颗一起跑。</p></details></figure>
   <p>反向每层（各层中位数）从 79.7 毫秒缩到 58.4 毫秒，主核的计算几乎没变（50.2 → 49.9），少的全是等（每层 29.5 → 8.5 毫秒，整步反向段 1127.3 → 247.1 毫秒）。</p>
 <details class="foldfig"><summary><b>「梯度 BF16」实际改了哪几处</b></summary>
-  <p>实际是 12 处精度写法一起切成 BF16，梯度整体 BF16 是其中一处；站 25–27 又把其中 9 处改回参考写法，留下梯度整体、专家权重梯度、路由梯度三处。只切梯度整体那一处，在长文起点上是 −4.6%（跨作业）；定稿之后第一版配置上（路由先挑 top-k 那一版）把它改回只慢 0.8%，现行推荐配置上单改这一处是 +13.6%，几格配置不同，原因没拆。</p>
+  <p>实际是 12 处精度写法一起切成 BF16，梯度整体 BF16 是其中一处；站 25–27 又把其中 9 处改回参考写法，留下梯度整体、专家权重梯度、路由梯度三处。只切梯度整体那一处，在长文起点上是 −4.6%（跨作业）；定稿之后第一版配置上（路由先挑 top-k 那一版）把它改回只慢 0.8%，页首之后那一版上单改这一处是 +13.6%，几格配置不同，原因没拆。</p>
 </details>
 <details class="foldfig"><summary><b>坦白：我们一度把这一刀解释成「两颗小核一起跑」</b></summary>
 
@@ -2554,7 +2554,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svglbl" x="20" y="539" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">「超可加」多半是口径：两个单项和合开，不是在同一份数据上量的</tspan></text>
 </svg><figcaption><b>从①看到④，一次只变一样：①→② 只把加法换成乘法，几乎不动；②→③ 换成新数据，才跑到实测④的左边。</b><span class="capmore"><br><em>点越靠左越快；推的三行是本课推导。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：两个单项 −6.5%、−5.7% 是在原数据上测的；合开 −16.9% 是在滤掉长文档的数据上测的。另一组不含精度改动的改动（对照 5.313）三个单项按相乘推出 4.778（本课推导，不是实测），实测 4.745，比推的再快约 0.7%；单项和合开不在同一个作业，这点差不当作协同的证据（原因没查）。</p>
 <p>实测：在新数据上重测梯度 BF16 单项：5.308 → 4.650 秒（另一个作业，对照与本作业对照差 0.003 秒，在跨作业尺子 0.018 秒以内）。</p>
-<p>📌 为什么旧数据上量小了：原数据上最忙设备的注意力很长，把专家梯度那条链大半盖住了，等它的时间只有 153 ms；新数据上露出来 500 ms，砍它就砍得多（梯度 BF16 单项省得比这还多，多出的部分没拆账）。</p>
+<p>📌 为什么旧数据上量小了：原数据上最忙设备的注意力很长，把专家梯度那条链大半盖住了；只算专家梯度规约那一段的等待，原数据 153 → 新数据 500 ms，砍它就砍得多（梯度 BF16 单项省得比这还多，多出的部分没拆账）。</p>
 <p>⚠️ 本课推导：相乘那一行 ＝ 5.311 × (4.650 ÷ 5.308) × (1 − 开关甲 2.7%) × (1 − 开关乙 4.1%) ＝ 4.341（4.650 ÷ 5.308 是梯度 BF16 在新数据上的单测；开关甲、乙是那两条开关在新数据上各自的单测）；相加那一行 ＝ 5.311 × (1 − 12.2%)；旧数据相乘那一行 ＝ 5.311 × (1 − 6.5%) × (1 − 5.7%)。</p></details></figure>
   <p><b>两个单项量在原数据上，合开量在滤掉长文档的数据上。</b>原数据上注意力很长，把这条链大半盖住了（第五节），砍链的改动在那里量出来必然偏小。</p>
 
@@ -2654,7 +2654,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="14" y="122" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">一步按时间段切开（实测，profile 里的一步）</tspan></text>
-<line x1="700" y1="166" x2="700" y2="468" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="700" y1="166" x2="700" y2="438" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svgsm" x="250" y="190" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">前向之前</tspan></text>
 <rect x="376.0" y="183.0" width="324.0" height="6" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="366" y="192" fill="#174ea6" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">少约 36%</tspan></text>
@@ -2910,35 +2910,35 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="fig-a2a"><svg viewBox="0 0 1400 654" width="100%" role="img" aria-label="同一份程序里的 97 条 all-to-all。旧版本运行库（0.0.49）默认交给小核；新版本默认留在主核上同步跑，每步约 350 毫秒；强行交给小核，峰值显存多 8.1 GiB，放不下；再在优化器前加一道屏障，峰值反而少约 2 GiB，步时只多兑现 64 毫秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">配置一个字没改，版本一换：那批 all-to-all 换了地方</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每行两条车道：上 ＝ 主核，下 ＝ 小核；紫块 ＝ 这批 all-to-all 放在哪；右边是代价</text>
-<rect x="0" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">那批 all-to-all</text>
-<rect x="147.8" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="168" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">主核其余计算（示意）</text>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#c6dafc" stroke="#c6dafc" stroke-width="1.0"/>
+<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">主核其余计算（示意）</text>
+<rect x="203.8" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<text class="svgsm" x="224" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">那批 all-to-all</text>
 <rect x="0" y="102" width="1400" height="428" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="14" y="122" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同一份程序，四种放法（实测）</tspan></text>
 <text class="svgsm" x="424" y="206" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">旧版本运行库（0.0.49，默认）</tspan></text>
-<rect x="440" y="176" width="360" height="24" rx="3" fill="#e8f0fe" stroke="#c6dafc" stroke-width="1.0"/>
+<rect x="440" y="176" width="360" height="24" rx="3" fill="#c6dafc" stroke="#aecbfa" stroke-width="1.0"/>
 <rect x="440" y="206" width="360" height="24" rx="3" fill="#fff" stroke="#80868b" stroke-width="1.0"/>
 <rect x="660" y="206" width="90" height="24" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="824" y="210" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">—</tspan></text>
+<text class="svgsm" x="848" y="210" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">默认交给小核</tspan></text>
 <text class="svgsm" x="424" y="298" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">新版本运行库（默认）</tspan></text>
-<rect x="440" y="268" width="360" height="24" rx="3" fill="#e8f0fe" stroke="#c6dafc" stroke-width="1.0"/>
+<rect x="440" y="268" width="360" height="24" rx="3" fill="#c6dafc" stroke="#aecbfa" stroke-width="1.0"/>
 <rect x="440" y="298" width="360" height="24" rx="3" fill="#fff" stroke="#80868b" stroke-width="1.0"/>
 <rect x="660" y="268" width="90" height="24" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="824" y="302" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">主核同步跑，每步约 350 毫秒</tspan></text>
+<text class="svgsm" x="848" y="302" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">主核同步跑，每步约 350 毫秒</tspan></text>
 <text class="svgsm" x="424" y="390" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">新版本，强行交给小核</tspan></text>
-<rect x="440" y="360" width="360" height="24" rx="3" fill="#e8f0fe" stroke="#c6dafc" stroke-width="1.0"/>
+<rect x="440" y="360" width="360" height="24" rx="3" fill="#c6dafc" stroke="#aecbfa" stroke-width="1.0"/>
 <rect x="440" y="390" width="360" height="24" rx="3" fill="#fff" stroke="#80868b" stroke-width="1.0"/>
 <rect x="660" y="390" width="90" height="24" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="824" y="394" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">峰值显存多 8.1 GiB，放不下</tspan></text>
+<text class="svgsm" x="848" y="394" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">峰值显存多 8.1 GiB，放不下</tspan></text>
 <text class="svgsm" x="424" y="482" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">新版本，强行交给小核 ＋ 优化器前一道屏障</tspan></text>
-<rect x="440" y="452" width="360" height="24" rx="3" fill="#e8f0fe" stroke="#c6dafc" stroke-width="1.0"/>
+<rect x="440" y="452" width="360" height="24" rx="3" fill="#c6dafc" stroke="#aecbfa" stroke-width="1.0"/>
 <rect x="440" y="482" width="360" height="24" rx="3" fill="#fff" stroke="#80868b" stroke-width="1.0"/>
 <rect x="660" y="482" width="90" height="24" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="824" y="486" fill="#0d652d" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">峰值反而少约 2 GiB；步时只多兑现 64 毫秒</tspan></text>
+<text class="svgsm" x="848" y="486" fill="#0d652d" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">峰值反而少约 2 GiB；步时只多兑现 64 毫秒</tspan></text>
 <text class="svgsm" x="446" y="168" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">主核</text>
 <text class="svgsm" x="806" y="224" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">小核</text>
 <rect x="0" y="580" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
@@ -2976,7 +2976,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="14" y="122" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">整步 4728.9 → 4613.2 ms（实测）</tspan></text>
-<line x1="820" y1="168" x2="820" y2="448" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="820" y1="168" x2="820" y2="418" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
 <rect x="820" y="178" width="46.0" height="28" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="380" y="197" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">注意力两个 kernel</tspan></text>
 <text class="svgsm" x="876" y="197" fill="#a50e0e" text-anchor="start" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">+9.2</tspan></text>
@@ -3056,7 +3056,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="14" y="122" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">步时变化（实测）</tspan></text>
-<line x1="860" y1="168" x2="860" y2="538" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="860" y1="168" x2="860" y2="508" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svgsm" x="40" y="216" fill="#202124" style="font-size:16.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">iHC 融合核</tspan></text>
 <text class="svgsm" x="480" y="198" fill="#5f6368" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">短文</tspan></text>
 <rect x="860" y="180" width="181.2535290796169" height="26" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
@@ -3272,12 +3272,12 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <line x1="482.0" y1="516" x2="482.0" y2="552" stroke="#d93025" stroke-width="1.6" stroke-linecap="round"/>
 <text class="svgsm" x="496" y="536" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">只夹 0.7 ms，停下来等 3.6–3.9 ms</tspan></text>
 <text class="svgsm" x="30" y="592" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">整步：主核计算少约 190 ms，专家权重收集露出 64 → 560 ms；只加融合核，一步 4.351 → 4.692 秒（+7.8%）</tspan></text>
-<text class="svgsm" x="30" y="628" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">把这类收集的延迟估计调大一倍：三条收集括号里夹的 Pallas 核 1/2/3 → 2/3/5 个（对照是 4/5/6）；4.693 → 4.630 秒，342 毫秒只救回 63</tspan></text>
+<text class="svgsm" x="30" y="628" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">把这类收集的延迟估计调大一倍：三条收集括号里夹的 Pallas 核 1/2/3 → 2/3/5 个（对照是 4/5/6）；复测 4.693 → 4.630 秒，342 毫秒只救回 63</tspan></text>
 <rect x="0" y="687" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="687" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="687" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="714" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">计算变短了，原来盖着的通信就露出来：省了计算，还要看发起和完成之间还剩什么</tspan></text>
-</svg><figcaption><b>两条红线之间：上面夹着一长段蓝，下面几乎只剩红。</b><span class="capmore"><br><em>各层取中位；橙条长度示意。那一格对照 4.351 秒，在换专家切法的支线上；主线上没存输出投影的配置（站 19）上单开是 +0.6%。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（profile，一颗芯片的一个主核，各层取中位；拆的是融合核另带一项小改动的那一格，4.690 秒（对照 4.347，复测是 4.693）、+7.9%，那项小改动单开只慢 1.7%）：三条重新收集的括号里夹的主核计算 7.2 / 9.0 / 15.2 → 0.4 / 0.7 / 0.7 ms；设备一步 4258 → 4606 ms，主核计算少约 190 ms。</p>
+</svg><figcaption><b>两条红线之间：上面夹着一长段蓝，下面几乎只剩红。</b><span class="capmore"><br><em>各层取中位；橙条长度示意。那一格对照 4.351 秒，在换专家切法的支线上；主线上没存输出投影的配置（站 19）上单开是 +0.6%。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（profile，一颗芯片的一个主核，各层取中位；拆的是融合核另带一项小改动的那一格，4.690 秒（对照 4.347，复测是 4.693，调大延迟估计那一格从这次复测起算）、+7.9%，那项小改动单开只慢 1.7%）：三条重新收集的括号里夹的主核计算 7.2 / 9.0 / 15.2 → 0.4 / 0.7 / 0.7 ms；设备一步 4258 → 4606 ms，主核计算少约 190 ms。</p>
 <p>实测（编译产物，指令顺序）：括号里夹的核 4/5/6 → 1/2/3 个。融合核本身是真核。小核上集合通信的总忙时只多约 88 ms：活没多，是发起的位置变了。</p>
 <p>实测：对照在三个作业里是 4.347 / 4.347 / 4.351 秒；换一个底座重测，4.421 → 4.768 秒，也是 +7.8%（两次都在换专家切法的支线底座上；主线上没存输出投影的配置上同一颗核是 +0.6%）。显存不是原因（带融合核那一格峰值反而低约 4 GiB）。</p>
 <p>调度器为什么这么排，9.5 查。限制同时在飞的收集条数，两种取值编出来跟原来一字不差（空操作）。</p></details></figure>
@@ -3530,10 +3530,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svglbl" x="20" y="751" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">核报了耗时，括号就空；调准了还是空；不报，计算回来了</tspan></text>
 </svg><figcaption><b>四行只差融合核头上那块牌子：报了，蓝条缩成一条缝；不报，蓝条回来。</b><span class="capmore"><br><em>左边是调度器自己的时间线（估计），右边是上卡实测。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（离线编译时导出调度器排好的时间线，读每条指令的起止）：窗 ＝ 调度器时间线上从发起到完成的时长；窗里的计算 ＝ 夹在中间的指令按调度器估的时长合计；都是调度器自己的估计，不是上卡时间。窗长：对照 26.1 / 15.0，核报耗时 26.2 / 10.2，调准 26.0 / 10.1，不报 34.8 / 23.7 ms（gate/up / down）。调度器自己记的空等（反向一层）：5.8、21.8、21.6、4.2 ms。</p>
 <p>实测（上卡，profile 第 11 步一颗芯片一个主核，按收集的名字合计全部层）：gate/up 那条每步露出 41.5 → 290.5 → 不到 14 ms；down 那条 85.4 → 150.8 → 77.4 ms。对照的 41.5 取同配置另一作业的 profile。核报耗时那格，gate/up 括号里主核真在干活的时间各层中位只有 0.65 ms（对照 6.7–7.0 ms）。</p>
-<p>「报：约 0.1 ms」：融合核四颗各报的耗时换算成时长是 0.068 到 0.178 ms；调准那格按实测把四颗各乘 1.35 到 1.98 倍。为什么报了这么小的耗时就把括号排空，见下面的配对规则：报了耗时它就成了候选，又是本轮最大的计算，收集的完成点被钉在它旁边。</p></details></figure>
+<p>「报：约 0.1 ms」：融合核四颗各报的耗时换算成时长是 0.068 到 0.178 ms；调准那格按实测把四颗各乘 1.35 到 1.98 倍，上卡步时跟核报耗时那格同为 4.522 秒。为什么报了这么小的耗时就把括号排空，见下面的配对规则：报了耗时它就成了候选，又是本轮最大的计算，收集的完成点被钉在它旁边。</p></details></figure>
   <p>对照里括号里排进 10.4 毫秒计算。换上融合核，只剩 0.48 毫秒，调度器自己都记下这一层空等 21.8 毫秒。把融合核报的耗时按实测调准，还是 0.55 毫秒。<b>让它什么都不报</b>，括号里回来 11.9 毫秒，比对照还多。差在「报没报」，不在「准不准」。</p>
   <p><b>第三步，上卡，八格：</b></p>
-<figure class="fbox fwide" id="fig-cecells"><svg viewBox="0 0 1400 1150" width="100%" role="img" aria-label="八格上卡，都叠在同一个对照上（4.088 秒）。Ⓐ 实测步时对对照的变化：gmm 和注意力核的估计按实测校准，慢 9.4%；小核收集的延迟估计按实测调短，慢 5.8%；两样一起，慢 6.1%；换上融合核、核报耗时，慢 10.6%；把它报的耗时调准，还是慢 10.6%；融合核不报耗时，快 3.8%；融合核不报耗时再加同样的校准，慢 4.8%。Ⓑ 调度器自己估的整步时长和上卡实测：对照估 5167 毫秒、实测 4088；校准以后估 3965、实测 4474；两样一起估 3870、实测 4337；融合核不报耗时估 4986、实测 3931。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-cecells"><svg viewBox="0 0 1400 1150" width="100%" role="img" aria-label="八格上卡，都叠在同一个对照上（4.088 秒）。Ⓐ 实测步时对对照的变化：gmm 和注意力核的估计按实测校准，慢 9.4%；小核收集的延迟估计调到约 1/3，慢 5.8%；两样一起，慢 6.1%；换上融合核、核报耗时，慢 10.6%；把它报的耗时调准，还是慢 10.6%；融合核不报耗时，快 3.8%；融合核不报耗时再加同样的校准，慢 4.8%。Ⓑ 调度器自己估的整步时长和上卡实测：对照估 5167 毫秒、实测 4088；校准以后估 3965、实测 4474；两样一起估 3870、实测 4337；融合核不报耗时估 4986、实测 3931。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">把估计调准了，调度器估的整步落到实测附近，上卡却慢了</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">Ⓐ 条 ＝ 上卡实测步时对对照变化了百分之几（绿＝快，红＝慢）；Ⓑ 空心圈 ＝ 调度器自己估的整步，实心点 ＝ 上卡实测，同一行连一条线</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
@@ -3551,7 +3551,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="590" y="192" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">专家矩阵乘、注意力核的估计按实测校准</tspan></text>
 <rect x="760" y="176" width="321.037181996086" height="24" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="1091" y="194" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">+9.4%（4.474 秒）</tspan></text>
-<text class="svgsm" x="590" y="238" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">小核收集的延迟估计按实测调短</tspan></text>
+<text class="svgsm" x="590" y="238" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">小核收集的延迟估计调到约 1/3</tspan></text>
 <rect x="760" y="222" width="197.1135029354212" height="24" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="967" y="240" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">+5.8%（4.325 秒）</tspan></text>
 <text class="svgsm" x="590" y="284" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">两样一起校准</tspan></text>
@@ -3602,7 +3602,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <circle cx="516.8" cy="702.0" r="8.0" fill="#fff" stroke="#5f6368" stroke-width="2.4"/>
 <circle cx="815.4" cy="702.0" r="8.0" fill="#d93025" fill-opacity="0.85"/>
 <text class="svgsm" x="516" y="689" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">估 3.96 秒</text>
-<text class="svgsm" x="400" y="760" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">小核收集的延迟估计按实测调短</tspan></text>
+<text class="svgsm" x="400" y="760" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">小核收集的延迟估计调到约 1/3</tspan></text>
 <line x1="728.0000000000002" y1="754" x2="1155.0933333333332" y2="754" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
 <circle cx="1155.1" cy="754.0" r="8.0" fill="#fff" stroke="#5f6368" stroke-width="2.4"/>
 <circle cx="728.0" cy="754.0" r="8.0" fill="#d93025" fill-opacity="0.85"/>
@@ -3631,14 +3631,14 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="1076" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="1076" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="1103" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">八格里只有「融合核不报耗时」那一格兑现了，−3.8%；几格校准全都变慢</tspan></text>
-</svg><figcaption><b>Ⓐ 只有一根绿条；Ⓑ 看第二行：空心圈挪到了对照实测线边上，实心点却往右跑。</b><span class="capmore"><br><em>八格都叠在同一个对照上，各跑在不同的常驻机器上；「不报 ＋ 同样校准」那格没导出调度器估计。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：八格各跑在不同的常驻机器上，跨机噪声约 0.4%；30 步取第 13–20 步。对照 ＝ 定稿之后第一步（路由先挑 top-k 再收集；开篇总览里 4.082 秒，这组实验在别的常驻机器上重测 4.088 秒）。</p>
+</svg><figcaption><b>Ⓐ 只有一根绿条；Ⓑ 看第二行：空心圈挪到了对照实测线边上，实心点却往右跑。</b><span class="capmore"><br><em>八格都叠在同一个对照上，各跑在不同的常驻机器上；「不报 ＋ 同样校准」那格没导出调度器估计。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：八格各跑在不同的常驻机器上，跨机噪声约 0.4%；30 步取第 13–20 步。对照 ＝ 定稿之后第一步（路由先挑 top-k 再收集；开篇总览里 4.082 秒，这组实验在别的常驻机器上重测 4.088 秒）。「核报耗时」和「报的耗时按实测调准」两格各自上卡，步时都是 4.522 秒，不是抄重（调度器估的整步 5024／5050 不同）。</p>
 <p>实测（逐位）：三格校准对对照 30 步 loss、梯度范数逐位相同；融合核那几格之间（报、调准、不报）也逐位相同：耗时估计只进调度器，不进计算。融合核本身对原来的写法不逐位（loss 最大相对差 9.7e-05，核里的累加顺序不同）。</p>
 <p>实测：调度器自己估的整步来自离线编译时导出的时间线；「融合核不报耗时 ＋ 同样校准」那格没导出。</p>
 <p>为什么校准反而慢（下面的配对规则 ＋ 编译产物）：校准那几格只改了估计，门槛还是默认的极低值；「两类核校准」还给原来不报耗时的 token 搬运核补上了估计，它们也成了候选。最终程序里，gate/up 收集的搭档从矩阵乘前移到搬运核和小的矩阵乘，括号被排短；客观判据算出这格的露出比对照多 234 ms。旁证：只调短收集延迟估计那格，调度器自己记的空等从 5.8 降到 2.8 ms，前向一条专家权重收集的实测露出却从 218 涨到 352 ms：调度器的账变好看，不等于搭档选对。</p></details></figure>
   <p>融合核不报耗时那一格 3.931 秒，比对照快 3.8%：几条专家权重收集多露出的约 300 毫秒全回来了。已批准进推荐配置。耗时估计只进调度器、不进计算，三格 loss 逐位相同。</p>
   <p>校准那几格更怪。把专家矩阵乘和注意力核的估计按实测校准，调度器自己算的整步从 5167 毫秒变成 3965 毫秒，落到对照实测的四秒出头附近；这一格自己上卡却是 4.474 秒，<b>慢了 9.4%</b>。</p>
 <details class="foldfig"><summary><b>另外两格校准各慢多少</b></summary>
-  <p>只把小核收集的延迟估计按实测调短到约三分之一，慢 5.8%；两样一起，慢 6.1%。</p>
+  <p>只把小核收集的延迟估计调到约 1/3，慢 5.8%；两样一起，慢 6.1%。</p>
 </details>
 
   <p><b>接着弄清配对规则。</b>这一版编译器里，在主调度器之前还有一个「层调度器」专管给通信找搭档。下面是从最终程序的调度分组反推出的规律（核实的是分组结果，不是读了它的源码）：</p>
@@ -3750,7 +3750,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>同一条规则：只改估计、不动门槛，原来不报耗时的 token 搬运核补上估计以后也成了候选，收集的搭档前移到搬运核和小的矩阵乘上（编译产物里读得到），括号被排短。</p>
 </details>
 
-  <p><b>最后是正路。</b>所有核照实报耗时，门槛提到 3 毫秒：耗时短的核全挡在外面，专家权重收集（64 片上）没有搭档，完成点贴着用数据的矩阵乘；小核收集的延迟估计乘 0.32（扫出来的值）。融合核照实报也只有零点几毫秒，进不了候选，第二步「不报」就不需要了。门槛从默认扫到 10 毫秒：</p>
+  <p><b>最后是正路。</b>所有核照实报耗时，门槛提到 3 毫秒：耗时短的核全挡在外面，专家权重收集（64 片上）没有搭档，完成点贴着用数据的矩阵乘；小核收集的延迟估计乘 0.32（扫出来的值；9.3 那次往大调没用，是因为那时门槛默认、融合核在当搭档；这里门槛 3 ms、收集没有搭档，调小让发起放晚、少挤车道）。融合核照实报也只有零点几毫秒，进不了候选，第二步「不报」就不需要了。门槛从默认扫到 10 毫秒：</p>
 <details class="foldfig"><summary><b>延迟估计为什么乘 0.32</b></summary>
   <p>调度器估 16.2 毫秒，物理上乘 0.5 得 8.1、对上实测约 8.2；0.32 是判据扫出来更好的值：比物理值还小，等于把收集估得更短，开始点就放得更晚，同一时间挤在小核车道上的通信变少。同一颗小核里的排队，编译器是按串行队列排的；没对上的更可能是同时占两颗小核的集合通信，它们的排队没被算准（推断）。这里的 16.2 是调度器的估计，跟每层图里专家梯度规约的 16.2 毫秒无关。</p>
 </details>
@@ -3857,7 +3857,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </details>
 
   <p>判据（按实测耗时在 CPU 上重放）把 3 毫秒那格排第一，<b>上卡只快了 1.0%</b>。同一台机器上 3.907（已叠上 9.6 的编译改动）→ 3.868 秒，30 步逐位相同，已批准进推荐配置。<b>搭档调对以后，瓶颈挪到了小核车道的容量上；判据也是模型，没装进去的瓶颈，调对一处就会在那里冒出来。</b>剩下的约 1003 毫秒等待要动结构（下一步方向，未验证）。</p>
-  <p>不改代码还剩一条路：小核车道上除了通信，还排着数据布局的拷贝。把「数据布局拷贝交给小核」的那个编译选项关掉，拷贝回到主核上做：长图文 3.922 → 3.880 秒（−1.1%），逐位相同；已测，待并入下一版推荐配置。<b>跟站 9 是同一条经验：小工忙不过来、师傅还有余量时，把杂活交回师傅也可能更快。</b>（GPU 上方向常相反：通信占 SM，大家想把活挪出 SM；TPU 的小核是独立的一条队，排满了才成瓶颈。）</p>
+  <p>不改代码还剩一条路：小核车道上除了通信，还排着数据布局的拷贝。把「数据布局拷贝交给小核」的那个编译选项关掉，拷贝回到主核上做：长图文 3.922 → 3.880 秒（−1.1%），逐位相同；已并进 9.7 那一版。<b>跟站 9 是同一条经验：小工忙不过来、师傅还有余量时，把杂活交回师傅也可能更快。</b>（GPU 上方向常相反：通信占 SM，大家想把活挪出 SM；TPU 的小核是独立的一条队，排满了才成瓶颈。）</p>
 <details class="foldfig"><summary><b>判据排第一，上卡为什么只快 1%</b></summary>
   <p>判据只用来粗筛：门槛从 3 再调到 2.5 毫秒，判据预测再快约 5%，上卡反而慢 4.0%；最后都要靠上卡定。</p>
   <p>判据只用来粗筛、排除明显差的组合，在当前最优附近连只调门槛都会看错：门槛从 3 毫秒再调到 2.5 毫秒，判据预测再快约 5%，上卡 3.856 → 4.011 秒，反而慢 4.0%；把专家收集手工钉到某颗小核，判据说会快，上卡三个候选全慢 2.6% 到 8.3%。不管哪类改动，最后都要靠上卡定。剩下的空间也不在调度参数上：每步还有约 1003 毫秒停在完成点上，其中前向 gate/up 收集约 176 毫秒（每层括号里只有约 3.5 毫秒计算，盖不住约 8.1 毫秒的收集）、反向那条约 299 毫秒（排在梯度规约后面）、token 收集约 150 毫秒，要动的是结构：前向收集更早发起、梯度规约分块、MoE 分块（下一步方向，未验证）。</p>
@@ -3998,10 +3998,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s9-7">9.7　换成 FP32 梯度：变换挑配置，旧开关会醒</h3>
   <p class="station">定稿之后 · 应要求把保留的三处 BF16 梯度改回 FP32 · 半层底座、长图文，同作业 24 步</p>
-  <p>三处改回 FP32，一步 3.865 → 4.644 秒，多出的几乎全是反向里等通信（规约字节翻倍）。加一个调度后的重叠变换（通信的发起前移、完成点后移），4.354 秒；再把专家梯度规约钉到小核 0，4.223 秒、有效 MFU 24.05%，对只改三处那格逐位相同。3.865 是再往后一版推荐配置，跟第十节「改回慢约 6.6%」那份不是同一份。</p>
-<figure class="fbox fwide" id="fig-fp32g"><svg viewBox="0 0 1400 556" width="100%" role="img" aria-label="左边四根横条：BF16 梯度的现行配置一步 3.865 秒；三处梯度改回 FP32，4.644 秒；加调度后的重叠变换，4.354 秒；再把专家梯度规约改钉到小核 0，4.223 秒，有效 MFU 24.05%，对只改三处那格逐位相同。右边：BF16 配置上单加这个变换，3.866 变 4.541 秒，反而慢 0.68 秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+  <p>三处改回 FP32，一步 3.865 → 4.644 秒，多出的几乎全是反向里等通信（规约字节翻倍）。加一个调度后的重叠变换（通信的发起前移、完成点后移），4.354 秒；再把专家梯度规约钉到小核 0，4.223 秒、有效 MFU 24.05%，对只改三处那格逐位相同。3.865 是页首之后又一版推荐配置，跟第十节「改回慢约 6.6%」那份不是同一份。</p>
+<figure class="fbox fwide" id="fig-fp32g"><svg viewBox="0 0 1400 556" width="100%" role="img" aria-label="左边四根横条：BF16 梯度、页首之后又一版（3.865 秒）；三处梯度改回 FP32，4.644 秒；加调度后的重叠变换，4.354 秒；再把专家梯度规约改钉到小核 0，4.223 秒，有效 MFU 24.05%，对只改三处那格逐位相同。右边：BF16 配置上单加这个变换，3.866 变 4.541 秒，反而慢 0.68 秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">应要求改成 FP32 梯度：同一个调度变换，这边救回 0.29 秒，那边多花 0.68 秒</text>
-<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 一步（秒），从 0 起画；左边一行一步、逐行叠加；右边是同一个变换单加在 BF16 配置上</text>
+<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 一步（秒），从 0 起画，左右同一把尺子；左边一行一步、逐行叠加；右边是同一个变换单加在 BF16 配置上</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">BF16 梯度</text>
 <rect x="123.16000000000001" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
@@ -4015,32 +4015,32 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="14" y="122" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">半层底座、长图文，同作业 24 步（实测）</tspan></text>
-<text class="svgsm" x="286" y="210" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">BF16 梯度（现行推荐）</tspan></text>
-<rect x="300" y="188" width="386.5" height="32" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="696" y="210" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.865 秒</tspan></text>
+<text class="svgsm" x="286" y="210" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">BF16 梯度（页首之后又一版）</tspan></text>
+<rect x="300" y="188" width="270.55" height="32" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="580" y="210" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.865 秒</tspan></text>
 <text class="svgsm" x="286" y="268" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">三处梯度改 FP32</tspan></text>
-<rect x="300" y="246" width="464.40000000000003" height="32" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="774" y="268" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.644 秒（+0.78）</tspan></text>
+<rect x="300" y="246" width="325.08" height="32" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<text class="svgsm" x="635" y="268" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.644 秒（+0.78）</tspan></text>
 <text class="svgsm" x="286" y="326" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">＋ 调度后重叠变换</tspan></text>
-<rect x="300" y="304" width="435.40000000000003" height="32" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<text class="svgsm" x="745" y="326" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.354 秒（−0.29）</tspan></text>
+<rect x="300" y="304" width="304.78000000000003" height="32" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="614" y="326" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.354 秒（−0.29）</tspan></text>
 <text class="svgsm" x="286" y="384" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">＋ 专家梯度规约改钉小核 0</tspan></text>
-<rect x="300" y="362" width="422.3" height="32" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<text class="svgsm" x="732" y="384" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.223 秒（−0.13） · 有效 24.05%，逐位</tspan></text>
-<text class="svgsm" x="1000" y="182" fill="#202124" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">BF16 配置上单加它</tspan></text>
-<text class="svgsm" x="1068" y="230" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">BF16</tspan></text>
-<rect x="1080" y="208" width="224.228" height="30" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="1312" y="229" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.866</tspan></text>
-<text class="svgsm" x="1068" y="282" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">＋变换</tspan></text>
-<rect x="1080" y="260" width="263.37800000000004" height="30" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
-<text class="svgsm" x="1351" y="281" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.541</tspan></text>
-<text class="svgsm" x="1000" y="328" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">慢 0.68 秒（逐位）：规约早早占住小核，</tspan></text>
-<text class="svgsm" x="1000" y="350" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">重收专家权重只能排在它后面</tspan></text>
+<rect x="300" y="362" width="295.61" height="32" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="605" y="384" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.223 秒（−0.13） · 有效 24.05%，逐位</tspan></text>
+<text class="svgsm" x="920" y="182" fill="#202124" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">BF16 配置上单加它</tspan></text>
+<text class="svgsm" x="988" y="230" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">BF16</tspan></text>
+<rect x="1000" y="208" width="270.62" height="30" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="1278" y="229" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3.866</tspan></text>
+<text class="svgsm" x="988" y="282" fill="#202124" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">＋变换</tspan></text>
+<rect x="1000" y="260" width="317.87" height="30" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
+<text class="svgsm" x="1325" y="281" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.541</tspan></text>
+<text class="svgsm" x="920" y="328" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">慢 0.68 秒（逐位）：规约早早占住小核，</tspan></text>
+<text class="svgsm" x="920" y="350" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">重收专家权重只能排在它后面</tspan></text>
 <rect x="0" y="482" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="482" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="482" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="509" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">调度变换挑配置；换了配置，连原来不生效的开关也要重新判</tspan></text>
-</svg><figcaption><b>左边一根比一根短，是在 FP32 上一步步救回来；右边同一个变换放到 BF16 上，反而变长。</b><span class="capmore"><br><em>每格同作业 24 步；最后一根对只改三处那格逐位相同。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>BF16 起点是页首 3.923 秒那一版之后的下一版推荐配置（再加按文档对齐的上下文并行重排和数据布局拷贝交回主核），同一份长图文数据；第十节那个改回慢约 6.6% 是定稿那一份。实测（作者私有调优记录，半层底座、长图文，每批同作业比，第 12–21 步中位）：BF16 现行配置 3.865 秒（有效 26.27%）；三处梯度全改 FP32 4.644 秒；叠调度后的重叠变换 4.354 秒（三个作业 4.351–4.359）；再把专家梯度规约改钉小核 0，4.223／4.228 秒（两个作业），24 步 loss 与梯度范数对只改三处那格逐位相同。</p>
+</svg><figcaption><b>左边一根比一根短，是在 FP32 上一步步救回来；右边同一个变换放到 BF16 上，反而变长。</b><span class="capmore"><br><em>每格同作业 24 步；最后一根对只改三处那格逐位相同。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>BF16 起点是页首 3.923 秒那一版之后的下一版推荐配置（再加按文档对齐的上下文并行重排（一行多篇时按文档给各段分活，让注意力均衡）和数据布局拷贝交回主核），同一份长图文数据；第十节那个改回慢约 6.6% 是定稿那一份。实测（作者私有调优记录，半层底座、长图文，每批同作业比，第 12–21 步中位）：BF16 页首之后又一版配置 3.865 秒（有效 26.27%）；三处梯度全改 FP32 4.644 秒；叠调度后的重叠变换 4.354 秒（三个作业 4.351–4.359）；再把专家梯度规约改钉小核 0，4.223／4.228 秒（两个作业），24 步 loss 与梯度范数对只改三处那格逐位相同。</p>
 <p>实测：同一变换单加在 BF16 配置上 3.866 → 4.541 秒，逐位；BF16 时专家梯度规约两颗小核都占，同样挡住反向重收专家权重（多露约 272 毫秒）。FP32 下规约被一个早先的钉核开关钉在小核 1，跟重收专家权重同一条队（新露约 196 毫秒）；改钉小核 0 后降到约 105 毫秒。</p>
 <p>📌 FP32 只管跨设备的求和和结果：每个设备按专家算权重梯度的核输出仍是 BF16（核内 FP32 累加）。128 片全量正常步 93.17 GiB，离余量线只剩 0.07 GiB，交付前要量实机峰值。</p></details></figure>
   <p>同一个变换加在 BF16 配置上反而慢 0.68 秒：规约提前挤进同一颗小核的队，挡住了反向重收专家权重。还有一个早先把专家梯度规约钉到小核 1 的开关，BF16 下一直不起作用，切到 FP32 才醒，把规约钉在重收专家权重那颗小核上；改钉小核 0 就是绕开它。<b>换配置时，连当前不生效的开关也要重新判。</b></p>
@@ -4165,12 +4165,12 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </svg><figcaption><b>Ⓐ 看哪一格从红变绿；Ⓑ 看每一行有没有混色：混了，这一格就出过两种结果。</b><span class="capmore"><br><em>每个圆点跑一次；「两个 all-to-all 开关」就是把优化器那批 all-to-all 交给小核的那两个（第七、八节）。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（Ⓐ）：那份早期程序（测试底座），原样跑 3 次，3 次都在第 1 步报 NaN（第 0 步那次更新以后参数就坏了）。每格在它上面加一个开关重编（最后一格是强制异步加交给小核两个开关一起开），跑 3 次。六格分别是：加一行日志（只改调度）、all-to-all 强制异步、关掉分片预取、DMA 并发限成 1 路、优化器的 all-to-all 交给小核、强制异步 ＋ 交给小核。「加一行日志」不改计算，只让编译器排出的顺序变了，3 次全好、而且逐位相同：这本身就说明它跟顺序有关。</p>
 <p>实测（Ⓑ）：同一份编好的程序、同一批数据，每次跑 30 步，所有指标跟第一次逐位比。转置开关那 1 次从第 9 步起分叉；换切法 ＋ 转置开关的 4 次分在第 9、11、17、17 步，第 17 步那两次的值也互不相同。去掉两个 all-to-all 开关的 3 次从第 21 步起分叉，结果只有两种；两个都没有 NaN。</p>
 <p>转置开关单独 12 次里 1 次、跟换切法一起 18 次里 4 次，这个样本量下分不出差别，不能说换切法会放大它。</p>
-<p>⚠️ 推断：最可能的竞争对是静态分析找到的：主核上同步执行的一条 all-to-all，它的输出放进了一块刚被释放的内存，那块内存上一个主人的最后一次读，就排在这条 all-to-all 紧前面；别的设备先跑到，把数据写进来，本机可能还在读。没有在硬件上直接证实。</p></details></figure>
+<p>⚠️ 推断：当时静态分析的头号嫌疑，后来没证实（根因见 13.7）：主核上同步执行的一条 all-to-all，它的输出放进了一块刚被释放的内存，那块内存上一个主人的最后一次读，就排在这条 all-to-all 紧前面；别的设备先跑到，把数据写进来，本机可能还在读。没有在硬件上直接证实。</p></details></figure>
 <figure class="fbox fwide" id="anim-race">
 <video src="media/topic08b-race.mp4?v=1154a08f" autoplay loop muted playsinline
        aria-label="同一份程序，跑出两种结果。同一份程序，同一批数据，跑两次。第 1 次跑（示意）：两条车道，本机：还在读，别的设备：写进来；右边是同一块内存，里面 8 份数据，下面一排是本机读到的。这一次：先读完，再写——本机读完 8 份全是旧数据，然后别的设备才写进来，结果框：和第一次逐位相同 ✓。第 2 次跑（同一份程序、同一批数据）：这一次：写早到了一点——别的设备的写比上次早到了一点（虚框是上次的位置，箭头标「早到了一点」），本机读到一半时内存已被写进新数据。读到半新半旧：结果从这一步起不一样——本机读到的前 4 份是旧的、后 4 份是新的，结果框：从这一步起不一样。竞争不报错，也不是每次都出现：每个点 ＝ 跑一次（实测），12 个点里 11 绿 1 橙，12 次里 1 次不一样。一格只改一样，每格多跑几次，数坏了几次。"></video>
 <figcaption><b>同样的活，别的设备的写早到一点，本机就读到半新半旧；12 次里 1 次不一样。</b>
-  <span class="sub">（21 秒，Manim 渲染。内存格子、早到多少都是示意；「一块刚空出来的内存、本机还在读、别的设备已经写进来」是当时静态分析的头号嫌疑，后来没证实（第十三节那例：关掉那一处后，早期 NaN 那份和转置开关复跑都逐位，符合同源，次数还不够说证实）；12 次里 1 次是实测，橙点排在第几个是示意。）</span></figcaption></figure>
+  <span class="sub">（21 秒，Manim 渲染。内存格子、早到多少都是示意；「一块刚空出来的内存、本机还在读、别的设备已经写进来」是当时静态分析的头号嫌疑，后来没证实（第十三节那例：关掉那一处后，换切法和转置开关复跑都逐位，符合同源；早期 NaN 那份本身没重跑，仍是推断）；12 次里 1 次是实测，橙点排在第几个是示意。）</span></figcaption></figure>
   <p>竞争是谁先做完没定死；它不报错、不是每次都出现，所以靠「开关 × 次数」找：一格只改一样，每格跑几次，数坏了几次。<b>有竞争的配置不当候选，哪怕它更快。</b></p>
 <details class="foldfig"><summary><b>开关 × 次数的两个实例：早期程序第 1 步 NaN 3 次 3 中；当前程序一个转置开关 12 次里 1 次分叉</b></summary>
 
@@ -4180,7 +4180,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </details>
 
 <details class="foldfig"><summary><b>去掉那两个开关为什么不要</b></summary>
-  <p>去掉那两个开关还能再快 0.7%，不要。第八节那批在新版本上默认留在主核同步跑的 all-to-all，交给小核在第七节只兑现了 64 毫秒；它更大的用处在这里。</p>
+  <p>去掉那两个开关还能再快 0.7%，不要。第八节那批在新版本上默认留在主核同步跑的 all-to-all，交给小核在第七节只兑现了 64 毫秒；它更大的用处在这里。关掉 13.7 那一处以后，去掉这两个开关复跑也逐位，它们已经不是确定性的前提；当时不要，是因为根因未明。</p>
 </details>
 
   
@@ -4188,7 +4188,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>当时静态分析的头号嫌疑在那份早期程序里：主核上同步执行的一条 all-to-all，输出放进了一块刚释放的内存；那块内存上一个主人是正交化的中间矩阵，它的最后一次读就排在这条 all-to-all 紧前面，中间没有余量。别的设备先跑到这条 all-to-all，把数据写进本机这块内存，本机可能还在读上一个主人，读到半新半旧的数。</p>
   <p>当时看它跟几处现象对得上：坏的是一个设备上一整块专家；只有少数设备坏；坏在第几步不固定；加一行日志以后排序变了，这一对隔开了一百多个位置，就好了；把 all-to-all 交给小核的程序里，这种零余量的复用一对也没有。但始终没在硬件上证实。</p>
   <p>那个转置开关的分叉跟它不是一类：那份程序里零余量的复用是 0 对。一度怀疑是开了它以后，矩阵乘直接去读小核异步收集回来的缓冲；改成先拷贝一份再读，14 次里还是 4 次分叉（还更慢），这个嫌疑作废了。只开在一部分权重上也照样分叉（11 次 1 次）。当时根因没找到，所以它不进推荐配置。</p>
-  <p>结局在第十三节（<a href="#s13-7">13.7</a>）：关掉那里查清的那一处以后，主线模型上转置开关复跑 10 次、早期那份 NaN 程序 5 次都逐位，符合同源，次数还不够说证实。</p>
+  <p>结局在第十三节（<a href="#s13-7">13.7</a>）：关掉那里查清的那一处以后，主线模型上转置开关复跑 10 次逐位，换切法（含去掉两个 all-to-all 开关那一格）各 5 次逐位、无 NaN，符合同源；早期那份 NaN 程序本身没有重跑，同源仍是推断。</p>
 </details>
 
   
@@ -4399,7 +4399,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>定稿对起点的 −3.5e-5 超过了站 25 用的那条线（带符号平均的绝对值 ≤ 2e-5），怎么办？这一步判的是精度，按第六节那张表交给负责数值的人拍板：最后接受了，理由见下面的折叠。</p>
 <details class="foldfig"><summary><b>为什么接受、代价是什么</b></summary>
   <p>后来在定稿之后的配置上把梯度整体改回 FP32 再跑 300 步，对起点的带符号平均：全部步 +2.2e-5，略超 2e-5 线，超出主要来自第 296 步单步离群（那一步差 6.4e-3）；去掉第 296 步是 8.1e-7。回到线内只对去掉第 296 步那组成立，专家权重梯度、路由梯度两处测不出偏差：偏差全部来自梯度整体 BF16。</p>
-  <p>最后接受了，依据三条：偏差几乎全来自梯度整体 BF16，这一项当初就是单独批的；方向是 loss 略低，三条斜率的区间都含 0，没有持续漂移；长训时继续盯着。另一面也摆上桌：这三处改回 FP32，定稿要慢约 6.6%（300 步作业里 4.202 → 4.478 秒）；只改回梯度整体那一处，在定稿之后第一版配置上只慢 0.8%（现行推荐配置上是 +13.6%，见 9.7），但 128 片正常步要 95.64 GiB，放不下。站 27 那两项 ＋4.0%、＋3.0% 是在另一个配置上一项一项单测的，几项之间互有重叠，不能相加来比。</p>
+  <p>最后接受了，依据三条：偏差几乎全来自梯度整体 BF16，这一项当初就是单独批的；方向是 loss 略低，三条斜率的区间都含 0，没有持续漂移；长训时继续盯着。另一面也摆上桌：这三处改回 FP32，定稿要慢约 6.6%（300 步作业里 4.202 → 4.478 秒）；只改回梯度整体那一处，在定稿之后第一版配置上只慢 0.8%（页首之后那一版上是 +13.6%），但 128 片正常步要 95.64 GiB（定稿之后第一版上离线编），放不下。站 27 那两项 ＋4.0%、＋3.0% 是在另一个配置上一项一项单测的，几项之间互有重叠，不能相加来比。</p>
 </details>
 
   <p><b>准入的最后一道，是把账摊开：差多少、差从哪来、值多少步时，再由该拍板的人拍板。</b></p>
@@ -4413,7 +4413,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <h3 id="s11-1">11.1　训练里省的是乘法，不是读 KV</h3>
   <p>专题三讲过，DSA 省的是「读多少」：那是推理，一次只来一个新 query，从 32K 里挑 2048 个，少读 16 倍。训练不一样：32768 个 query 同时都在，几乎每个 key 都有人挑，读省不了，也不用省：读一遍是微秒级，算是毫秒级。<b>训练里省的是 query 和 key 两两相乘的次数：32K 少 8 倍，256K 少 64 倍（本课推导）。</b></p>
   <p>可现成的块稀疏核是按块跳的：一块 512 个 query × 512 个 key，块里只要有一对被挑中，整块就得算。下图左边：</p>
-<figure class="fbox fwide" id="fig-dsa-moe"><svg viewBox="0 0 1400 628" width="100%" role="img" aria-label="左：一个 query 块的 4 个 query（位置 12 到 15）各从 16 个 key 里挑 4 个，蓝格是挑中的；key 按 4 个一块切，4 块里每块都至少有一个蓝格，所以 4 块都要整块算，跟稠密一样。右：把这 4 个 query 挑中的 key 收拢成一摞，并集 8 行（0、5、9、11、12、13、14、15），整单对着这 8 行一起乘，没挑的格子用成员位掩掉。这一单就像 MoE 的一个专家，收拢来的 key 行就像分给它的 token。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-dsa-moe"><svg viewBox="0 0 1400 638" width="100%" role="img" aria-label="左：一个 query 块的 4 个 query（位置 12 到 15）各从 16 个 key 里挑 4 个，蓝格是挑中的；key 按 4 个一块切，4 块里每块都至少有一个蓝格，所以 4 块都要整块算，跟稠密一样。右：把这 4 个 query 挑中的 key 收拢成一摞，并集 8 行（0、5、9、11、12、13、14、15），整单对着这 8 行一起乘，没挑的格子用成员位掩掉。这一单就像 MoE 的一个专家，收拢来的 key 行就像分给它的 token。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">每个 query 只挑 2048 个，块稀疏却一块都跳不掉；拼单收拢再乘，就是一次 MoE</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">玩具账：一单 4 个 query（位置 12–15），每人从 16 个 key 里挑 4 个（真实是从 32768 里挑 2048）；蓝格 ＝ 挑中，灰格 ＝ 因果看不见</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -4424,7 +4424,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="224" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">这一块要整块算</text>
 <rect x="360.52" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="381" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">收拢后的一摞</text>
-<rect x="0" y="102" width="670" height="402" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="102" width="670" height="412" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="670" height="4" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <rect x="0" y="104" width="670" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="670" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
@@ -4524,7 +4524,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="560" y="356" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">要算</tspan></text>
 <text class="svgsm" x="30" y="396" fill="#a50e0e" style="font-size:16.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4 块里 4 块要算：块激活 100%，算量跟稠密一样</tspan></text>
 <text class="svgsm" x="30" y="430" fill="#5f6368" style="font-size:14.5px;font-variant-numeric:tabular-nums">真实情况（512 × 512 的块、每人散着挑 6%）也是 100%</text>
-<rect x="700" y="102" width="700" height="402" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="700" y="102" width="700" height="412" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="700" y="102" width="700" height="4" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="700" y="104" width="700" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="700" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
@@ -4591,10 +4591,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="960" y="458" fill="#0d652d" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">它的并集 key 行</tspan></text>
 <text class="svgsm" x="1170" y="458" fill="#0d652d" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">按组矩阵乘 ＋ 成员位</tspan></text>
 <text class="svgsm" x="730" y="502" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums">真实的 ρ：相邻 4 个 query 只有 1.31–1.49，相邻 8 个 1.50–1.87</text>
-<rect x="0" y="554" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
-<rect x="0" y="554" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<rect x="2" y="554" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
-<text class="svglbl" x="20" y="581" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">训练里省的是乘法：先把一单要的 key 收拢成一摞，再整块乘</tspan></text>
+<rect x="0" y="564" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="564" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="2" y="564" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<text class="svglbl" x="20" y="591" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">训练里省的是乘法：先把一单要的 key 收拢成一摞，再整块乘</tspan></text>
 </svg><figcaption><b>左边四块全是红框：块里有一个蓝格，整块就得算。右边只剩 8 列，全是这一单要的 key。</b><span class="capmore"><br><em>玩具账，挑选是编的；真实的重叠程度在出处里。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>玩具挑选是编的（4 个 query、16 个 key、每人挑 4 个）；真实挑选：32K 长文，每个 query 挑 2048 个，「最近 512 个几乎全挑、其余散在整个历史上」。</p>
 <p>块激活率：32K、k ＝ 2048／512／128、块 512 × 512 和 1024 × 2048、均匀挑与偏向最近，12 种组合全部 100%（模拟）；k 从 2048 压到 128 时现成的动态块稀疏核 987.8 → 987.6 ms（另一代芯片上的实测）。</p>
 <p>ρ（并集膨胀比）＝ 一单的并集行数 ÷ k；真实值是公开的 Hy4 预览版权重在 CPU 上抓的 32K 长文 top-k 统计（4 个 F 层、两份数据的均值）：ρ(4) 1.31–1.49、ρ(8) 1.50–1.87、ρ(16) 1.71–2.38。</p>
@@ -4614,7 +4614,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figcaption><b>看蓝格那几列往左挤到一起：16 列收成 8 列；下面紫块和蓝块错开一格。</b>
   <span class="sub">（19 秒，Manim 渲染，可一步一步看。玩具挑选同上图（位置 12–15 的 4 个 query，各挑 4 个 key）；第三幕的段数和段长是示意。）</span></figcaption></figure>
   <p>拼单有一笔白算：每个 query 都要跟整张单子算。并集行数 ÷ 2048 叫 ρ，相邻的 query 挑得越像，ρ 越小；实测单子翻一倍，ρ 只涨约 1.2 倍。单子多大，看两笔账：</p>
-<figure class="fbox fwide" id="fig-dsa-qb"><svg viewBox="0 0 1400 616" width="100%" role="img" aria-label="拼单的两笔账。相邻几个 query 拼一单，把各自挑的 key 合成一张单子，一起收、一起算。横轴是一单几个 query：8、16、32、64。每档两根柱：蓝 ＝ 算的时间，随 ρ 涨（每个 query 要跟整张单子算）；紫 ＝ 收行的时间，单子越大、要收的行越少（197 万、125 万、79 万、50 万行）。一层的时间取两者中较大的那根。32 头：较大值 4.68、2.97、1.88、2.27 毫秒，一单 32 个最省；64 头每个 query 的活是两倍，较大值 4.68、2.97、3.59、4.54，一单 16 个最省。两种都是一单 1024 行。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-dsa-qb"><svg viewBox="0 0 1400 616" width="100%" role="img" aria-label="拼单的两笔账。相邻几个 query 拼一单，把各自挑的 key 合成一张单子，一起收、一起算。横轴是一单几个 query：8、16、32、64。每档两根柱：蓝 ＝ 算的时间，随 ρ 涨（每个 query 要跟整张单子算）；紫 ＝ 收行的时间，单子越大、要收的行越少（197 万、125 万、79 万、50 万行）。一层的时间取两者中较大的那根。32 头：较大值 4.69、2.98、1.88、2.27 毫秒，一单 32 个最省；64 头每个 query 的活是两倍，较大值 4.69、2.98、3.59、4.55，一单 16 个最省。两种都是一单 1024 行。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">拼单的两笔账：单子越大，收得越少、白算越多；取两者较大的那根最小</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每档两根柱（毫秒，每设备每层前向）：蓝 ＝ 算，随 ρ 涨；紫 ＝ 收 key 行，行数 ÷ 小工每秒 4.2 亿行；绿框 ＝ 两根里较高的那根最矮的一档（本课推导）</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -4769,7 +4769,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svglbl" x="20" y="777" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">固定开销按行算的活，交给专门搬行的小核；主核只看到连续的大块</tspan></text>
 </svg><figcaption><b>上面比每行两根条：MoE 那行紫条藏在蓝条底下；DSA 那行蓝条不到 2 纳秒，紫条 13–16 纳秒，红框里那截露在外面。下面看段数越多越短。</b><span class="capmore"><br><em>算一行按峰值，是本课推导；搬一行和下半是实测。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>本课推导（Ⓐ）：MoE 一行 token 进本讲模型的专家（隐藏 6144、专家中间维 2048）：gate ＋ up 6144 × 4096 ＋ down 2048 × 6144 ≈ 3775 万次乘加；DSA 一行 key 跟 M × (576 ＋ 512) 次，M ＝ 一单 query 数 × 头数 ＝ 1024 时约 111 万；按每设备峰值 1155 TFLOP/s 折成纳秒，是理想值。</p>
 <p>实测（单设备微基准）：主核每行一条 DMA 13–16 ns／行，1 KB 到 12 KB 行几乎不变；潜变量整份放进片上暂存、主核按行取，离线编译产物里每行约 11 条标量指令；小核间接收集两颗每秒 4.2 亿行（含写回），带加法的间接写每秒 3.9 亿行。</p>
-<p>实测（Ⓑ）：32 头、合成挑法、rank 0；不切段时小核收 6.0 ms、主核算 6.6 ms，串在一个程序里约 14 ms；切段以后编译器把小核的收集和主核的核交错排。</p></details></figure>
+<p>实测（Ⓑ）：32 头、合成挑法、rank 0；不切段时小核收 6.0 ms、主核算 6.6 ms，串在一个程序里约 14 ms；切段以后编译器把小核的收集和主核的核交错排。两次读数：稠密虚线 4.85 和四根条是同一组微基准（另一次读数 4.87）；不切段 13.9 取自这组切段扫描（另一次单独读数 14.0）。</p></details></figure>
   <p>MoE 一行 token 后面跟着约 3800 万次乘加，搬一行的固定开销被摊没了；稀疏注意力一行 key 只跟约 111 万次，这一行在主核上按峰值只要约 1.9 纳秒，主核每发一条搬运却有 13–16 纳秒的固定开销，跟行宽无关（本课推导 ＋ 实测）；<b>搬一行比算一行还贵，所以收行和梯度回加都交给小工</b>，跟师傅并行。整颗核拼起来是五步：</p>
 <figure class="fbox fwide" id="fig-dsa-arch"><svg viewBox="0 0 1400 790" width="100%" role="img" aria-label="稀疏核的软件架构，五步。第一步 indexer 按 query 块打分（主核 Pallas 核），再在小核上做基数选择，每个 query 出 2048 个下标。第二步账本：主核上一颗 Pallas 核做合并、标记、压紧，再用 XLA 出段表，每组层算一次、前向反向共用。第三步小核按段把并集 key 行收进暂存。第四步主核的流式核每段连续读一块，做矩阵乘和在线 softmax；反向算 dQ 和每行的部分梯度。第五步小核把部分梯度按 key 加回 dKV。下半是时间线：前向小核收第 i ＋ 1 段时主核算第 i 段；反向倒序算，部分梯度分 8 组交给小核加，第一组跟后面几段的计算重叠。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">稀疏核的软件架构：五步，三种执行单元，两两重叠</text>
@@ -4980,8 +4980,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="1370" y="448" fill="#5f6368" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">稠密 15.7 ／ 29.8</tspan></text>
 <rect x="16" y="636" width="1368" height="28" rx="4" fill="#f1f3f4" stroke="#f1f3f4" stroke-width="1.0"/>
 <text class="svgsm" x="30" y="656" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">③ 前向 ＋ 反向 · 生产设置 · 设备时间</tspan></text>
-<line x1="645.095" y1="670" x2="645.095" y2="920" stroke="#e8710a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5,4"/>
-<line x1="816.6800000000001" y1="670" x2="816.6800000000001" y2="920" stroke="#1a73e8" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5,4"/>
+<line x1="645.23" y1="670" x2="645.23" y2="920" stroke="#e8710a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5,4"/>
+<line x1="817.355" y1="670" x2="817.355" y2="920" stroke="#1a73e8" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5,4"/>
 <text class="svgsm" x="454" y="700" fill="#202124" text-anchor="end" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">第 20 轮　换口径复测</tspan></text>
 <rect x="470" y="676" width="178.2" height="20" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <rect x="652.2" y="677" width="53" height="19" rx="2" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -5010,7 +5010,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="470" y="894" width="216.26999999999998" height="20" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="690.27" y="895" width="98" height="19" rx="2" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="694" y="910" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">16.02 ✓ 快</tspan></text>
-<text class="svgsm" x="1370" y="686" fill="#5f6368" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">稠密 12.97 ／ 25.68</tspan></text>
+<text class="svgsm" x="1370" y="686" fill="#5f6368" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">稠密 12.98 ／ 25.73</tspan></text>
 <rect x="0" y="974" width="1400" height="300" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="974" width="1400" height="4" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="0" y="976" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -5040,7 +5040,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svglbl" x="20" y="1351" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每一轮先量清楚卡在哪：先是搬一行太贵，再是数据，再是核外的零碎和账本</tspan></text>
 </svg><figcaption><b>每一段从上往下看：条越来越短，跨过虚线就标「✓ 快」。</b><span class="capmore"><br><em>三段口径不同，只在段内跟各自的稠密比；最下面是账本，单独一条线。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（单设备、同一进程里稀疏和稠密各测；稠密是本讲模型调优用的块稀疏配置，按块掩码）。① 段的稠密虚线取第 3 轮那次读数 4.87 ／ 9.72（第 7–8 轮同批是 4.85 ／ 9.79）。合成挑法「一半挑最近、一半在更早的里随机」，32 头一单 8 个 query（ρ 2.28）、64 头一单 4 个（ρ 1.45），rank 0，只看前向。第 3 轮 12.5 对稠密 4.87，还慢 2.6 倍；第 7 轮不切段 14.0 / 17.4。合成挑法上前向 ＋ 反向：第 5 轮 60.6 / 79.4，第 9–11 轮小工散射累加、规约分组倒序 27.1 → 21.8 / 34.1 → 30.6（稠密 15.0 / 29.7）。</p>
 <p>② 真实挑选：公开的 Hy4 预览版权重在 CPU 上抓的一篇 32K 长文，按上下文并行 8 的负载均衡切法取每个设备的本地 query；8 个设备取最慢的那个；默认运行库设置、每次调用后同步（含主机派发）。</p>
-<p>③ 换成生产配置用的运行库设置，连续派发 10 次取平均（设备时间口径，训练里整步异步派发就是这样）；稠密在这个设置下也快了一截，所以第 20 轮看着比第 14 轮快、其实是换了尺子。M ＝ 一单 query 数 × 头数：32 头一单 32 个、64 头一单 16 个。</p>
+<p>③ 换成生产配置用的运行库设置，连续派发 10 次取平均（设备时间口径，训练里整步异步派发就是这样）；稠密虚线取第 28 轮同批 12.98 ／ 25.73（第 20 轮同批是 12.97 ／ 25.68）；稠密在这个设置下也快了一截，所以第 20 轮看着比第 14 轮快、其实是换了尺子。M ＝ 一单 query 数 × 头数：32 头一单 32 个、64 头一单 16 个。</p>
 <p>账本：第 1 轮 71 ms（两次 840 万元素的 scatter ＋ 逐段切片）→ 排序替掉 scatter 7.8–9.9 → 全局一张表 8.9 → 两次排序写成 Pallas 双调网络 5.6 → 压紧写成 Pallas 移位网络 3.7–4.1 → 合并、标记、压紧一个核 3.1–3.6（一单加倍那一轮一度回到 5 ms 多）。一轮一轮：换真实挑选、单子加倍、账本压小、去零碎。</p></details></figure>
   <p>第一版让主核每行一条 DMA 去搬，前向 43.4 毫秒，稠密约 4.9；潜变量整份放进片上暂存、主核按行取，降到 12.5，可看编译产物，主核每取一行约 11 条标量指令，搬和乘叠不起来，<b>于是交给小工搬</b>，切 16 段交错，8.8 毫秒。后面一轮一轮抠。</p>
 <figure class="fbox fwide" id="fig-dsa-result"><svg viewBox="0 0 1400 518" width="100%" role="img" aria-label="定稿：一层注意力前向加反向，最慢的设备。32K：32 头稠密 12.98 毫秒、稀疏 10.04，快 1.29 倍，摊进每层的账本后 10.9，快 1.19 倍；64 头稠密 25.73、稀疏 16.02，快 1.61 倍，含账本 16.9，快 1.52 倍。256K：32 头稠密 186.0、稀疏 31.3，快 5.9 倍，含账本 5.6 倍；64 头稠密 377.6、稀疏 46.3，快 8.2 倍，含账本 7.8 倍。全部零溢出、重跑逐位。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
@@ -5162,7 +5162,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>这是代理，不是真实的层：没有真实路由、没有按真实配置给小核分工，通信只在一台主机里。它只说明风险是真的；整层收益要在真实的层上量。</p></details></figure>
 </details>
 
-<figure class="fbox fwide" id="fig-dsa-len"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="四个长度的整模型读数，每设备都是 16K 个 token，同作业对稠密。最新一版（真实挑选回放、当前推荐配置、全层蒸馏）：32K 0.83 倍，64K 1.08 倍，128K 1.46 倍，256K 2.18 倍；256K 一步 7.03 秒，稠密 15.32 秒。前一版（合成挑选、教师还在前向）全层蒸馏是 0.76、0.97、1.35、2.06 倍。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-dsa-len"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="四个长度的整模型读数，每设备都是 16K 个 token，同作业对稠密。最新一版（真实挑选回放、当前推荐配置、全层蒸馏）：32K 0.83 倍，64K 1.08 倍，128K 1.46 倍，256K 2.18 倍；256K 一步 7.03 秒，稠密 15.32 秒。前一版（合成挑选、教师还在前向）全层蒸馏是 0.75、0.97、1.35、2.06 倍。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">四个长度：越长越快，64K 起快过稠密，256K 2.18 倍</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">左：每个长度一组三根柱，一步几秒（同作业）；右：对稠密快几倍，虚线 ＝ 打平；每设备都是 16K 个 token，32 头的模型，64 片，全层蒸馏</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
@@ -5225,7 +5225,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="1340" y="456" fill="#202124" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">256K</tspan></text>
 <path d="M 840.00 400.18 L 1006.67 373.81 L 1173.33 325.60 L 1340.00 237.54" fill="none" stroke="#a8c7fa" stroke-width="3.0" stroke-linecap="round"/>
 <rect x="835.0" y="395.1848076290694" width="10" height="10" rx="5" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
-<text class="svgsm" x="840" y="422" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.76</tspan></text>
+<text class="svgsm" x="840" y="422" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.75</tspan></text>
 <rect x="1001.6666666666666" y="368.81449670894204" width="10" height="10" rx="5" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
 <text class="svgsm" x="1006" y="395" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.97</tspan></text>
 <rect x="1168.3333333333333" y="320.59783588818755" width="10" height="10" rx="5" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
@@ -5234,7 +5234,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="1340" y="259" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.06</tspan></text>
 <path d="M 840.00 390.75 L 1006.67 359.50 L 1173.33 312.00 L 1340.00 222.00" fill="none" stroke="#1a73e8" stroke-width="3.0" stroke-linecap="round"/>
 <rect x="835.0" y="385.75" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="840" y="378" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.83</tspan></text>
+<text class="svgsm" x="830" y="395" fill="#174ea6" text-anchor="end" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.83</tspan></text>
 <rect x="1001.6666666666666" y="354.5" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="1006" y="347" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.08</tspan></text>
 <rect x="1168.3333333333333" y="307.0" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -5251,16 +5251,16 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>这个模型没有训过的 indexer，挑选从两处来：<b>回放真实挑选</b>（公开的 Hy4 预览版在真实长文上挑出的下标）或<b>合成挑选</b>（按真实挑选的统计拟合）。这一节收尾时（回放真实挑选）：<b>32K 0.83 倍、64K 1.08 倍、128K 1.46 倍、256K 2.18 倍（7.029 秒对同作业稠密 15.316 秒）</b>。同一颗核，为什么短的慢、长的快？看优化之前那一版的拆账：</p>
 <figure class="fbox fwide" id="fig-dsa-step"><svg viewBox="0 0 1400 666" width="100%" role="img" aria-label="整模型一步的拆账，32 头的模型，64 片，每设备 16K 个 token，同一种切法放大。32K：稠密 4.49 秒，其中注意力核 1.55；稀疏 5.11 秒，注意力核 1.09，但多了 indexer、账本、等小核 0.49，露出的通信从 0.35 涨到 0.72，比稠密慢。256K：稠密 15.27 秒，注意力核 11.86；稀疏 7.82 秒，注意力核 1.48，多了 indexer 1.80、等小核 0.68、账本 0.09，露出的通信 1.14，快约 1.95 倍。虚线是阿姆达尔下限约 3.9 秒：只有注意力核那段会缩，其余不变。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">集中优化之前那一版的拆账：32K 慢 15%，256K 快 1.95 倍</text>
-<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每行一步（秒，profile 中位步，同一把尺子）；红 ＝ 稀疏新增（indexer、账本、等小核）；橙 ＝ MoE 与其余计算；虚线 ＝ 只有注意力核会缩时的下限</text>
+<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每行一步（秒，profile 中位步，同一把尺子）；紫 ＝ 稀疏新增（indexer、账本、等小核）；红 ＝ 露出的通信（主核停着等）；虚线 ＝ 只有注意力核会缩时的下限</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">注意力核</text>
 <rect x="109.72" y="63" width="14" height="14" rx="3" fill="#bdc1c6" stroke="#bdc1c6" stroke-width="1.0"/>
 <text class="svgsm" x="130" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">投影等</text>
-<rect x="203.76" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<rect x="203.76" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
 <text class="svgsm" x="224" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">稀疏新增</text>
 <rect x="313.48" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <text class="svgsm" x="334" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">MoE 等</text>
-<rect x="415.36" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="415.36" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="436" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">露出的通信</text>
 <rect x="540.76" y="63" width="14" height="14" rx="3" fill="#dadce0" stroke="#dadce0" stroke-width="1.0"/>
 <text class="svgsm" x="561" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">其余</text>
@@ -5275,17 +5275,17 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="352.3" y="182" width="47.7642" height="32" rx="2" fill="#bdc1c6" stroke="#fff" stroke-width="1.0"/>
 <rect x="400.0642" y="182" width="99.8976" height="32" rx="2" fill="#e8710a" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="450" y="204" fill="#fff" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.51</tspan></text>
-<rect x="499.96180000000004" y="182" width="22.855800000000002" height="32" rx="2" fill="#9334e6" stroke="#fff" stroke-width="1.0"/>
+<rect x="499.96180000000004" y="182" width="22.855800000000002" height="32" rx="2" fill="#d93025" stroke="#fff" stroke-width="1.0"/>
 <rect x="522.8176000000001" y="182" width="23.5752" height="32" rx="2" fill="#dadce0" stroke="#dadce0" stroke-width="1.0"/>
 <text class="svgsm" x="556" y="204" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4.49 秒</tspan></text>
 <text class="svgsm" x="234" y="282" fill="#202124" text-anchor="end" style="font-size:16.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">32K 稀疏</tspan></text>
 <rect x="250" y="262" width="72.1182" height="32" rx="2" fill="#80868b" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="286" y="284" fill="#fff" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.09</tspan></text>
 <rect x="322.1182" y="262" width="44.9394" height="32" rx="2" fill="#bdc1c6" stroke="#fff" stroke-width="1.0"/>
-<rect x="367.0576" y="262" width="32.0298" height="32" rx="2" fill="#d93025" stroke="#fff" stroke-width="1.0"/>
+<rect x="367.0576" y="262" width="32.0298" height="32" rx="2" fill="#9334e6" stroke="#fff" stroke-width="1.0"/>
 <rect x="399.0874" y="262" width="116.259" height="32" rx="2" fill="#e8710a" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="457" y="284" fill="#fff" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.76</tspan></text>
-<rect x="515.3464" y="262" width="47.7378" height="32" rx="2" fill="#9334e6" stroke="#fff" stroke-width="1.0"/>
+<rect x="515.3464" y="262" width="47.7378" height="32" rx="2" fill="#d93025" stroke="#fff" stroke-width="1.0"/>
 <rect x="563.0842" y="262" width="24.255000000000003" height="32" rx="2" fill="#dadce0" stroke="#dadce0" stroke-width="1.0"/>
 <text class="svgsm" x="597" y="284" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">5.11 秒 · 日志步时慢 15%</tspan></text>
 <text class="svgsm" x="234" y="376" fill="#202124" text-anchor="end" style="font-size:16.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">256K 稠密</tspan></text>
@@ -5294,18 +5294,18 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="1032.76" y="356" width="92.4" height="32" rx="2" fill="#bdc1c6" stroke="#fff" stroke-width="1.0"/>
 <rect x="1125.16" y="356" width="102.35280000000002" height="32" rx="2" fill="#e8710a" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="1176" y="378" fill="#fff" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.55</tspan></text>
-<rect x="1227.5128000000002" y="356" width="19.971600000000002" height="32" rx="2" fill="#9334e6" stroke="#fff" stroke-width="1.0"/>
+<rect x="1227.5128000000002" y="356" width="19.971600000000002" height="32" rx="2" fill="#d93025" stroke="#fff" stroke-width="1.0"/>
 <rect x="1247.4844000000003" y="356" width="10.487400000000001" height="32" rx="2" fill="#dadce0" stroke="#dadce0" stroke-width="1.0"/>
 <text class="svgsm" x="1267" y="378" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">15.27 秒</tspan></text>
 <text class="svgsm" x="234" y="456" fill="#202124" text-anchor="end" style="font-size:16.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">256K 稀疏</tspan></text>
 <rect x="250" y="436" width="97.42920000000001" height="32" rx="2" fill="#80868b" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="298" y="458" fill="#fff" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.48</tspan></text>
 <rect x="347.42920000000004" y="436" width="46.299" height="32" rx="2" fill="#bdc1c6" stroke="#fff" stroke-width="1.0"/>
-<rect x="393.7282" y="436" width="169.7058" height="32" rx="2" fill="#d93025" stroke="#fff" stroke-width="1.0"/>
+<rect x="393.7282" y="436" width="169.7058" height="32" rx="2" fill="#9334e6" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="478" y="458" fill="#fff" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.57</tspan></text>
 <rect x="563.434" y="436" width="116.13360000000002" height="32" rx="2" fill="#e8710a" stroke="#fff" stroke-width="1.0"/>
 <text class="svgsm" x="621" y="458" fill="#fff" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.76</tspan></text>
-<rect x="679.5676" y="436" width="75.372" height="32" rx="2" fill="#9334e6" stroke="#fff" stroke-width="1.0"/>
+<rect x="679.5676" y="436" width="75.372" height="32" rx="2" fill="#d93025" stroke="#fff" stroke-width="1.0"/>
 <rect x="754.9395999999999" y="436" width="10.883400000000002" height="32" rx="2" fill="#dadce0" stroke="#dadce0" stroke-width="1.0"/>
 <text class="svgsm" x="775" y="458" fill="#0d652d" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">7.82 秒 · 日志步时快 1.95 倍</tspan></text>
 <line x1="508.30750343903526" y1="424" x2="508.30750343903526" y2="482" stroke="#202124" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5,4"/>
@@ -5534,7 +5534,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s11-7">11.7　indexer 和蒸馏：重复的一律去掉</h3>
   <p>indexer 自己也要训：它向主干注意力看齐来学（蒸馏：主干的注意力分布当教师、indexer 的打分当学生）。它也不是每层都有：每 4 层一组，第一层自己挑下标（F 层），后面 3 层借它的（S 层），35 层里只有 11 层挑。</p>
-<figure class="fbox fwide" id="fig-dsa-aux"><svg viewBox="0 0 1400 768" width="100%" role="img" aria-label="上：indexer 只在 35 层里的 11 层算：第 0 层、每 4 层一组的首层、最后一层和 MTP 层，蓝色；其余 24 层灰色，借本组首层挑出的下标。借来的下标拿到它自己最优挑法 94% 到 99% 的概率质量。下：热身阶段只训 indexer，256K 一步从 84.2 秒到 70.5 秒、24.3 秒，再到 14.3 秒，24.3 秒里 20.4 秒是覆盖全部可见 key 的教师；稀疏阶段的蒸馏只在挑中的 2048 个 key 上，开蒸馏多出的时间 32K、256K 都约 0.58 秒，不随长度涨。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-dsa-aux"><svg viewBox="0 0 1400 782" width="100%" role="img" aria-label="上：indexer 只在 35 层里的 11 层算：第 0 层、每 4 层一组的首层、最后一层和 MTP 层，蓝色；其余 24 层灰色，借本组首层挑出的下标。借来的下标拿到它自己最优挑法 94% 到 99% 的概率质量。下：热身阶段只训 indexer，256K 一步从 84.2 秒到 70.5 秒、24.3 秒，再到 14.3 秒，24.3 秒里 20.4 秒是覆盖全部可见 key 的教师；稀疏阶段的蒸馏只在挑中的 2048 个 key 上，开蒸馏多出的时间 32K、256K 都约 0.58 秒，不随长度涨。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">indexer 少挑几层，蒸馏少看几个 key</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">Ⓐ 哪几层跑 indexer（蓝 ＝ 自己打分挑下标的 F 层，灰 ＝ 借本组下标的 S 层）；Ⓑ 两个训练阶段里蒸馏的代价（256K，一步的秒数）</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -5545,6 +5545,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="181" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">教师</text>
 <rect x="238.44" y="63" width="14" height="14" rx="3" fill="#f6aea9" stroke="#f6aea9" stroke-width="1.0"/>
 <text class="svgsm" x="259" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">热身一步（前两版没拆出教师）</text>
+<rect x="504.96" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="525" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">热身现行</text>
 <rect x="0" y="102" width="1400" height="188" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -5664,7 +5666,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="1304" y="211" fill="#fff" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">F</tspan></text>
 <text class="svgsm" x="1304" y="250" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">MTP</text>
 <text class="svgsm" x="30" y="286" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">S 层用本组 F 层的挑选：挑中的注意力权重，是它自己最优挑法能挑中的 94–99%</tspan></text>
-<rect x="0" y="344" width="1400" height="300" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="344" width="1400" height="314" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="344" width="1400" height="4" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <rect x="0" y="346" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="374" x2="1400" y2="374" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
@@ -5684,10 +5686,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="470" y="572" width="137.28" height="28" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="617" y="591" fill="#0d652d" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">14.3 秒</tspan></text>
 <text class="svgsm" x="30" y="644" fill="#0d652d" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">稀疏阶段的蒸馏：只在每个 query 挑中的 2048 个 key 上算，开蒸馏多出的时间 32K、256K 都约 0.58 秒，不随长度涨</tspan></text>
-<rect x="0" y="694" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
-<rect x="0" y="694" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<rect x="2" y="694" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
-<text class="svglbl" x="20" y="721" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">热身的教师看全部可见 key，按长度的平方涨；稀疏阶段只看挑中的 2048 个，不涨</tspan></text>
+<rect x="0" y="708" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="708" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="2" y="708" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<text class="svglbl" x="20" y="735" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">热身的教师看全部可见 key，按长度的平方涨；稀疏阶段只看挑中的 2048 个，不涨</tspan></text>
 </svg><figcaption><b>上面数蓝格：35 层只有 11 层自己挑；下面看第三根里红的那段：热身的教师占 84%。</b><span class="capmore"><br><em>整模型实测，256K，合成挑选。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（同上整模型配置，256K，合成挑选）：热身旧版 84.2 秒（主干稠密、所有参数求导、教师用 XLA 流式算）→ 70.5 秒（主干走稀疏核、只对 indexer 求导、主干不做反向也不为反向存激活；估计显存 91.9 → 23.6 GiB）→ 24.3 秒（教师四个核写成 Pallas）。→ 14.3 秒（前向统计跨重算存下，教师核的 query 块调到 32）。按 1000 步算约 23.4 → 4 小时（推算，按这一格的批量）。</p>
 <p>热身的教师覆盖每个 query 的全部可见 key（O(T²)），256K 上比稀疏阶段多约 T ÷ 2k ≈ 64 倍的对数；稀疏阶段只在挑中集合上算，跟框架原来先算稠密再掩码的写法数学等价、只差求和顺序。</p>
 <p>S 层蒸馏：KL 里跟学生有关的项对教师是线性的，所以逐层 KL 取平均与「组内平均教师算一个 KL」梯度相同、loss 差一个常数（CPU 核对梯度 1e-7 量级）。32K 实测：只蒸馏 F 层 6.03 秒；全层蒸馏、每层重算学生 8.00 秒，学生只算一次 6.84 秒（后两格同作业，CPU 上梯度相对差 ≤ 2e-7）；之后又去掉教师的重复，256K 全层蒸馏 7.09 秒，反而比只蒸馏 F 层（7.69 秒，另一作业）快。</p></details></figure>
@@ -5779,7 +5781,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>教师是「每个头在挑中的 key 上的概率，按头加起来」。前向核边扫边更新 softmax，每个头的总和扫完才定，途中不能先按头加，只能扫第二遍；反向核本来就要拿最终总和重算每个头的概率，教师只多一次乘和一次按头求和。<b>效果：256K 全层蒸馏 7.465 → 7.092 秒（同作业）。</b>「前向算好存下来、反向就不用算了」听着合理，可省掉的是便宜的那份（反向顺手出，每步约 37 毫秒），付出的是贵的那份（前向第二遍约 0.24 秒）外加几 GB 显存。</p>
 <details class="foldfig"><summary><b>热身为什么能只对 indexer 求导；全层蒸馏为什么反而比只蒸馏 F 层快；loss 的数值怎么记进日志</b></summary>
   <p>训练分两段：先只训 indexer 的热身，再全模型一起训的稀疏阶段。热身时主干参数不训（路由偏置照常更新），indexer 只通过挑出的下标影响主干，下标不可导，教师那一路也断开了梯度，所以主干那几项 loss 本来就传不到 indexer，主干整个不做反向是精确的。这一刀连同主干改走稀疏核一起，一步省 14 秒；把教师写成 Pallas 核又省 46 秒；再把前向的统计量跨重算存下、教师核的分块调小，256K 一步 14.3 秒，1000 步约 4 小时。</p>
-<figure class="fbox fwide" id="fig-dsa-kd"><svg viewBox="0 0 1400 650" width="100%" role="img" aria-label="256K 全层蒸馏一步步的阶段。修前每个 S 层重算一遍学生 11.25 秒；S 层不重算学生 9.94 秒；再去三处重复 9.13 秒；加 indexer 有序 top-k 与流水、散射原地累加 8.07 秒；小核收集 4 路、F 层学生改写 7.49 秒；行长截断 7.46 秒；教师只在反向 7.09 秒；主报那一格 7.085 秒，是同作业稠密 15.335 秒的 2.16 倍。红色是去掉的重复计算。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-dsa-kd"><svg viewBox="0 0 1400 650" width="100%" role="img" aria-label="256K 全层蒸馏一步步的阶段。修前每个 S 层重算一遍学生 11.25 秒；S 层不重算学生 9.94 秒；再去三处重复 9.13 秒；加 indexer 有序 top-k 与流水、散射原地累加 8.07 秒；小核收集 4 路、F 层学生改写 7.49 秒；行长截断 7.46 秒；教师只在反向 7.09 秒；当时的主报那一格 7.085 秒，是同作业稠密 15.335 秒的 2.16 倍。红色是去掉的重复计算。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">全层蒸馏 11.25 → 7.09 秒：头两刀和最后一刀都是去掉重复计算</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每行一步（秒，256K，第 12–21 步中位）；虚框 ＝ 这一阶段砍掉的部分：红 ＝ 去掉重复计算，绿 ＝ indexer 和小核搬运</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -5803,7 +5805,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="454" y="298" fill="#202124" text-anchor="end" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">再去三处重复：存残差、教师进核、反向核顺手出教师</tspan></text>
 <rect x="470" y="280" width="565.936" height="28" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="1035.9360000000001" y="280" width="50.59200000000004" height="28" rx="3" fill="none" stroke="#d93025" stroke-width="2" stroke-dasharray="5,3"/>
-<text class="svgsm" x="1096" y="299" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">9.13 秒（−0.82）</tspan></text>
+<text class="svgsm" x="1096" y="299" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">9.13 秒（−0.81）</tspan></text>
 <text class="svgsm" x="454" y="350" fill="#202124" text-anchor="end" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">加 indexer 有序 top-k 与流水、散射原地累加</tspan></text>
 <rect x="470" y="332" width="500.21599999999995" height="28" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="970.2159999999999" y="332" width="65.72000000000003" height="28" rx="3" fill="none" stroke="#1e8e3e" stroke-width="2" stroke-dasharray="5,3"/>
@@ -5825,7 +5827,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="2" y="576" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="603" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">蒸馏贵在重复：同一个学生每层算一遍、教师单独再收再算、前向核重跑；红色几刀合计约 2.5 秒</tspan></text>
 </svg><figcaption><b>看红色虚框那三刀：都是去掉重复计算。</b><span class="capmore"><br><em>阶段按组合顺序，单项收益不能直接相加。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（同作业对照；阶段按记录里的组合顺序，⑤–⑦ 那几项各自在修后底上测过，单项收益不能直接相加）：S 层不重算学生 −1.31 秒；无 sink 的 lse 存成残差、重算时不再整遍重跑注意力前向核 −0.36；S 层教师与 KL 进注意力核、复用已收好的段 −0.35；反向的教师由注意力反向核顺手出 −0.11；indexer 有序 top-k ＋ 打分与选择流水 −1.12；小核收集 4 路 −0.31。</p>
-<p>最后一行是另一个作业：同作业里改前 7.465 秒、改后 7.092 秒（稠密 15.357 秒）；主报那一格 7.085 秒，对同作业稠密 15.335 秒 2.16 倍；上一行 7.457 秒是夜里那个作业。各格都把输出头分 4 份算（共享学生要把缓存留到反向，不分放不下）；修前不分输出头是 11.57 秒。数值：CPU 上梯度相对差 ≤ 2e-7；卡上融合改了求和顺序，24 步末 loss 相对差 ≤ 1.2e-5。各层对学生的梯度在反向里直接相加，梯度不变。</p></details></figure>
+<p>最后一行是另一个作业：同作业里改前 7.465 秒、改后 7.092 秒（稠密 15.357 秒）；当时的主报那一格 7.085 秒，对同作业稠密 15.335 秒 2.16 倍；上一行 7.457 秒是夜里那个作业。各格都把输出头分 4 份算（共享学生要把缓存留到反向，不分放不下）；修前不分输出头是 11.57 秒。数值：CPU 上梯度相对差 ≤ 2e-7；卡上融合改了求和顺序，24 步末 loss 相对差 ≤ 1.2e-5。各层对学生的梯度在反向里直接相加，梯度不变。</p></details></figure>
   <p>去掉重复以后，全层蒸馏（7.09 秒）反而比只蒸馏 F 层（7.69 秒）快。loss 的数值：加一个值为零的标量输入当探针，反向时把 KL 当作它的梯度带出来，参数的梯度一位不变；不求导的调用（评估）自动走原来的前向。同一个优化，长度不同取舍可能相反：学生梯度的散射放到小核这一项、indexer 打分与挑选流水，当时都是 256K 快、32K 慢，所以那时推荐配置按长度分两套（第十二节统一成一套）。</p>
 </details>
 
@@ -6010,7 +6012,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <details class="foldfig"><summary><b>第二轮那张图的两条规矩；「真实挑选慢 17%」是怎么回事；确定性压测</b></summary>
   <p><b>主核上省的时间会挪到小核排队上</b>：query 按行主序省掉主核上的拷贝，散射等待和专家梯度规约等待一共多了 0.57 秒；一单 16 个 query 让核少算 0.10 秒，散射却多等 0.52 秒。<b>刀和长度要配对</b>：q 拆分在 256K 上快，在 128K 上把专家梯度规约挤成露出、反而慢 0.87 秒；它和「在途 4 块」又互斥，叠在一起慢 0.77 秒。</p>
   <p>旧配置（前向里还算教师和 KL）下，256K 真实挑选慢 17%（合成 7.460、真实 8.735 秒，同作业）。拆账看，稀疏核自己只多 0.07 秒，涨的是等小核和露出的通信：旧配置的前向里，每块的收集要排在前面的蒸馏之后，真实挑选下教师更重，收集被拖住了；教师挪进反向以后前向不再有蒸馏，差距缩到 1.4%。32K 真实 5.967 秒、合成 6.062 秒（真实相邻 32 个 query 的并集膨胀 ρ 2.52，合成 2.85）；256K 真实 ρ 3.86、合成 3.71；容量放到 768 段以后当前配置真实 7.181 秒、合成 7.085 秒，对同作业稠密 15.316 秒 2.13 倍。32K 最多 525 段，624 段够用。</p>
-  <p>多路收集和原地散射都动了小核上加法和写回的时序；查下去发现，散射「按块序累加」没有硬件保证：带加法的间接写，等待只等源数据读完，不等加法落地。于是先做压测：现行配置 11 次运行两两 55 对，再加三种改小核时序的组合各 3 次，共 64 对，24 步四项读数全部逐位；可逐位只说明这几次没撞上：专题八第十节另一套长上下文配置复跑 92 次有 2 次分开（推断是这处散射的写晚于等待落地），后来补上一道只多 0.1% 的写栅栏（12.4）。另一类「卡上不逐位」跟散射无关：去掉一个拷贝、改一处布局以后，编译器的布局传播会改掉上游一个矩阵乘的输出布局，约一半元素差一个舍入，不是算法变了。</p>
+  <p>多路收集和原地散射都动了小核上加法和写回的时序；查下去发现，散射「按块序累加」没有硬件保证：带加法的间接写，等待只等源数据读完，不等加法落地。于是先做压测：当时的配置 11 次运行两两 55 对，再加三种改小核时序的组合各 3 次，共 64 对，24 步四项读数全部逐位；可逐位只说明这几次没撞上：专题八第十节另一套长上下文配置复跑 92 次有 2 次分开（推断是这处散射的写晚于等待落地），后来补上一道只多 0.1% 的写栅栏（12.4）。另一类「卡上不逐位」跟散射无关：去掉一个拷贝、改一处布局以后，编译器的布局传播会改掉上游一个矩阵乘的输出布局，约一半元素差一个舍入，不是算法变了。</p>
 </details>
 
 
@@ -6034,14 +6036,14 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s12-1">12.1　四个长度一套配置：0.95／1.19／1.62／2.35 倍</h3>
   <p>第十一节按长度分两套；同一份新代码上重测，256K 那套四个长度都更快（比 32K／64K／128K 原来的推荐快 0.24／0.15／0.19 秒），于是统一成一套：</p>
-<figure class="fbox fwide" id="fig-dsa-uni"><svg viewBox="0 0 1400 596" width="100%" role="img" aria-label="左：四个长度对稠密快几倍。第二轮之后（第十一节）是 0.83、1.08、1.46、2.18 倍；四个长度统一成一套配置以后是 0.97、1.22、1.65、2.40 倍；再把路由改成按整数下标求导（多 0.11 到 0.12 秒）是 0.95、1.19、1.62、2.35 倍，这是第十二节那时的读数（之后的读数在第十三节）。右：256K 一步从 7.03 秒到 6.51 秒，每一格各自同作业对稠密：专家权重收集提前发并攒批统计量 6.81 秒，专家梯度跨卡规约改 BF16 6.50 秒，两项通信重叠 6.40 秒，四个长度统一一套 6.38 秒，路由按整数下标求导 6.51 秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-dsa-uni"><svg viewBox="0 0 1400 596" width="100%" role="img" aria-label="左：四个长度对稠密快几倍。第二轮之后（第十一节）是 0.83、1.08、1.46、2.18 倍；四个长度统一成一套配置以后是 0.97、1.22、1.65、2.40 倍；再把路由改成按整数下标求导（多约 0.1 秒，0.105–0.124）是 0.95、1.19、1.62、2.35 倍，这是第十二节那时的读数（之后的读数在第十三节）。右：256K 一步从 7.03 秒到 6.51 秒，每一格各自同作业对稠密：专家权重收集提前发并攒批统计量 6.81 秒，专家梯度跨卡规约改 BF16 6.50 秒，两项通信重叠 6.40 秒，四个长度统一一套 6.38 秒，路由按整数下标求导 6.51 秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">四个长度一套：256K 2.35 倍，每个长度都比上一版快一截</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">左：对稠密快几倍，每个长度稠密与稀疏同一作业，每设备 16K 个 token；右：256K 每多做一件事后的一步（秒），右侧是对同作业稠密的倍数</text>
-<rect x="0" y="63" width="14" height="14" rx="3" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">第二轮之后</text>
 <rect x="125.4" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="146" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">统一配置，路由按浮点相等</text>
-<rect x="360.56000000000006" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<rect x="360.56000000000006" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="381" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">统一配置 ＋ 按下标求导</text>
 <rect x="0" y="102" width="640" height="400" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="640" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -6062,30 +6064,30 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <text class="svgsm" x="276" y="478" fill="#202124" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">64K</tspan></text>
 <text class="svgsm" x="433" y="478" fill="#202124" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">128K</tspan></text>
 <text class="svgsm" x="590" y="478" fill="#202124" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">256K</tspan></text>
-<path d="M 120.00 407.45 L 276.67 373.70 L 433.33 322.40 L 590.00 225.20" fill="none" stroke="#a8c7fa" stroke-width="2.2" stroke-linecap="round"/>
-<rect x="115.0" y="402.45" width="10" height="10" rx="5" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
-<text class="svgsm" x="120" y="437" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.83</tspan></text>
-<rect x="271.66666666666663" y="368.7" width="10" height="10" rx="5" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
-<text class="svgsm" x="276" y="403" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.08</tspan></text>
-<rect x="428.3333333333333" y="317.4" width="10" height="10" rx="5" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
-<text class="svgsm" x="433" y="352" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.46</tspan></text>
-<rect x="585.0" y="220.2" width="10" height="10" rx="5" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
-<text class="svgsm" x="590" y="255" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.18</tspan></text>
+<path d="M 120.00 407.45 L 276.67 373.70 L 433.33 322.40 L 590.00 225.20" fill="none" stroke="#1a73e8" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="115.0" y="402.45" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="120" y="437" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.83</tspan></text>
+<rect x="271.66666666666663" y="368.7" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="276" y="403" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.08</tspan></text>
+<rect x="428.3333333333333" y="317.4" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="433" y="352" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.46</tspan></text>
+<rect x="585.0" y="220.2" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="590" y="255" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.18</tspan></text>
 <path d="M 120.00 388.55 L 276.67 354.80 L 433.33 296.75 L 590.00 195.50" fill="none" stroke="#80868b" stroke-width="2.2" stroke-linecap="round"/>
 <rect x="115.0" y="383.55" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="271.66666666666663" y="349.8" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="428.3333333333333" y="291.75" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="585.0" y="190.5" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="606" y="183" fill="#5f6368" text-anchor="start" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.40</tspan></text>
-<path d="M 120.00 391.25 L 276.67 358.85 L 433.33 300.80 L 590.00 202.25" fill="none" stroke="#1a73e8" stroke-width="3.0" stroke-linecap="round"/>
-<rect x="115.0" y="386.25" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="120" y="379" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.95</tspan></text>
-<rect x="271.66666666666663" y="353.85" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="276" y="346" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.19</tspan></text>
-<rect x="428.3333333333333" y="295.79999999999995" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="433" y="288" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.62</tspan></text>
-<rect x="585.0" y="197.25" width="10" height="10" rx="5" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="578" y="194" fill="#174ea6" text-anchor="end" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.35</tspan></text>
+<path d="M 120.00 391.25 L 276.67 358.85 L 433.33 300.80 L 590.00 202.25" fill="none" stroke="#1e8e3e" stroke-width="3.0" stroke-linecap="round"/>
+<rect x="115.0" y="386.25" width="10" height="10" rx="5" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="120" y="379" fill="#0d652d" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">0.95</tspan></text>
+<rect x="271.66666666666663" y="353.85" width="10" height="10" rx="5" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="276" y="346" fill="#0d652d" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.19</tspan></text>
+<rect x="428.3333333333333" y="295.79999999999995" width="10" height="10" rx="5" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="433" y="288" fill="#0d652d" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.62</tspan></text>
+<rect x="585.0" y="197.25" width="10" height="10" rx="5" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="578" y="194" fill="#0d652d" text-anchor="end" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.35</tspan></text>
 <text class="svgsm" x="586" y="404" fill="#5f6368" text-anchor="end" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">打平</tspan></text>
 <rect x="670" y="102" width="730" height="400" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="670" y="102" width="730" height="4" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
@@ -6093,7 +6095,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <line x1="670" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="684" y="122" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">Ⓑ 256K：2.18 → 2.35 倍，每一格做了什么</tspan></text>
 <text class="svgsm" x="956" y="175" fill="#202124" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">第二轮之后</tspan></text>
-<rect x="970" y="158" width="105.508" height="26" rx="3" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<rect x="970" y="158" width="105.508" height="26" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="1085" y="176" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">7.03 秒　2.18×</tspan></text>
 <text class="svgsm" x="956" y="227" fill="#202124" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">专家权重收集提前发 ＋ 统计量攒批</tspan></text>
 <rect x="970" y="210" width="94.22400000000002" height="26" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
@@ -6108,8 +6110,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="970" y="366" width="71.81200000000001" height="26" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="1051" y="384" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6.38 秒　2.40×</tspan></text>
 <text class="svgsm" x="956" y="435" fill="#202124" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">路由改按整数下标求导</tspan></text>
-<rect x="970" y="418" width="78.31200000000001" height="26" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="1058" y="436" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6.51 秒　2.35×</tspan></text>
+<rect x="970" y="418" width="78.31200000000001" height="26" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="1058" y="436" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">6.51 秒　2.35×</tspan></text>
 <text class="svgsm" x="970" y="480" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">条从 5 秒画起；每一格的稠密 15.31–15.33 秒</text>
 <rect x="0" y="522" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="522" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
@@ -6364,7 +6366,7 @@ def after(idx, dep):
 <rect x="2" y="482" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="509" fill="#b06000" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">凡是「前向结果 == 反向重算值」的浮点比较（max、min、clip）都不安全；用整数下标，再扫最终程序里的浮点相等掩码</tspan></text>
 </svg><figcaption><b>左边看下面那组：差 1 个 ulp，梯度一点不给；中间看橙色那一行：比的是重算出来的那份。</b><span class="capmore"><br><em>右边的演示是在 CPU 上照最终程序的结构写的。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>JAX（0.11／0.12）里 reduce_max 的导数规则：位置指示 ＝ operand ＝＝ 前向答案，梯度按并列个数平分（CPU 实测 [1,3,3] → [0,0.5,0.5]，[1,3,3−1ulp] → [0,1,0]）。编译器在显存紧张时会把一颗融合重算一份（名字带 .remat），融合体和切块可以不同，末位就可能不同；计数那颗融合若读原值，比较失败处被 select 选成 0，所以静默。</p>
-<p>演示（纯 JAX，CPU）：照最终程序里那两颗融合的结构写出 max 的反向，计数读原分数、散回读「重算的那份」；随机挑 5% 的 (token, k) 槽位，把重算值往上挪 1 ulp，这 1517 个槽位的梯度全部变成 0，其余逐位不变，没有 NaN。按整数下标的反向（Σk gk·[idxk＝e]）在同样的扰动下逐位不变。整模型上换成按下标，每步多 0.11–0.12 秒（约 2%），前向融合跟着变，要重定基线。</p></details></figure>
+<p>演示（纯 JAX，CPU）：照最终程序里那两颗融合的结构写出 max 的反向，计数读原分数、散回读「重算的那份」；随机挑 5% 的 (token, k) 槽位，把重算值往上挪 1 ulp，这 1517 个槽位的梯度全部变成 0，其余逐位不变，没有 NaN。按整数下标的反向（Σk gk·[idxk＝e]）在同样的扰动下逐位不变。整模型上换成按下标，每步多约 0.1 秒（0.105–0.124，约 2%），前向融合跟着变，要重定基线。</p></details></figure>
   <p>JAX 对 max 求导，把梯度给「等于前向答案」的位置。平时参与比较的分数和算出答案的是同一份数据，比较恒真。可编译器在显存紧张时会把算分数的那颗融合<b>重算一份</b>，切块不同、累加顺序不同，末位就可能不同；相等判假，那个槽位的梯度被选成 0。没有报错、没有 NaN；这一层 gate 的梯度缩一截，总梯度范数几乎看不出来，要逐叶比才看得见。会不会中招取决于那一次编译有没有把它克隆开，看代码判断不了。</p>
   <p><b>修法是按整数下标定位：前向按下标取，反向只比整数下标。</b>同一类写法还有逐元素的 max／min（含经由它们实现的 clip）；查法是扫最终程序里的浮点相等掩码，换成按下标以后一个都不剩。</p>
 
@@ -6425,7 +6427,7 @@ def after(idx, dep):
 <rect x="0" y="502" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="502" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="529" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每对 start／wait 问清等的是哪一段；同一地址写完还要读或再写，先等写落地</tspan></text>
-</svg><figcaption><b>看虚线：wait 在读完时就返回了，深蓝的写还没落地；下面那行多了一小段绿的，后面的才排在写落地之后。</b><span class="capmore"><br><em>示意，块长不按比例。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>JAX 的小核下沉代码里写明：间接散射只有一个信号量，跟踪本地的源，wait 只等读。这颗核每个查询块的加法排空后就开始下一块，最后再把小核共享暂存拷回 HBM，这两处都只靠时序。</p>
+</svg><figcaption><b>看虚线：wait 在读完时就返回了，深蓝的写还没落地；下面那行多了一小段绿的，后面的才排在写落地之后。</b><span class="capmore"><br><em>示意，块长不按比例。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>JAX 的小核降级（lowering）代码里写明：间接散射只有一个信号量，跟踪本地的源，wait 只等读。这颗核每个查询块的加法排空后就开始下一块，最后再把小核共享暂存拷回 HBM，这两处都只靠时序。</p>
 <p>证据：单卡微基准（每个子核对同一 key 发两笔加法）不加栅栏 75 次 3732 个元素读到旧值，加栅栏 0 个；换一种把同一 key 的加法挤得更密的散射写法当正对照，不加栅栏 10/10 份第 0 步就和基线不同，加了 8/8 份 24 步逐位。长跑：栅栏版 7148 运行步、按程序顺序累加的向量后备 8670 运行步，都没出现过复跑不逐位。代价：整模型每步 ＋3–6 毫秒（约 0.1%，在同程序两格之间 5–10 毫秒的噪声里）。</p></details></figure>
   <p>带加法的间接写分两段，先读源、再加进目的地；它的 wait 只跟踪源，<b>返回时只说明源读完了，不说明数已经加进去</b>。于是两处只靠「一般来得及」：下一块对同一行的加法，和最后把结果拷回。单卡微基准直接看到了写晚于 wait 落地：75 次里 3732 个元素读到旧值。修法是每块排空后发一次 4 KiB 的本地拷贝并等它写完；实测在这颗核用的这条本地拷贝通道上，等它写完时之前的写都已落地（没有文档保证，换版本要复测）：微基准变成 0 个；正对照（同一 key 的加法挤得更密）不加栅栏 10／10 份第 0 步就分叉，加了 8／8 份 24 步逐位；整模型每步只多 3–6 毫秒（约 0.1%），已进推荐配置。定案靠的是微基准和正对照，不靠堆步数：竞争撞上的概率低时，没修的版本长跑很多步也可能一次不分叉（推断）。</p>
   <p>GPU 上同一个坑：TMA 批量写或批量规约用 <code>wait_group.read</code> 等，只等源读完，写没落地。</p>
@@ -6547,7 +6549,7 @@ def after(idx, dep):
   <p>补法就是 12.2 那条：给每层的重算接一个真实依赖，等后一层反向做完才开始（用空内核接）。全套调优下层序恢复，拿回 0.53 秒（7.26 → 6.73 秒）；最好的那版（只约束激活）四个长度仍比嵌套慢 0.17–0.22 秒。<b>扁平留在实验分支：循环边界本身就是一种排法，拿掉它，就得自己把层序补回来。</b></p>
 
   <h3 id="s12-6">12.6　调度的边界：小核的先进先出链</h3>
-  <p>现行一步主核还有约 1.36 秒在等异步完成（通信和小核上的核）。挑露出的通信里最多的几条，量它前面到底有多少计算可以盖：</p>
+  <p>那时一步主核还有约 1.36 秒在等异步完成（通信和小核上的核）。挑露出的通信里最多的几条，量它前面到底有多少计算可以盖：</p>
 <figure class="fbox fwide" id="fig-dsa-pot"><svg viewBox="0 0 1400 688" width="100%" role="img" aria-label="露出最多的六条通信。灰条是现在它从发起到被用之间盖住的主核计算，只有 0.1 到 10.6 毫秒；浅蓝条是从最早能合法发起到被用之间的主核计算，多数有 15 到 87 毫秒，远大于它在小核上要执行的几毫秒，前面的计算够，只是没挪对。例外是 S 层专家权重的反向重收，迭代里前面只有 3.4 毫秒，要跨层才能提前。右边每行一根分段条，是这一段里小核上排着的活（行收集、散射、数据格式、权重收集各几个）：要提前发，就得在小核的先进先出队列里插到这几十个操作前面。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">调度的边界：前面的计算够，只是没挪对；要挪，就得在小核队列里插队</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每行一条露出的通信（256K，一步里平均到每条）；条 ＝ 主核计算的毫秒数</text>
@@ -6636,8 +6638,8 @@ def after(idx, dep):
 <text class="svglbl" x="20" y="641" fill="#b06000" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">窗口和小核队列的先后是同一件事：调度器把发起放在用之前一两个核；提前就得越过一串收集、散射、数据格式，被越过的若在关键路径上，等待只是换了地方</tspan></text>
 </svg><figcaption><b>比每行深灰和浅蓝：深灰是现在盖住的，浅蓝是能盖的；只有最后一行浅蓝也很短。右边的分段条是要插队越过的小核活。</b><span class="capmore"><br><em>256K，同作业 profile。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（256K，同作业 profile 中位步）：最终程序的调度序 × profile 里每条指令实测的主核时长；「最早合法发起」＝ 它的输入里最后一个不是循环输入纯函数的生产者之后。每条等待（毫秒）：S 层专家梯度规约 5.26、F 层注意力投影权重重收 8.06、F 层专家梯度规约 3.14、F 层专家权重收集 3.25、S 层专家权重收集 1.89、S 层专家权重重收 4.02。</p>
 <p>S 层专家梯度规约那一段里两颗小核忙 99%／92%：小核满了，换位只是把等待在几条之间挪。</p></details></figure>
-  <p>除了 S 层专家权重的反向重收（迭代里前面只有 3.4 毫秒计算，得跨层提前），其余露出的通信前面都有 11–87 毫秒计算，远大于它在小核上执行的 2–12 毫秒：<b>不是盖不住，是没挪对</b>，调度器总把发起放在用之前一两个核。</p>
-  <p>为什么挪不动：每颗小核上的异步操作按发起的顺序完成；编译器排完再给它们补上控制边，串成一条链，发起接发起、完成接完成（从编译产物看，这份程序里两颗小核的操作串在同一条链上）；调度之后的重叠变换只在链内冒泡，不越过链上的前一个。要把一条通信提早，就得让它在链上插到几十个收集、散射、数据格式前面。</p>
+  <p>除了 S 层专家权重的反向重收（迭代里前面只有 3.4 毫秒计算，得跨层提前），露出最大的 13 条里，其余 12 条前面都有 11–87 毫秒计算，远大于它在小核上执行的 2–12 毫秒：<b>不是盖不住，是没挪对</b>，调度器总把发起放在用之前一两个核。</p>
+  <p>为什么挪不动：从编译产物看，小核上的异步操作之间带着控制边，串成一条链，发起接发起、完成接完成（这份程序里两颗小核的操作串在同一条链上）；调度之后的重叠变换只在链内冒泡，不越过链上的前一个。要把一条通信提早，就得让它在链上插到几十个收集、散射、数据格式前面。</p>
   <p>为此做了一个照表把通信往前挪、越过链上非关键小核操作的执行器，逐条试下来没有收益：链本来就按用的先后排，小核满的那段换位只是把等待换个地方。</p>
 <details class="foldfig"><summary><b>调度能挪动什么：三层手段各自的边界</b></summary>
 
@@ -6647,7 +6649,7 @@ def after(idx, dep):
 </details>
 
 
-<details class="foldfig"><summary><b>考考自己</b>：同事用优化屏障让第 k 块的收集排在第 k−4 块的核后面，CPU 上逐位，他说次序保住了。你怎么看？</summary><p>CPU 和解释模式没有 TPU 的调度器，逐位只说明值没变，说明不了次序；这一版编译器里屏障在调度之前就被拿掉了。要在 TPU 的最终程序里核三件事：调用还在、次序成立、没多出大拷贝。首选让数据本身带上依赖（缓冲轮转），其次空内核（12.2）。</p></details>
+<details class="foldfig"><summary><b>考考自己</b>：同事用优化屏障让第 k 块的收集排在第 k−4 块的核后面，CPU 上逐位，他说次序保住了。你怎么看？</summary><p>CPU 和解释模式没有 TPU 的调度器，逐位只说明值没变，说明不了次序；从编译产物看，这一版编译器的最终程序里屏障已经展开，也不留控制边，排先后靠不住它。要在 TPU 的最终程序里核三件事：调用还在、次序成立、没多出大拷贝。首选让数据本身带上依赖（缓冲轮转），其次空内核（12.2）。</p></details>
   <p class="bridge">规矩立好了，调度能挪多少也看清了。下一个目标是 256K 3 倍：先摆账，再动刀。</p>
 </div></section>
 <section id="s十三"><div class="wrap"><div class="stn"><span class="badge">第 十三 节</span><h2>冲 3 倍：先记对账，再动刀</h2></div>
@@ -6809,10 +6811,12 @@ def after(idx, dep):
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">峰值锚点</text>
 <rect x="109.72" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="130" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">生产核</text>
-<rect x="203.76" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
-<text class="svgsm" x="224" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">加载在等</text>
-<rect x="313.48" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="334" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">加进累加区</text>
+<rect x="203.76" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<text class="svgsm" x="224" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">加载在等（露在外面）</text>
+<rect x="407.56" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
+<text class="svgsm" x="428" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">在途加载</text>
+<rect x="517.28" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<text class="svgsm" x="538" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">加进累加区</text>
 <rect x="0" y="102" width="430" height="330" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="430" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="430" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -6830,14 +6834,14 @@ def after(idx, dep):
 <text class="svgsm" x="158" y="350" fill="#202124" text-anchor="end" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同配置：16 行／2 槽</tspan></text>
 <rect x="170" y="334" width="76.88" height="24" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="254" y="351" fill="#174ea6" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.24</tspan></text>
-<text class="svgsm" x="24" y="410" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">利用率 ＝ 1.32 ÷ 2.33 ＝ 57%：</tspan></text>
-<text class="svgsm" x="24" y="434" fill="#174ea6" style="font-size:13.1px;font-variant-numeric:tabular-nums">已顶到同深度的上限，空间在加深在途</text>
+<text class="svgsm" x="24" y="380" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">利用率 ＝ 1.32 ÷ 2.33 ＝ 57%：</tspan></text>
+<text class="svgsm" x="24" y="404" fill="#174ea6" style="font-size:13.1px;font-variant-numeric:tabular-nums">已顶到同深度的上限，空间在加深在途</text>
 <rect x="450" y="102" width="380" height="330" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="450" y="102" width="380" height="4" rx="2" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <rect x="450" y="104" width="380" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="450" y1="132" x2="830" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="464" y="122" fill="#b06000" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">Ⓑ 一次调用 2.56 毫秒由什么组成</tspan></text>
-<rect x="474" y="162" width="184.8" height="30" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
+<rect x="474" y="162" width="184.8" height="30" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="668" y="183" fill="#202124" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">42%　描述符加载延迟</tspan></text>
 <rect x="474" y="210" width="171.60000000000002" height="30" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="655" y="231" fill="#202124" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">39%　部分行字节</tspan></text>
@@ -6845,8 +6849,8 @@ def after(idx, dep):
 <text class="svgsm" x="528" y="279" fill="#202124" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">10%　累加缓冲读写</tspan></text>
 <rect x="474" y="306" width="44.0" height="30" rx="3" fill="#aecbfa" stroke="#aecbfa" stroke-width="1.0"/>
 <text class="svgsm" x="528" y="327" fill="#202124" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">10%　子 tile 遍历</tspan></text>
-<text class="svgsm" x="474" y="410" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">每个范围多半只有一条描述符：</text>
-<text class="svgsm" x="474" y="434" fill="#b06000" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2 槽时每条加载的延迟都露在外面</tspan></text>
+<text class="svgsm" x="474" y="380" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums">每个范围多半只有一条描述符：</text>
+<text class="svgsm" x="474" y="404" fill="#a50e0e" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2 槽时每条加载的延迟都露在外面</tspan></text>
 <rect x="850" y="102" width="550" height="330" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="850" y="102" width="550" height="4" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="850" y="104" width="550" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -6861,7 +6865,7 @@ def after(idx, dep):
 <rect x="1160.0" y="198" width="30.0" height="20" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
 <rect x="1190.0" y="172" width="60.0" height="20" rx="3" fill="#fde1cd" stroke="#e8710a" stroke-width="1.0"/>
 <rect x="1250.0" y="198" width="30.0" height="20" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="920" y="244" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每次调用 2.52 毫秒</tspan></text>
+<text class="svgsm" x="920" y="244" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">单测每次调用 2.52 毫秒</tspan></text>
 <text class="svgsm" x="870" y="310" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">4 槽</tspan></text>
 <rect x="920.0" y="292" width="60.0" height="20" rx="3" fill="#fde1cd" stroke="#e8710a" stroke-width="1.0"/>
 <rect x="980.0" y="318" width="30.0" height="20" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
@@ -6871,7 +6875,7 @@ def after(idx, dep):
 <rect x="1052.0" y="318" width="30.0" height="20" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
 <rect x="1028.0" y="292" width="60.0" height="20" rx="3" fill="#fde1cd" stroke="#e8710a" stroke-width="1.0"/>
 <rect x="1088.0" y="318" width="30.0" height="20" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="920" y="364" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每次调用 1.34 毫秒</tspan></text>
+<text class="svgsm" x="920" y="364" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">单测每次调用 1.34 毫秒</tspan></text>
 <rect x="0" y="482" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="482" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="482" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -7227,17 +7231,17 @@ def after(idx, dep):
 <text class="svglbl" x="738" y="122" fill="#0d652d" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">Ⓑ 第一级每次调用（毫秒）</tspan></text>
 <text class="svgsm" x="822" y="182" fill="#202124" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">可见 1/4</tspan></text>
 <rect x="834" y="160" width="406.7" height="20" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<text class="svgsm" x="1248" y="175" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.90</tspan></text>
+<text class="svgsm" x="1248" y="175" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.91</tspan></text>
 <rect x="834" y="184" width="154.84" height="20" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="996" y="199" fill="#0d652d" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.11</tspan></text>
 <text class="svgsm" x="822" y="250" fill="#202124" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">可见 1/2</tspan></text>
 <rect x="834" y="228" width="406.7" height="20" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<text class="svgsm" x="1248" y="243" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.90</tspan></text>
+<text class="svgsm" x="1248" y="243" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.91</tspan></text>
 <rect x="834" y="252" width="236.6" height="20" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="1078" y="267" fill="#0d652d" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">1.69</tspan></text>
 <text class="svgsm" x="822" y="318" fill="#202124" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">可见 3/4</tspan></text>
 <rect x="834" y="296" width="406.7" height="20" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<text class="svgsm" x="1248" y="311" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.90</tspan></text>
+<text class="svgsm" x="1248" y="311" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.91</tspan></text>
 <rect x="834" y="320" width="322.84000000000003" height="20" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="1164" y="335" fill="#0d652d" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.31</tspan></text>
 <text class="svgsm" x="822" y="386" fill="#202124" text-anchor="end" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">全可见</tspan></text>
@@ -7245,7 +7249,7 @@ def after(idx, dep):
 <text class="svgsm" x="1249" y="379" fill="#5f6368" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.91</tspan></text>
 <rect x="834" y="388" width="406.0" height="20" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="1248" y="403" fill="#0d652d" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2.90</tspan></text>
-<text class="svgsm" x="744" y="448" fill="#0d652d" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">错开后 t ≈ 0.52 ＋ 2.39 × 可见比例：接近理想</tspan></text>
+<text class="svgsm" x="744" y="448" fill="#0d652d" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">错开后 t ≈ 0.51 ＋ 2.39 × 可见比例：接近理想</tspan></text>
 <rect x="0" y="512" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="512" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="512" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -7263,7 +7267,7 @@ def after(idx, dep):
   <p>预算里还有一块换布局：专家权重每步在小核上的数据格式转换每条车道约 186 毫秒，主核上的换布局约 270 毫秒，根子是同一个：专家权重按隐藏维切 FSDP，收齐以后这一维在最外层，分组矩阵乘要的却是另一种维度顺序，每次收齐都得转一次布局。两个开关对着它，下面叫它们「读转置」和「按专家切」：<b>读转置</b>是反向矩阵乘直接按转置读权重，不再先转出一份；<b>按专家切</b>是专家维切 FSDP，每个设备拿整个专家，收齐以后不用转。</p>
   <p>第一天，读转置上卡 256K 6.200 → 6.123 秒，改了累加顺序、不逐位，过了第十节那两道轻检查，当天进了推荐配置。同一天，按专家切第 0 步逐位，可同一份程序复跑，参数在随机的一步被写坏。第二天对账才发现，读转置就是第十节那个转置开关，它在主线模型上复跑早就分叉过。<b>两道轻检查管的是数值，管不了复跑逐位。读转置撤回，按专家切先不进，等根因。</b></p>
 <details class="foldfig"><summary><b>两道轻检查各看了什么；主线模型上的复跑计数</b></summary>
-  <p>读转置的两道轻检查：最终程序按循环趟数加权的舍入相关算子一个没增删；256K 100 步 loss 相对差平均 9.8e-4，跟一个只改调度分组的对照（9.6e-4）同一量级。主线模型上的复跑：单开读转置 12 次 1 次分叉，跟另一种专家切法一起 18 次 4 次，不开的 27 次全部逐位。</p>
+  <p>读转置的两道轻检查：最终程序按循环趟数加权的舍入相关算子一个没增删；256K 100 步 loss 相对差平均 9.8e-4，跟一个只改调度分组的对照（9.6e-4）同一量级。主线模型上的复跑：单开读转置 12 次 1 次分叉，跟另一种专家切法一起 18 次 4 次，不开读转置的对照、换切法两格共 27 次全部逐位（换切法再去掉两个 all-to-all 开关那一格 9 次 3 次分叉，见第十节）。</p>
 </details>
 
 
@@ -7282,6 +7286,10 @@ def after(idx, dep):
 <text class="svgsm" x="397" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">依赖</text>
 <rect x="454.56000000000006" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="475" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">发晚</text>
+<rect x="532.9200000000001" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="553" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">Ⓑ 回放文档一</text>
+<rect x="681.8400000000001" y="63" width="14" height="14" rx="3" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<text class="svgsm" x="702" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">Ⓑ 回放文档二</text>
 <rect x="0" y="102" width="1400" height="164" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -7476,7 +7484,7 @@ def after(idx, dep):
 
 
   <h3 id="s13-7">13.7　根因查清，两个开关回来：2.60 倍，32K 第一次快过稠密</h3>
-  <p>根因在编译器：一处标量交接的竞争。一条融合把小标量写进标量存储（SMEM，不是 CUDA 的 shared memory）交给下一条，下一条融合开头的标量读可能在它写好之前执行，读到上一步的旧值（查法见<a href="topic-08.html#s十">专题八第十节</a>）。不关它的现行程序里本来就有 71 处这样的交接，只是没撞上；按专家切改了程序结构，把它翻了出来。<b>性能开关会改变程序结构，可能把潜伏的正确性问题翻出来。</b>这是编译器的已知问题，当前稳定版实测仍在；规避办法是关掉「小标量跨指令进 SMEM」，代价在噪声内（6.197 → 6.195 秒）。关掉以后从构造上就没有这类交接，编完再数一遍必须为 0，这是进推荐配置的依据；复跑是读数：两个开关一起 3 次 × 100 步逐位、读转置 11 次逐位。第十节主线模型上关掉后复跑，转置开关 10 次、早期那份 NaN 程序 5 次都逐位，符合同一个原因（次数还不够说证实）。两个开关接回来：</p>
+  <p>根因在编译器：一处标量交接的竞争。一条融合把小标量写进标量存储（SMEM，不是 CUDA 的 shared memory）交给下一条，下一条融合开头的标量读可能在它写好之前执行，读到上一步的旧值（查法见<a href="topic-08.html#s十">专题八第十节</a>）。不关它的现行程序里本来就有 71 处这样的交接，只是没撞上；按专家切改了程序结构，把它翻了出来。<b>性能开关会改变程序结构，可能把潜伏的正确性问题翻出来。</b>这是编译器的已知问题，当前稳定版实测仍在；规避办法是关掉「小标量跨指令进 SMEM」，代价在噪声内（6.197 → 6.195 秒）。关掉以后从构造上就没有这类交接，编完再数一遍必须为 0，这是进推荐配置的依据；复跑是读数：两个开关一起 3 次 × 100 步逐位、读转置 11 次逐位。第十节主线模型上关掉后复跑：转置开关 10 次逐位；换切法、换切法再去掉两个 all-to-all 开关各 5 次逐位、无 NaN。符合同一个原因；早期那份 NaN 程序本身没有重跑，同源仍是推断。两个开关接回来：</p>
 <details class="foldfig"><summary><b>编译器那处竞争的机理</b></summary>
   <p>同一颗主核里，一条融合同时写两份输出，一份写进标量存储（SMEM）交给下一条当标量用，一份写进显存；从最终编译产物的收尾指令读出：两份共用一个完成信号，要等两次，唯一一道栅栏跟在第一次等待后面，而等待只卡向量侧、标量侧可以越过。显存那份先到时，第一次等待等到的其实是它；第二次等待之后没有栅栏，下一条融合开头的标量读就可能在 SMEM 写好之前执行，读到上一步的旧值。</p>
 </details>
@@ -7484,14 +7492,16 @@ def after(idx, dep):
 <figure class="fbox fwide" id="fig-dsa-camp"><svg viewBox="0 0 1400 952" width="100%" role="img" aria-label="256K 整模型冲 3 倍这一段，一步多少秒、对同作业稠密快几倍：四个长度一套配置 6.518 秒 2.35 倍；dKV 散射在途加载 2 到 4 槽 6.318 秒 2.42 倍；top-k 车道错开 6.209 秒 2.46 倍；top-k 第二级收集并进核 6.197 秒 2.49 倍；关掉小标量跨指令进 SMEM 6.195 秒，代价 0.03%；再加反向矩阵乘直接读转置 6.127 秒；再加专家维切 FSDP 5.951 秒；两个开关一起 5.915 秒 2.60 倍。3 倍要约 5.13 秒。每一格各对自己作业里的稠密，台阶之间跨作业。下：四个长度接回两个开关前后，32K 0.98 到 1.05 倍、64K 1.23 到 1.32、128K 1.67 到 1.76、256K 2.49 到 2.60。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">冲 3 倍：256K 从 2.35 倍走到 2.60 倍，离 3 倍还差约 0.8 秒</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每一行是一步（秒，条从 5 秒画起），右边是对同一作业里稠密的倍数；绿虚线是 3 倍（同作业稠密 ÷ 3）</text>
-<rect x="0" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">小核上的核</text>
-<rect x="125.4" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<text class="svgsm" x="146" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">规避编译器竞争</text>
-<rect x="282.15999999999997" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="303" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">省掉换布局的两个开关</text>
-<rect x="485.96" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<text class="svgsm" x="506" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">3 倍</text>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">起点：四个长度一套配置</text>
+<rect x="219.48000000000002" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<text class="svgsm" x="240" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">小核上的核</text>
+<rect x="344.88" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
+<text class="svgsm" x="365" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">规避编译器竞争</text>
+<rect x="501.64" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="522" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">省掉换布局的两个开关</text>
+<rect x="705.44" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="726" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">3 倍</text>
 <rect x="0" y="102" width="1400" height="476" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -7618,11 +7628,13 @@ def after(idx, dep):
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">放大：256K 到 1024 片还剩 91.3%；1M 在 64 片上跑通</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">左：片数翻倍、每设备的活不变，一步多少秒（越平越好）；右：1M 长度每设备要多少显存，红线是上限（合成挑选）</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">256K 一步</text>
-<rect x="122.04" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="143" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">1M 显存</text>
-<rect x="229.52" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="250" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">稠密放不下</text>
+<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">256K 一步：算弱扩展的两端</text>
+<rect x="247.48000000000002" y="63" width="14" height="14" rx="3" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<text class="svgsm" x="268" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">256K 一步：中间规模</text>
+<rect x="447.9200000000001" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<text class="svgsm" x="468" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">1M 显存</text>
+<rect x="555.4000000000001" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<text class="svgsm" x="576" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">稠密放不下</text>
 <rect x="0" y="102" width="780" height="330" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="780" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="780" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -7669,7 +7681,7 @@ def after(idx, dep):
 <rect x="0" y="452" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="452" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="479" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">加数据并行要先修一处：延后的那条专家梯度规约在数据并行上复制，每层白做一次 2.21 GiB 的 all-reduce（多 0.86–1.07 秒）</tspan></text>
-</svg><figcaption><b>左边五根柱子差不多高：片数翻四番，一步只慢一成；右边看红线：1M 两种切法都在线内，稠密的虚框越过了它。</b><span class="capmore"><br><em>256K 这组是较早一版代码；1M 是合成挑选。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（第 12–21 步中位）：256K 这组用的是早于第十三节小核三刀的一版代码，回放真实挑选，不和 64 片现行读数直接比；各规模跨运行复跑逐位（到 2048 个设备）。弱扩展效率 ＝ 64 片一步 ÷ 1024 片一步（本课推导）。</p>
+</svg><figcaption><b>左边五根柱子差不多高：片数翻四番，一步只慢一成；右边看红线：1M 两种切法都在线内，稠密的虚框越过了它。</b><span class="capmore"><br><em>256K 这组是较早一版代码；1M 是合成挑选。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（第 12–21 步中位）：256K 这组用的是早于第十三节小核三刀的一版代码，回放真实挑选，不和 64 片第十三节的读数直接比；各规模跨运行复跑逐位（到 2048 个设备）。弱扩展效率 ＝ 64 片一步 ÷ 1024 片一步（本课推导）。</p>
 <p>1M：两种切法都放得下，读数全部用合成挑选（真实挑选的 1M 还没有读数），旋转位置编码的长度只为测速度取值；修好视觉塔分块之前一步 118 秒（退回了分块注意力）。</p></details></figure>
   <p>64 片一步 6.521 秒，1024 片 7.146 秒，<b>弱扩展 91.3%</b>，每秒约 470 万 token，2048 个设备跨运行复跑逐位（这组用的是小核三刀之前那版代码）。1M 长度在 64 片上也跑通了：上下文并行 128、每设备 8K，一步 7.372 秒；稠密 1M 离线编译就放不下。<b>1M 的读数全部是合成挑选。</b></p>
 <details class="foldfig"><summary><b>放大之前先修的一处</b></summary>
@@ -7728,13 +7740,13 @@ def after(idx, dep):
 </details>
 
 <figure class="fbox fwide" id="anim-chron">
-<video src="media/topic08b-chron.mp4?v=181f613b" autoplay loop muted playsinline data-pauses="8.30,13.10,20.50"
+<video src="media/topic08b-chron.mp4?v=379d6cf9" autoplay loop muted playsinline data-pauses="8.30,13.10,20.50"
        aria-label="优化编年史：28 站，一站一站降下去。图例：通信字节、小核队列、排法与 kernel、数据、精度修正、切换后起点（换底座或换数据）。三段依次为 20 层底座、半层·短文、半层·长文，两段之间各有一道「换底座」虚线。右上角随站显示所在段、步时与有效 MFU，从「20 层底座，步时 12.743 秒，有效 MFU 2.30%」开始。站 0 · 原样跑：专家按 FSDP 切；站 1 · 换切法：权重只收八分之一…；站 2 · 搬来已上线的注意力配置…；站 3 · 换新版的专家矩阵乘 kernel；站 4 · 专家权重收集流水化；站 5 · 注意力的通信改成收压缩后的中间量；站 6 · 注意力里几次小矩阵乘并成一次；站 7 · Muon 换切法只搬一段；站 8 · 注意力反向跳过空块；站 9 · token 排序挪回主核；站 10 · 数据换成离线预打包；站 11 · MoE 缓冲只读写有效行；站 12 · 对照参照…，柱顶 2.731。换底座：同一配置量两次；跳回去不是变慢：换了尺子，前后不能相除（灰框 5.476，右上角「半层·短文，步时 5.476 秒，有效 MFU 11.10%」）。站 13 · 数据滤掉长文档；站 14 · 梯度改 BF16 ＋ 两条运行库开关；站 15 · 优化器前加屏障…；站 16 · token 和专家权重分到两颗小核…，柱顶 4.049。换数据：同一配置量两次；跳回去不是变慢：换了尺子，前后不能相除（从站 13 的 5.311 引黄色点线，灰框 5.553，右上角「半层·长文，步时 5.553 秒，有效 MFU 17.83%」）。站 17 · 短文上调好的那套开关；站 18 · 片上暂存上限放到 64 MiB；站 19 · 修掉优化器白搬 FP32 主权重…；站 20 · 注意力输出投影存下来…；站 21 · 换成正式修法…；站 22 · 注意力反向核不再为空块排…；站 23 · 专家权重在层循环里逐层转…；站 24 · 专家两份权重先在 BF16 里拼好…；站 25 · 精度修正：两处归一化恢复 32 位；站 26 · 前向精度写法改回跟参考实现一致；站 27 · 梯度四处精度写法改回参考…（三根都是绿色），柱顶 4.116，右上角「半层·长文，步时 4.116 秒，有效 MFU 24.18%」。28 站：先砍字节，再理排法，再修小核队列，最后对着长文一项项修。随后柱子倒放缩回站 0。"></video>
 <figcaption><b>看柱子一站站变矮；两道虚线处跳回去是换底座、换数据，不是变慢。</b>
   <span class="sub">（25 秒，Manim 渲染，可一步一步看。颜色＝这一刀打在哪类瓶颈上（同开场的编年史图）；第二道虚线处是站 13 那套配置量两次（5.311 → 5.553），不是从站 16 跳上去。）</span></figcaption></figure>
 <details class="foldfig"><summary><b>全部工作一张表：兑现的、没兑现的、下一步</b></summary>
 
-  <table class="t9 mini" id="tab-work"><caption>全部工作一张表：兑现的、没兑现的、下一步</caption><thead><tr><th></th><th>改动（按类）</th><th>收益或变化</th><th>在哪讲</th></tr></thead><tbody><tr><td>① 兑现了</td><td>专家通信：换切法（按专家切），搬来已上线的注意力配置</td><td>−45.4%；−29.0%</td><td>第三节</td></tr><tr><td></td><td>计算侧：新版分组矩阵乘核、收集流水化、缓冲只读写有效行等</td><td>每站 −2.0% 到 −7.5%</td><td>第三节</td></tr><tr><td></td><td>优化器：Muon 只沿一个轴搬一段；修掉白搬 FP32 主权重</td><td>−11.2%；−6.3%（正式修法单量，先上的局部修法 −7.3%）</td><td>第三、九节</td></tr><tr><td></td><td>小核队列：token 排序挪回主核；收集限 2 条在飞＋分两颗小核</td><td>−11.3%；−3.1%（限 2 单开 −2.2%）</td><td>第三、六节</td></tr><tr><td></td><td>梯度 BF16 ＋ 两条运行库开关；优化器前一道屏障</td><td>−16.9%；−6.9%（单量）</td><td>第六、七节</td></tr><tr><td></td><td>长文：短文那套开关整包搬、片上暂存上限、空块不再空转</td><td>−13.5%、−2.3%、−0.8%</td><td>第九节</td></tr><tr><td></td><td>路由：先挑 top-k 再收集</td><td>−0.9%</td><td>开篇总览</td></tr><tr><td></td><td>调度器：融合核不报耗时；照实报 ＋ 门槛 3 ms</td><td>−3.8%；−1.0%</td><td>9.5</td></tr><tr><td></td><td>编译：两进程 ＋ 同形批量 ＋ 视觉塔 scan</td><td>128 片一格 1522 → 181 秒；步时 −0.5%</td><td>9.6</td></tr><tr><td></td><td>精度修正：归一化、前向、梯度写法改回参考实现</td><td>持平到 +0.2%（不为提速）</td><td>第九节</td></tr><tr><td>② 没兑现或变慢</td><td>融合核照原样（带耗时估计）</td><td>+7.8%（9.3）、+10.6%（9.5）</td><td>9.3、9.5</td></tr><tr><td></td><td>按实测把各类核的耗时估计校准准</td><td>+4.8% 到 +9.4%</td><td>9.5</td></tr><tr><td></td><td>门槛 4 ms；牛顿迭代改 JAX 循环</td><td>+2.5%；+2.2%</td><td>9.5、9.6</td></tr><tr><td></td><td>两颗小核一起收同一条；注意力前向计算块改小；三个省显存开关一起开</td><td>+1.2%；+2.3%；+11.5%</td><td>第六、九节</td></tr><tr><td>③ 下一步</td><td>全是短文档的数据（每篇只占对角线上的小三角，块里大半被掩掉）</td><td>新版还没测，第一优先</td><td>页首</td></tr><tr><td></td><td>长短文档混拼：按长度分桶</td><td>还没测</td><td>页首</td></tr><tr><td></td><td>小核车道上的数据布局拷贝交回主核</td><td>已测 −1.1%，逐位，待并入下一版推荐配置</td><td>9.5</td></tr><tr><td></td><td>减少同一时段挤在小核车道上的通信</td><td>多半要改代码</td><td>9.5</td></tr><tr><td></td><td>128 片全量上卡</td><td>离线编过、放得下，还没上卡</td><td>第九节</td></tr></tbody></table>
+  <table class="t9 mini" id="tab-work"><caption>全部工作一张表：兑现的、没兑现的、下一步</caption><thead><tr><th></th><th>改动（按类）</th><th>收益或变化</th><th>在哪讲</th></tr></thead><tbody><tr><td>① 兑现了</td><td>专家通信：换切法（按专家切），搬来已上线的注意力配置</td><td>−45.4%；−29.0%</td><td>第三节</td></tr><tr><td></td><td>计算侧：新版分组矩阵乘核、收集流水化、缓冲只读写有效行等</td><td>每站 −2.0% 到 −7.5%</td><td>第三节</td></tr><tr><td></td><td>优化器：Muon 只沿一个轴搬一段；修掉白搬 FP32 主权重</td><td>−11.2%；−6.3%（正式修法单量，先上的局部修法 −7.3%）</td><td>第三、九节</td></tr><tr><td></td><td>小核队列：token 排序挪回主核；收集限 2 条在飞＋分两颗小核</td><td>−11.3%；−3.1%（限 2 单开 −2.2%）</td><td>第三、六节</td></tr><tr><td></td><td>梯度 BF16 ＋ 两条运行库开关；优化器前一道屏障</td><td>−16.9%；−6.9%（单量）</td><td>第六、七节</td></tr><tr><td></td><td>长文：短文那套开关整包搬、片上暂存上限、空块不再空转</td><td>−13.5%、−2.3%、−0.8%</td><td>第九节</td></tr><tr><td></td><td>路由：先挑 top-k 再收集</td><td>−0.9%</td><td>开篇总览</td></tr><tr><td></td><td>调度器：融合核不报耗时；照实报 ＋ 门槛 3 ms</td><td>−3.8%；−1.0%</td><td>9.5</td></tr><tr><td></td><td>编译：两进程 ＋ 同形批量 ＋ 视觉塔 scan</td><td>128 片一格 1522 → 181 秒；步时 −0.5%</td><td>9.6</td></tr><tr><td></td><td>精度修正：归一化、前向、梯度写法改回参考实现</td><td>持平到 +0.2%（不为提速）</td><td>第九节</td></tr><tr><td></td><td>小核车道上的数据布局拷贝交回主核</td><td>−1.1%，逐位，已并进页首之后那一版（9.7）</td><td>9.5</td></tr><tr><td>② 没兑现或变慢</td><td>融合核照原样（带耗时估计）</td><td>+7.8%（9.3）、+10.6%（9.5）</td><td>9.3、9.5</td></tr><tr><td></td><td>按实测把各类核的耗时估计校准准</td><td>+4.8% 到 +9.4%</td><td>9.5</td></tr><tr><td></td><td>门槛 4 ms；牛顿迭代改 JAX 循环</td><td>+2.5%；+2.2%</td><td>9.5、9.6</td></tr><tr><td></td><td>两颗小核一起收同一条；注意力前向计算块改小；三个省显存开关一起开</td><td>+1.2%；+2.3%；+11.5%</td><td>第六、九节</td></tr><tr><td>③ 下一步</td><td>全是短文档的数据（每篇只占对角线上的小三角，块里大半被掩掉）</td><td>新版还没测，第一优先</td><td>页首</td></tr><tr><td></td><td>长短文档混拼：按长度分桶</td><td>还没测</td><td>页首</td></tr><tr><td></td><td>减少同一时段挤在小核车道上的通信</td><td>多半要改代码</td><td>9.5</td></tr><tr><td></td><td>128 片全量上卡</td><td>离线编过、放得下，还没上卡</td><td>第九节</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>本课归纳：收益优先对同作业对照量；屏障一行是跨作业（见 7.1），各行在不同底座上，不能相乘，也不能互相比大小。</p></details>
 
 </details>
@@ -7768,7 +7780,7 @@ def after(idx, dep):
   <h3 id="s14-3">14.3　出处台账</h3>
 <details class="foldfig"><summary><b>每个结论出自哪份材料（公开版只写口径）</b></summary>
 
-  <table class="t9 mini" id="tab-ledger"><caption>出处台账</caption><thead><tr><th>结论</th><th>材料</th></tr></thead><tbody><tr><td>理想步时 0.58 秒、在算 3.18／在等 2.07 秒</td><td>本课程作者实测：站 13 那一格对照的主机日志（第 13–20 步）与 profile 第 11 步；峰值按每设备 1155 TFLOP/s（MaxText 与项目报告的常数）</td></tr><tr><td>有效分子的五项口径</td><td>本课程作者实测：按每步真实文档分段逐行重算，在线读数与离线重放逐位一致</td></tr><tr><td>长文有效分子与起点 MFU</td><td>本课程作者实测：1148.2 是按长文数据重放算的平均分子；各格的有效 MFU 用各自窗口那几步的分子，所以长文起点这一格按 1148.2 折算是 17.9%，表里记 17.83%</td></tr><tr><td>有效 MFU 只计矩阵乘、训练取前向 × 3、不计重算（开头的口径说明）</td><td>作者团队的 MFU 方法文档：只计矩阵乘；训练取前向 × 3；不计重算（重算是实现选择，不是模型的量）</td></tr><tr><td>硬件 MFU（定稿那一步，含重算、优化器、冗余）</td><td>本课程作者实测：定稿 4.122 秒那一步的多芯片 profile，实际执行的矩阵运算量（专家矩阵乘、注意力核按真实工作量修正后）÷ 步时 ÷ 1155</td></tr><tr><td>参照阶梯的起点</td><td>上游 MaxText 公开仓库一个分支里 DeepSeek V3 专用实现的 README（v7x、FP8、序列 8192）</td></tr><tr><td>阶梯五步、同条件对照、自己多花在哪</td><td>本课程作者实测（同样 64 片 v7x）；「自己多花」按最忙的设备修正，是推断</td></tr><tr><td>那 561 毫秒逐项拆</td><td>本课程作者实测：两份 profile 逐算子对账，各项相加 573 对 561</td></tr><tr><td>第五节：该省与实省、一重一轻</td><td>本课程作者实测；两颗芯片不是同一步，只当量级</td></tr><tr><td>链路速度</td><td>本课程作者实测：五种组合的字节 ÷ 耗时；对公开规格的比较是推断</td></tr><tr><td>超可加是口径</td><td>本课程作者实测；新数据上的单项来自另一个作业，在跨作业尺子以内</td></tr><tr><td>屏障</td><td>本课程作者实测：profile ＋ 编译产物；「调度器因显存紧不敢拉长通信」是推断</td></tr><tr><td>第七节融合核：省下的 183 毫秒怎么拆（核本体 84.7、相邻的融合约 70、零散约 28）</td><td>本课程作者实测：同一分配两格的 profile 与编译产物</td></tr><tr><td>运行库版本二分、展开 8 次修法</td><td>本课程作者实测：同一颗核（SparseCore 上做 ragged gather-reduce 的核）用各个公开版本离线单独编译，数热循环的指令包；展开 8 次后每次向量乘摊到的指令包回到旧版本水平（作者调优记录核实）</td></tr><tr><td>优化器白搬 FP32 主权重、修好 −6.3%</td><td>本课程作者实测：离线编译产物沿操作数逐条追（一条 all-to-all 的输入是参数本身）；同一作业两格，第 5–9 步；「占一步一成六」是本课推导</td></tr><tr><td>融合核在少重算的配置上</td><td>本课程作者实测：对照在三个作业里都是约 4.35 秒；profile 各层取中位与编译产物指令顺序；原因见 9.5 的配对规则（那一格本身没有单独去掉估计重测）</td></tr><tr><td>9.5：核报耗时括号就空、不报快、校准反而慢</td><td>本课程作者实测：离线编译导出调度器的时间线（窗与窗里排进的计算都是调度器的估计）；上卡八格同一对照、各在不同常驻机器上，30 步取第 13–20 步；估计 ÷ 实测按对照那格 profile 单次耗时</td></tr><tr><td>9.5：层调度器配搭档的规则、融合核成了收集的搭档</td><td>本课程作者核实：编译器调度行为的整理，对照最终编译产物里每条通信的调度分组（报耗时与融合核同组、不报与矩阵乘同组、门槛 0.2–0.5 ms 与搬运核同组）；校准各格换了哪些搭档没逐格拆</td></tr><tr><td>9.5：正路上卡（判据排第一）</td><td>本课程作者实测：同一台常驻机器复测 3.907 → 3.868 秒、30 步逐位相同；profile 每步等待合计与各条通信的露出；专家收集多露出的部分是在小核 1 上排队（拆账），旁证是把多核集合通信放进车道的判据对得上专家收集露出</td></tr><tr><td>9.5：门槛曲线</td><td>本课程作者预测：4 层模型只在 CPU 上编，按实测核时长回放（客观判据，八格上校验过、绝对值偏低约 15%，只用来排名）；64 片、128 片两种拓扑；曲线本身是预测，3 ms 那格的上卡见上一行</td></tr><tr><td>9.6：编译时间、显存、各刀的数值</td><td>本课程作者实测：独占一台 192 vCPU 编译机的墙钟；优化前程序指令数按调用栈归类；产物逐字节比对；显存为离线编译的 heap；上卡同作业 30 步（最终候选 3.926 → 3.907 秒、不逐位、噪声量级）与 300 步对 v4（当时的推荐配置）−9.0e-6；第一刀单开 +2.2%、不采用</td></tr><tr><td>竞争的开关 × 次数</td><td>本课程作者实测：NaN 每格 3 次、逐位比每格 9–18 次；最可能的竞争对是静态分析找到的，未在硬件上证实</td></tr><tr><td>初始化与强制舍入</td><td>本课程作者实测：两种随机数实现各跑一对；强制舍入两边都开以后离线扫编译产物</td></tr><tr><td>编年史 28 站、两个衔接点</td><td>本课程作者实测：作者私有编年史总表；「对上一步」优先同作业对照，跨作业的写明</td></tr><tr><td>站 24（定稿前最快一站）</td><td>本课程作者实测：同作业对照 4.174 秒；30 步逐位相同；复测 4.096 秒</td></tr><tr><td>站 25（精度修正）</td><td>本课程作者实测：同作业关掉那两处 4.102 / 4.099 秒；300 步带符号 loss 偏差 +6.8e-5 → −1.7e-5</td></tr><tr><td>站 26（前向精度写法改回参考实现）</td><td>本课程作者实测：同作业对照 4.099 / 4.104 秒，+0.2%</td></tr><tr><td>站 27 定稿与定稿时的对外口径</td><td>本课程作者实测：同作业对照 4.110 秒，+0.1%；梯度组 6 处逐处单测；长跑取第 5–199 步，0 次回放、0 丢 token</td></tr><tr><td>定稿之后三步（30 步 25.74%）与对外口径</td><td>本课程作者实测：最后一步对同一台机器上的对照 3.907 秒 −1.0%，调度部分 30 步逐位；上一步对同作业对照 4.088 秒，−3.8%；长跑取第 5–199 步，0 次回放、0 丢 token，比上一步的长跑 4.018 秒快 1.9%；128 片全量离线编过，正常步 90.69 GiB</td></tr><tr><td>同一底座首尾直接比</td><td>本课程作者实测：20 层底座、长文数据、同一个作业</td></tr><tr><td>第十一节：稀疏注意力核的设计、29 轮读数、定稿、整层代理</td><td>本课程作者团队实测：稀疏核的设计文档与逐轮记录、每轮的上卡读数（单设备、同一进程里稀疏对稠密；生产配置的运行库设置、连续派发的设备时间口径）；真实挑选是公开的 Hy4 预览版权重在 CPU 上抓的 32K 长文与一本书前 256K 的 top-k；32 头那列假设它的挑选统计跟 64 头相近；「每层账本」按 4 层一组摊，是推断</td></tr><tr><td>第十一节：公开实现里借的东西</td><td>openxla/tokamax 的稀疏 MLA 推理前向、sgl-project/sglang-jax 的 DSA prefill 核与 sink 写法（2026-11-23 读到的版本）</td></tr><tr><td>第十一节：整模型读数、一步拆账、热身与蒸馏</td><td>本课程作者团队实测：64 片 v7x、32 头的模型，稠密与稀疏同配置、同一批，32K 与 256K 每设备都是 16K 个 token；四个长度的主报回放真实挑选，优化过程、拆账、蒸馏那几刀是按真实挑选统计拟合的合成选择；拆账取 profile 中位步；17K 交点、阿姆达尔上限、三种分子是本课推导</td></tr><tr><td>第十一节：GPU 参照与向成熟核取经</td><td>一组 GPU 上的单层注意力模块读数（DeepSeek V3.2 形状，只作量级参照）；DeepSeek V3.2 技术报告（arXiv <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">2512.02556</a>，indexer 可用 FP8 实现）；jax-ml/jax 与 openxla/tokamax 里两份公开 splash 实现的提交史</td></tr><tr><td>第十二节：四个长度一套配置、排先后、按下标求导、写栅栏、扁平层结构、调度的边界</td><td>本课程作者团队实测：64 片 v7x、32 头的模型、真实挑选回放，每格稠密与稀疏同一作业、第 12–21 步中位；屏障与空内核的次序、暂存份数、浮点相等掩码都在最终编译产物里逐条核过；写栅栏的单卡微基准与正对照、扁平与嵌套同作业对照；潜力表取同作业 profile 中位步</td></tr><tr><td>第十三节：3 倍预算、dKV 散射 4 槽、top-k 两刀、两个省换布局的开关、露出按等待原因拆、链路上限、空窗与跨层传递、放大</td><td>本课程作者团队实测：64 片 v7x、32 头的模型、真实挑选回放，每格稠密与稀疏同一作业、第 12–21 步中位；露出拆账取同作业 profile 中位步（rank 0 那颗设备），各 rank 负载取回放挑选的统计；链路理论时间按官方每芯片双向 1200 GB/s、6 条链路均分推算（推断）；跨层传递、F 层规约延后、indexer 收尾三处是离线编译结论，上卡在测；放大那组（128–1024 片）与 1M 用的是较早一版代码，1M 为合成挑选；四个长度接回两个开关后的读数是同作业实测，已进推荐配置；预算取同作业 profile 中位步，理想打包下限是本课推导</td></tr><tr><td>13.7：编译器的标量交接竞争</td><td>公开的精度对齐工具仓库 janus（github.com/yangwhale/janus，提交 9bd374d）的案例 20；查法见专题八第十节</td></tr><tr><td>定稿后 300 步数值验证</td><td>本课程作者实测：三条曲线同一个作业，第 1–299 步逐步 loss 相对差；负责数值的人接受</td></tr><tr><td>模型结构</td><td>Hy4 公开模型卡（Hugging Face，2026-11 开源）：https://huggingface.co/tencent/Hy4</td></tr></tbody></table>
+  <table class="t9 mini" id="tab-ledger"><caption>出处台账</caption><thead><tr><th>结论</th><th>材料</th></tr></thead><tbody><tr><td>理想步时 0.58 秒、在算 3.18／在等 2.07 秒</td><td>本课程作者实测：站 13 那一格对照的主机日志（第 13–20 步）与 profile 第 11 步；峰值按每设备 1155 TFLOP/s（MaxText 与项目报告的常数）</td></tr><tr><td>有效分子的五项口径</td><td>本课程作者实测：按每步真实文档分段逐行重算，在线读数与离线重放逐位一致</td></tr><tr><td>长文有效分子与起点 MFU</td><td>本课程作者实测：1148.2 是按长文数据重放算的平均分子；各格的有效 MFU 用各自窗口那几步的分子，所以长文起点这一格按 1148.2 折算是 17.9%，表里记 17.83%</td></tr><tr><td>有效 MFU 只计矩阵乘、训练取前向 × 3、不计重算（开头的口径说明）</td><td>作者团队的 MFU 方法文档：只计矩阵乘；训练取前向 × 3；不计重算（重算是实现选择，不是模型的量）</td></tr><tr><td>硬件 MFU（定稿那一步，含重算、优化器、冗余）</td><td>本课程作者实测：定稿 4.122 秒那一步的多芯片 profile，实际执行的矩阵运算量（专家矩阵乘、注意力核按真实工作量修正后）÷ 步时 ÷ 1155</td></tr><tr><td>参照阶梯的起点</td><td>上游 MaxText 公开仓库一个分支里 DeepSeek V3 专用实现的 README（v7x、FP8、序列 8192）</td></tr><tr><td>阶梯五步、同条件对照、自己多花在哪</td><td>本课程作者实测（同样 64 片 v7x）；「自己多花」按最忙的设备修正，是推断</td></tr><tr><td>那 561 毫秒逐项拆</td><td>本课程作者实测：两份 profile 逐算子对账，各项相加 573 对 561</td></tr><tr><td>第五节：该省与实省、一重一轻</td><td>本课程作者实测；两颗芯片不是同一步，只当量级</td></tr><tr><td>链路速度</td><td>本课程作者实测：五种组合的字节 ÷ 耗时；对公开规格的比较是推断</td></tr><tr><td>超可加是口径</td><td>本课程作者实测；新数据上的单项来自另一个作业，在跨作业尺子以内</td></tr><tr><td>屏障</td><td>本课程作者实测：profile ＋ 编译产物；「调度器因显存紧不敢拉长通信」是推断</td></tr><tr><td>第七节融合核：省下的 183 毫秒怎么拆（核本体 84.7、相邻的融合约 70、零散约 28）</td><td>本课程作者实测：同一分配两格的 profile 与编译产物</td></tr><tr><td>运行库版本二分、展开 8 次修法</td><td>本课程作者实测：同一颗核（SparseCore 上做 ragged gather-reduce 的核）用各个公开版本离线单独编译，数热循环的指令包；展开 8 次后每次向量乘摊到的指令包回到旧版本水平（作者调优记录核实）</td></tr><tr><td>优化器白搬 FP32 主权重、修好 −6.3%</td><td>本课程作者实测：离线编译产物沿操作数逐条追（一条 all-to-all 的输入是参数本身）；同一作业两格，第 5–9 步；「占一步一成六」是本课推导</td></tr><tr><td>融合核在少重算的配置上</td><td>本课程作者实测：对照在三个作业里都是约 4.35 秒；profile 各层取中位与编译产物指令顺序；原因见 9.5 的配对规则（那一格本身没有单独去掉估计重测）</td></tr><tr><td>9.5：核报耗时括号就空、不报快、校准反而慢</td><td>本课程作者实测：离线编译导出调度器的时间线（窗与窗里排进的计算都是调度器的估计）；上卡八格同一对照、各在不同常驻机器上，30 步取第 13–20 步；估计 ÷ 实测按对照那格 profile 单次耗时</td></tr><tr><td>9.5：层调度器配搭档的规则、融合核成了收集的搭档</td><td>本课程作者核实：编译器调度行为的整理，对照最终编译产物里每条通信的调度分组（报耗时与融合核同组、不报与矩阵乘同组、门槛 0.2–0.5 ms 与搬运核同组）；校准各格换了哪些搭档没逐格拆</td></tr><tr><td>9.5：正路上卡（判据排第一）</td><td>本课程作者实测：同一台常驻机器复测 3.907 → 3.868 秒、30 步逐位相同；profile 每步等待合计与各条通信的露出；专家收集多露出的部分是在小核 1 上排队（拆账），旁证是把多核集合通信放进车道的判据对得上专家收集露出</td></tr><tr><td>9.5：门槛曲线</td><td>本课程作者预测：4 层模型只在 CPU 上编，按实测核时长回放（客观判据，八格上校验过、绝对值偏低约 15%，只用来排名）；64 片、128 片两种拓扑；曲线本身是预测，3 ms 那格的上卡见上一行</td></tr><tr><td>9.6：编译时间、显存、各刀的数值</td><td>本课程作者实测：独占一台 192 vCPU 编译机的墙钟；优化前程序指令数按调用栈归类；产物逐字节比对；显存为离线编译的 heap；上卡同作业 30 步（最终候选 3.926 → 3.907 秒、不逐位、噪声量级）与 300 步对当时的推荐配置−9.0e-6；第一刀单开 +2.2%、不采用</td></tr><tr><td>竞争的开关 × 次数</td><td>本课程作者实测：NaN 每格 3 次、逐位比每格 9–18 次；当时静态分析的头号嫌疑，后来没证实；根因见 13.7</td></tr><tr><td>初始化与强制舍入</td><td>本课程作者实测：两种随机数实现各跑一对；强制舍入两边都开以后离线扫编译产物</td></tr><tr><td>编年史 28 站、两个衔接点</td><td>本课程作者实测：作者私有编年史总表；「对上一步」优先同作业对照，跨作业的写明</td></tr><tr><td>站 24（定稿前最快一站）</td><td>本课程作者实测：同作业对照 4.174 秒；30 步逐位相同；复测 4.096 秒</td></tr><tr><td>站 25（精度修正）</td><td>本课程作者实测：同作业关掉那两处 4.102 / 4.099 秒；300 步带符号 loss 偏差 +6.8e-5 → −1.7e-5</td></tr><tr><td>站 26（前向精度写法改回参考实现）</td><td>本课程作者实测：同作业对照 4.099 / 4.104 秒，+0.2%</td></tr><tr><td>站 27 定稿与定稿时的对外口径</td><td>本课程作者实测：同作业对照 4.110 秒，+0.1%；梯度组 6 处逐处单测；长跑取第 5–199 步，0 次回放、0 丢 token</td></tr><tr><td>定稿之后三步（30 步 25.74%）与对外口径</td><td>本课程作者实测：最后一步对同一台机器上的对照 3.907 秒 −1.0%，调度部分 30 步逐位；上一步对同作业对照 4.088 秒，−3.8%；长跑取第 5–199 步，0 次回放、0 丢 token，比上一步的长跑 4.018 秒快 1.9%；128 片全量离线编过，正常步 90.69 GiB</td></tr><tr><td>同一底座首尾直接比</td><td>本课程作者实测：20 层底座、长文数据、同一个作业</td></tr><tr><td>第十一节：稀疏注意力核的设计、29 轮读数、定稿、整层代理</td><td>本课程作者团队实测：稀疏核的设计文档与逐轮记录、每轮的上卡读数（单设备、同一进程里稀疏对稠密；生产配置的运行库设置、连续派发的设备时间口径）；真实挑选是公开的 Hy4 预览版权重在 CPU 上抓的 32K 长文与一本书前 256K 的 top-k；32 头那列假设它的挑选统计跟 64 头相近；「每层账本」按 4 层一组摊，是推断</td></tr><tr><td>第十一节：公开实现里借的东西</td><td>openxla/tokamax 的稀疏 MLA 推理前向、sgl-project/sglang-jax 的 DSA prefill 核与 sink 写法（2026-11-23 读到的版本）</td></tr><tr><td>第十一节：整模型读数、一步拆账、热身与蒸馏</td><td>本课程作者团队实测：64 片 v7x、32 头的模型，稠密与稀疏同配置、同一批，32K 与 256K 每设备都是 16K 个 token；四个长度的主报回放真实挑选，优化过程、拆账、蒸馏那几刀是按真实挑选统计拟合的合成选择；拆账取 profile 中位步；17K 交点、阿姆达尔上限、三种分子是本课推导</td></tr><tr><td>第十一节：GPU 参照与向成熟核取经</td><td>一组 GPU 上的单层注意力模块读数（DeepSeek V3.2 形状，只作量级参照）；DeepSeek V3.2 技术报告（arXiv <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">2512.02556</a>，indexer 可用 FP8 实现）；jax-ml/jax 与 openxla/tokamax 里两份公开 splash 实现的提交史</td></tr><tr><td>第十二节：四个长度一套配置、排先后、按下标求导、写栅栏、扁平层结构、调度的边界</td><td>本课程作者团队实测：64 片 v7x、32 头的模型、真实挑选回放，每格稠密与稀疏同一作业、第 12–21 步中位；屏障与空内核的次序、暂存份数、浮点相等掩码都在最终编译产物里逐条核过；写栅栏的单卡微基准与正对照、扁平与嵌套同作业对照；潜力表取同作业 profile 中位步</td></tr><tr><td>第十三节：3 倍预算、dKV 散射 4 槽、top-k 两刀、两个省换布局的开关、露出按等待原因拆、链路上限、空窗与跨层传递、放大</td><td>本课程作者团队实测：64 片 v7x、32 头的模型、真实挑选回放，每格稠密与稀疏同一作业、第 12–21 步中位；露出拆账取同作业 profile 中位步（rank 0 那颗设备），各 rank 负载取回放挑选的统计；链路理论时间按官方每芯片双向 1200 GB/s、6 条链路均分推算（推断）；跨层传递、F 层规约延后、indexer 收尾三处是离线编译结论，上卡在测；放大那组（128–1024 片）与 1M 用的是较早一版代码，1M 为合成挑选；四个长度接回两个开关后的读数是同作业实测，已进推荐配置；预算取同作业 profile 中位步，理想打包下限是本课推导</td></tr><tr><td>13.7：编译器的标量交接竞争</td><td>公开的精度对齐工具仓库 janus（github.com/yangwhale/janus，提交 9bd374d）的案例 20；查法见专题八第十节</td></tr><tr><td>定稿后 300 步数值验证</td><td>本课程作者实测：三条曲线同一个作业，第 1–299 步逐步 loss 相对差；负责数值的人接受</td></tr><tr><td>模型结构</td><td>Hy4 公开模型卡（Hugging Face，2026-11 开源）：https://huggingface.co/tencent/Hy4</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>本讲的数都对应作者私有实验记录里的具体日志、profile 和编译产物；公开仓库里只写口径，不写作业名和路径。</p></details>
 
 </details>

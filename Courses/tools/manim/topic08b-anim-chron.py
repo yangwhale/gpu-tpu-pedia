@@ -15,8 +15,8 @@ r"""专题九 · 开场编年史的动画：一站一站降下去，两次换底
     所以第二道虚线处柱子是从站 13 的高度（5.311，画一条点线引过来）跳到 5.553，不是从站 16 的 4.049 跳。
   · 终点：N.END_S ＝ 4.116、N.END_MFU ＝ 24.18（站 27，梯度四处精度写法改回参考实现，+0.1%；站 26 N.S26_S ／ N.S26_MFU ＝ 4.108 ／ 24.23；站 25 N.S25_S ／ N.S25_MFU ＝ 4.097 ／ 24.30；最快一站是站 24 N.S24_S ／ N.S24_MFU ＝ 4.094 ／ 24.32；更早：站 23 N.S23_S / N.S23_MFU ＝ 4.178 / 23.83，
     站 22 N.S22_S / N.S22_MFU ＝ 4.192 / 23.75，站 21 N.S21_S / N.S21_MFU ＝ 4.225 / 23.56）。
-  · 配色照 tools/topic08b-fig-chron.py 的 KCOL：通信字节 红、小核队列 橙、排法调度与优化器 蓝、数据 灰；
-    换底座后的起点是灰色虚线框。站 0 在静态图里也按「bytes」涂红，这里跟着。
+  · 配色照 tools/topic08b-fig-chron.py 的 KCOL：通信字节 深青、小核队列 橙、排法调度与优化器 蓝、数据 灰；
+    换底座后的起点是灰色虚线框。站 0 在静态图里也按「bytes」涂深青，这里跟着。
 
 ⛔ 刻意没画
   · 不写芯片数；段名写「20 层底座」「半层底座·短文」「半层底座·长文」（层数来自公开模型卡）。
@@ -37,7 +37,7 @@ import sys
 
 import manim as _mn; _mn.Text.set_default(font="Noto Sans CJK SC"); _mn.MarkupText.set_default(font="Noto Sans CJK SC")   # 统一字体
 from manim import (Scene, VGroup, Rectangle, Line, DashedLine, Dot, Text, ValueTracker, always_redraw,
-                   WHITE, GREY, GREY_B, BLUE, RED, YELLOW, ORANGE, GREEN, LEFT, RIGHT, UP, DOWN, linear)
+                   WHITE, GREY, GREY_B, BLUE, YELLOW, ORANGE, GREEN, LEFT, RIGHT, UP, DOWN, linear)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
@@ -62,8 +62,9 @@ assert N.LONG[-1][5] == "num" and N.LONG[-2][5] == "num" and N.LONG[-3][5] == "n
 assert N.FRONT[0][2] == 12.743
 
 SEG_NAME = ["20 层底座", "半层·短文", "半层·长文"]
-KCOL = {"bytes": RED, "scq": ORANGE, "sched": BLUE, "data": GREY_B, "num": GREEN}
-LEGEND = [(RED, "通信字节"), (ORANGE, "小核队列"), (BLUE, "排法与 kernel"), (GREY_B, "数据"), (GREEN, "精度修正")]
+TEAL_BYTES = "#26A69A"   # R15：红只留给「主核停着等」；通信字节这一类改深青（静态图用 CY）
+KCOL = {"bytes": TEAL_BYTES, "scq": ORANGE, "sched": BLUE, "data": GREY_B, "num": GREEN}
+LEGEND = [(TEAL_BYTES, "通信字节"), (ORANGE, "小核队列"), (BLUE, "排法与 kernel"), (GREY_B, "数据"), (GREEN, "精度修正")]
 
 # 槽位：(标签, 步时, 有效 MFU, 段, 白话, 颜色类别, 起始高度来自哪个槽)
 SLOTS = []
