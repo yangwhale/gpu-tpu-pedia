@@ -6642,7 +6642,7 @@ def after(idx, dep):
 <text class="svglbl" x="20" y="641" fill="#b06000" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">窗口和小核队列的先后是同一件事：调度器把发起放在用之前一两个核；提前就得越过一串收集、散射、数据格式，被越过的若在关键路径上，等待只是换了地方</tspan></text>
 </svg><figcaption><b>比每行深灰和浅蓝：深灰是现在盖住的，浅蓝是能盖的；只有最后一行浅蓝也很短。右边的分段条是要插队越过的小核活。</b><span class="capmore"><br><em>256K，同作业 profile。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（256K，同作业 profile 中位步）：最终程序的调度序 × profile 里每条指令实测的主核时长；「最早合法发起」＝ 它的输入里最后一个不是循环输入纯函数的生产者之后。每条等待（毫秒）：S 层专家梯度规约 5.26、F 层注意力投影权重重收 8.06、F 层专家梯度规约 3.14、F 层专家权重收集 3.25、S 层专家权重收集 1.89、S 层专家权重重收 4.02。</p>
 <p>S 层专家梯度规约那一段里两颗小核忙 99%／92%：小核满了，换位只是把等待在几条之间挪。</p></details></figure>
-  <p>除了 S 层专家权重的反向重收（迭代里前面只有 3.4 毫秒计算，得跨层提前），露出最大的 13 条里，其余 12 条前面都有 11–87 毫秒计算，远大于它在小核上执行的 2–12 毫秒：<b>不是盖不住，是没挪对</b>，调度器总把发起放在用之前一两个核。</p>
+  <p>除了 S 层专家权重的反向重收（前面只有 3.4 毫秒计算，13.8），露出最大的 13 条里，其余 12 条前面都有 11–87 毫秒计算，远大于它在小核上执行的 2–12 毫秒：<b>不是盖不住，是没挪对</b>，调度器总把发起放在用之前一两个核。</p>
   <p>为什么挪不动：从编译产物看，小核上的异步操作之间带着控制边，串成一条链，发起接发起、完成接完成（这份程序里两颗小核的操作串在同一条链上）；调度之后的重叠变换只在链内冒泡，不越过链上的前一个。要把一条通信提早，就得让它在链上插到几十个收集、散射、数据格式前面。</p>
   <p>照表把通信越过非关键小核操作往前挪，逐条试下来没有收益。</p>
 <details class="foldfig"><summary><b>调度能挪动什么：三层手段各自的边界</b></summary>
@@ -7582,7 +7582,12 @@ def after(idx, dep):
   <p><b>256K 6.195 → 5.915 秒，对稠密 2.49 → 2.60 倍；128K 1.67 → 1.76，64K 1.23 → 1.32，32K 0.98 → 1.05：第一次快过稠密</b>（同作业实测，已进推荐配置）。离 3 倍还差约 0.8 秒。</p>
 
   <h3 id="s13-8">13.8　下一刀：跨层预取，空窗在 S 层反向的中段（在测）</h3>
-  <p>专家权重的反向重收还有一项「依赖」约 76 毫秒：S 层反向一开头就要用它（12.6），只能由上一层提前收。以前试过全量预取，挤掉了本层的散射和规约，反而慢。这次先看小核哪段有空：</p>
+  <p>专家权重的反向重收还有一项「依赖」约 76 毫秒。为什么前向收它盖得住、反向盖不住，看推荐配置反向时哪些现成、哪些重算：</p>
+
+  <table class="t9 mini" id="tab-remat"><caption>推荐配置的重算策略：反向时哪些现成、哪些重算</caption><thead><tr><th></th><th>内容</th><th>对露出的含义</th></tr></thead><tbody><tr><td>存下，不重算</td><td>每层输入；稀疏注意力核的输出和 lse；top-k 下标与元数据；MoE 路由表；蒸馏学生的 logq</td><td>注意力核心、indexer 反向不重跑</td></tr><tr><td>反向重算</td><td>Q／KV 投影（含 MLA 低秩投影）、输出投影、各处 norm、MoE 专家矩阵乘和排好序的 MoE 输入</td><td><b>反向第一件事就是重算 MoE</b>，前面只垫着输出投影、残差、norm 一小段（3–4 毫秒），每层约 6 毫秒的专家权重重收盖不住</td></tr></tbody></table>
+  <details class="figsrc"><summary>出处与口径</summary><p>推荐配置用上游 MaxText 的 custom 重算策略，表里没列的按默认重算；稀疏注意力核的输出与 lse、top-k 这两类，DSA 的实现把它们固定存下，配置怎么写都存。</p><p>实测：前向收专家权重时前面有完整的注意力（投影、稀疏核）垫着，重的那颗上前向专家权重收集只露约 25 毫秒；反向重收的「依赖」rank 0 约 76 毫秒、重的那颗约 67 毫秒。「前面只有 3–4 毫秒」是两份 profile 的读数（3.4／3.7）。Q／KV 投影的重算也在同一趟里，但要到注意力反向才用，调度器排在后面；挪到前面垫重收要多存一段激活、涨显存，没试过。</p></details>
+
+  <p>所以只能由上一层提前收。以前试过全量预取，挤掉了本层的散射和规约，反而慢。这次先看小核哪段有空：</p>
 <figure class="fbox fwide" id="fig-dsa-window"><svg viewBox="0 0 1400 476" width="100%" role="img" aria-label="S 层反向一层分三段：头 30.5 毫秒（重收本层的专家权重，小核 0 忙 60%），中 28.8 毫秒（MoE 反向和重算，小核 0 只忙 32%，约 19 毫秒空着），尾 30.2 毫秒（注意力反向、dKV 散射、梯度规约，小核 0 忙 76%）。下一层要重收的专家权重 wi 4 毫秒、wo 2 毫秒，放进中段放得下；以前试过的跨层预取是在层的开头或尾部发，挤掉了自己的散射和规约，所以没快。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">跨层预取的 6 毫秒放哪：S 层反向的中段，小核 0 只忙三成</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">一层 S 层反向的三段（横向按时长画）；每段下面的细条 ＝ 这一段里小核 0 在忙的比例（不表示忙在哪个时刻）</text>
