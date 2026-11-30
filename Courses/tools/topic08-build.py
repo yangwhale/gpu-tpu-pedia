@@ -256,21 +256,24 @@ _FOUND_ROWS = [
         ("DDP 和 FSDP 数学等价，曲线却超出噪声", "词嵌入梯度离 FP64 是 GPU 的 3.62 倍‖：纯数据并行 1.51e-2，GPU 4.17e-3（R 3.62）；全出在 39 个词上", "第八节", "s八"),
         ("一个 FP32 开关打开，一块梯度凭空没了", "r 冲到 611", "§8.2", "s8-2"),
     ]),
-    # 2026-11-28 夜：第十节「TPU 自己跟自己」两件（对齐记录混元 4 案例 19、18；数走 topic08_numbers 的 RACE_* ／ RMAX_*）
-    ("TPU 程序自己出的错：参照不稳，后面的比较都不作数", [
+    # 2026-11-28 夜：第十节「TPU 自己跟自己」两件（对齐记录混元 4 案例 19、18；数走 topic08_numbers 的 RACE_* ／ RMAX_*）；11-30 加案例 20（编译器自己的竞争），18 → 19 处
+    ("TPU 程序和编译器自己出的错：参照不稳，后面的比较都不作数", [
         ("同一份程序、同样的输入，复跑 «RACE_RUNS» 次有 «RACE_SPLIT» 次在某一步分开：TPU 复跑不是逐位的吗？", "梯度范数只差相对 «RACE_GN_REL_T»，曲线看不出‖：分开那一步；没报错；根子在一个自写内核只等「读完」、不等「写完」；修好的代价：每步慢约 0.1%", "§10.3", "s10-3"),
+        # 11-30：§10.3 第二个例子（对齐记录混元 4 案例 20），口径照公开版：只写已知问题、当前稳定版实测仍在
+        ("只改专家权重的切法，同一份程序、同样的输入，参数在随机的一步变 NaN，学习率为 0 的第 0 步也坏，有时只悄悄分叉", "复跑不逐位，严重时 NaN‖：没报错；根子在编译器：一条融合内核往 SMEM 写值，下一条读它，读抢在写完之前；编译器已知问题，当前稳定版实测仍在；规避：关掉小标量跨指令进 SMEM，步时约 0.03%", "§10.3", "s10-3"),
         ("总梯度范数只差 «RMAX_GN»，一层路由的梯度却少了约 5%：梯度是怎么丢的？", "那层路由权重的梯度只剩 «RMAX_SCALE_T» 倍‖：反向靠「两个数相等」找位置，编译器重算出的那份末位变了（推断），约 5% 的位置对不上；开关修好，代价：每步慢约 2%", "§10.4", "s10-4"),
     ]),
 ]
 _FOUND_N = sum(len(g[1]) for g in _FOUND_ROWS)
-assert _FOUND_N == 18, _FOUND_N
+assert _FOUND_N == 19, _FOUND_N
+# 11-30：加到 19 行后 1366×768 下表高 739 px ＋ 吸顶目录 45 超一屏；表下说明压成一行，实测 720 ＋ 45 ＝ 765 px。再加行先量这一处。
 FOUND = ('''
 <div class="wrap" id="found">
 <div class="foundbox">
   <div class="ft">开场：真正查清的 ''' + str(_FOUND_N) + ''' 处<span class="fnote" style="float:right;font-weight:400;margin:0;padding-top:4px">读法：先只看浅蓝底的分组标题。R：离 FP64 的距离之比（§4.2）；r：曲线上的差 ÷ GPU 自己的噪声上限，超过 2 判不过（§3.3）；格：末位差几格（§5.5 折叠）。</span></div>
   <table class="t9 ftab"><thead><tr><th>查出来的现象</th><th>影响多大</th><th>在哪讲</th></tr></thead><tbody>
 ''' + "".join(_fgrp(t, len(rows)) + "".join(_frow(*r) for r in rows) for t, rows in _FOUND_ROWS) + '''  </tbody></table>
-  <p class="fnote">后两次迁移，两边为对上改了七十来处，编译器省掉的舍入一份程序就有 272 处，多数盖不过 GPU 自己的噪声。上面 ''' + str(_FOUND_N) + ''' 处是三次迁移加混元 4 的一个长上下文配置里真正查清的（最后两行出自这个配置）；点「在哪讲」跳过去。「…」点开看细数。</p>
+  <p class="fnote">上面 ''' + str(_FOUND_N) + ''' 处是三次迁移和混元 4 里真正查清的（最后三行：编译器那行出自一个内部配置，另两行出自一套长上下文配置）；后两次迁移另改了七十来处、被省的舍入一份程序 272 处，多数盖不过噪声。「…」看细数。</p>
 </div>
 </div>
 ''')
@@ -2548,7 +2551,9 @@ for _n in ("1,950", "0.033", "3.45", "1.235", "0.127", "17.1", "2.07e-2"):
 #   ⛔ 禁词表在仓库外的私有文件里（见 course_banned.py），这里连哈希都不放 —— 短词的哈希能被反推。
 import course_banned  # noqa: E402
 import glob  # noqa: E402
-_SRC = "\n".join(io.open(_f, encoding="utf-8").read() for _f in sorted(glob.glob(os.path.join(HERE, "topic08*")) + glob.glob(os.path.join(HERE, "manim", "topic08-anim-*.py"))))
+#   只扫专题八自己的源（topic08-*、topic08_*）：专题九的 topic08b* 有自己的闸门和禁词节（topic08b-build.py），口径不同，
+#   11-30 前 glob 写成 topic08* 把它也扫进来，专题九源码里一处仓库名让专题八构建失败。
+_SRC = "\n".join(io.open(_f, encoding="utf-8").read() for _f in sorted(glob.glob(os.path.join(HERE, "topic08-*")) + glob.glob(os.path.join(HERE, "topic08_*")) + glob.glob(os.path.join(HERE, "manim", "topic08-anim-*.py"))))
 # 唯一的例外：公开版仓库钉在完整 sha 上的链接（只认这一个前缀；源码里拼成 PUB_REPO 也一并认）
 _SRC = _SRC.replace('PUB_REPO = "https://github.com/yangwhale/" + "jan" + "us"', "")
 _SRC = _SRC.replace("yangwhale/" + "jan" + "us", "")   # 讲义里写仓库全名的地方（只认 owner/仓库 这一个全名）

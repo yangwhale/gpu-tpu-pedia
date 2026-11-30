@@ -935,7 +935,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
 <div class="wrap" id="found">
 <div class="foundbox">
-  <div class="ft">开场：真正查清的 18 处<span class="fnote" style="float:right;font-weight:400;margin:0;padding-top:4px">读法：先只看浅蓝底的分组标题。R：离 FP64 的距离之比（<a href="#s4-2">§4.2</a>）；r：曲线上的差 ÷ GPU 自己的噪声上限，超过 2 判不过（<a href="#s3-3">§3.3</a>）；格：末位差几格（<a href="#s5-5">§5.5</a> 折叠）。</span></div>
+  <div class="ft">开场：真正查清的 19 处<span class="fnote" style="float:right;font-weight:400;margin:0;padding-top:4px">读法：先只看浅蓝底的分组标题。R：离 FP64 的距离之比（<a href="#s4-2">§4.2</a>）；r：曲线上的差 ÷ GPU 自己的噪声上限，超过 2 判不过（<a href="#s3-3">§3.3</a>）；格：末位差几格（<a href="#s5-5">§5.5</a> 折叠）。</span></div>
   <table class="t9 ftab"><thead><tr><th>查出来的现象</th><th>影响多大</th><th>在哪讲</th></tr></thead><tbody>
 <tr class="fgrp"><td colspan="3"><b>写的，不是生效的</b>　<span>3 处</span></td></tr>
 <tr><td>权重衰减：GPU 框架模板里两个默认值分了家，优化器写 0.1、调度器写 0.033，调度器每步覆盖</td><td class="fimp">实际生效 0.033，0.1 一步没用上<details class="fmore"><summary>…</summary>：差 3 倍；GPU↔TPU 曲线上看不出</details></td><td><a href="#s2-3">§2.3</a></td></tr>
@@ -958,11 +958,12 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <tr><td>TPU 的主 loss 三百步以后平均比 GPU 低约 1.7e-4：TPU 算错了吗？</td><td class="fimp">第 301–1000 步带符号均值 −1.66e-4（相对）<details class="fmore"><summary>…</summary>：对一份 GPU 基线；第 1000 步参数范数多涨 2.1e-2（绝对差，参数范数约 3042）。答案在一个谁都没怀疑的地方</details></td><td><a href="#s七">第七节</a></td></tr>
 <tr><td>DDP 和 FSDP 数学等价，曲线却超出噪声</td><td class="fimp">词嵌入梯度离 FP64 是 GPU 的 3.62 倍<details class="fmore"><summary>…</summary>：纯数据并行 1.51e-2，GPU 4.17e-3（R 3.62）；全出在 39 个词上</details></td><td><a href="#s八">第八节</a></td></tr>
 <tr><td>一个 FP32 开关打开，一块梯度凭空没了</td><td class="fimp">r 冲到 611</td><td><a href="#s8-2">§8.2</a></td></tr>
-<tr class="fgrp"><td colspan="3"><b>TPU 程序自己出的错：参照不稳，后面的比较都不作数</b>　<span>2 处</span></td></tr>
+<tr class="fgrp"><td colspan="3"><b>TPU 程序和编译器自己出的错：参照不稳，后面的比较都不作数</b>　<span>3 处</span></td></tr>
 <tr><td>同一份程序、同样的输入，复跑 92 次有 2 次在某一步分开：TPU 复跑不是逐位的吗？</td><td class="fimp">梯度范数只差相对 4e-7，曲线看不出<details class="fmore"><summary>…</summary>：分开那一步；没报错；根子在一个自写内核只等「读完」、不等「写完」；修好的代价：每步慢约 0.1%</details></td><td><a href="#s10-3">§10.3</a></td></tr>
+<tr><td>只改专家权重的切法，同一份程序、同样的输入，参数在随机的一步变 NaN，学习率为 0 的第 0 步也坏，有时只悄悄分叉</td><td class="fimp">复跑不逐位，严重时 NaN<details class="fmore"><summary>…</summary>：没报错；根子在编译器：一条融合内核往 SMEM 写值，下一条读它，读抢在写完之前；编译器已知问题，当前稳定版实测仍在；规避：关掉小标量跨指令进 SMEM，步时约 0.03%</details></td><td><a href="#s10-3">§10.3</a></td></tr>
 <tr><td>总梯度范数只差 9e-6，一层路由的梯度却少了约 5%：梯度是怎么丢的？</td><td class="fimp">那层路由权重的梯度只剩 0.948 倍<details class="fmore"><summary>…</summary>：反向靠「两个数相等」找位置，编译器重算出的那份末位变了（推断），约 5% 的位置对不上；开关修好，代价：每步慢约 2%</details></td><td><a href="#s10-4">§10.4</a></td></tr>
   </tbody></table>
-  <p class="fnote">后两次迁移，两边为对上改了七十来处，编译器省掉的舍入一份程序就有 272 处，多数盖不过 GPU 自己的噪声。上面 18 处是三次迁移加混元 4 的一个长上下文配置里真正查清的（最后两行出自这个配置）；点「在哪讲」跳过去。「…」点开看细数。</p>
+  <p class="fnote">上面 19 处是三次迁移和混元 4 里真正查清的（最后三行：编译器那行出自一个内部配置，另两行出自一套长上下文配置）；后两次迁移另改了七十来处、被省的舍入一份程序 272 处，多数盖不过噪声。「…」看细数。</p>
 </div>
 </div>
 <section id="s一"><div class="wrap"><div class="stn"><span class="badge">第 一 节</span><h2>什么叫对齐</h2></div>
