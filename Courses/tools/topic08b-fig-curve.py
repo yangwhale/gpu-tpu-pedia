@@ -139,7 +139,7 @@ def fig_curve():
 
     # 被否掉的尝试
     for at, name, t, p in N.CURVE_REJ:
-        xx = SX[at] + {3: -0.5 * U, 20: U}.get(at, 0.0)        # 第 20 站那次挪半格，给第 19 站的名字让位
+        xx = SX[at] + {3: -0.5 * U, 20: U + 16}.get(at, 0.0)   # 第 20 站那次右挪一格多，给第 19 站的名字让位（R48：原来「重」字贴着灰叉）
         yy = Y(t)
         right = at != "p1"
         f.line(xx - 6, yy - 6, xx + 6, yy + 6, REJC, 2, arrow=False)

@@ -15,7 +15,7 @@ fig8b-cecells-b  回答：把估计校准准了，为什么上卡反而慢？—
 import math
 
 import topic08_figfont  # noqa: F401
-from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU
+from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU, wpx, MONO_K
 Fig.BAND_KEEP_LINES = 0
 import topic08b_numbers as N
 
@@ -137,10 +137,10 @@ def fig_cecells():
     order = ["cal", "agm", "calagm", "fk", "fkm", "fk0", "calfk0"]
     names = {k: n for k, n, _s, _e in N.CE_CELLS}
     names["agm"] = "小核收集的延迟估计调到约 1/3"
-    f = Fig(W, "八格上卡，都叠在同一个对照上（%.3f 秒）。实测步时对对照的变化：gmm 和注意力核的估计按实测校准，慢 %.1f%%；小核收集的延迟估计调到约 1/3，慢 %.1f%%；两样一起，慢 %.1f%%；"
+    f = Fig(W, "七格上卡，都叠在同一个对照上（%.3f 秒，连对照共八格）。实测步时对对照的变化：gmm 和注意力核的估计按实测校准，慢 %.1f%%；小核收集的延迟估计调到约 1/3，慢 %.1f%%；两样一起，慢 %.1f%%；"
                "换上融合核、核报耗时，慢 %.1f%%；把它报的耗时调准，还是慢 %.1f%%；融合核不报耗时，快 %.1f%%；融合核不报耗时再加同样的校准，慢 %.1f%%。"
                % (N.CE_CTL, N.CE_PCT["cal"], N.CE_PCT["agm"], N.CE_PCT["calagm"], N.CE_PCT["fk"], N.CE_PCT["fkm"], -N.CE_PCT["fk0"], N.CE_PCT["calfk0"]))
-    y0 = f.header("八格上卡，只有一格变快：融合核不报耗时",
+    y0 = f.header("七格对同一个对照上卡（连对照共八格），只有一格变快：融合核不报耗时",
                   "条 ＝ 上卡实测步时对对照变化了百分之几（绿＝快，红＝慢）",
                   [(GR, "变快"), (RD, "变慢")])
     RH = 46
@@ -157,7 +157,7 @@ def fig_cecells():
         f.box(x0, yy + 4, abs(v) * SC, 24, col, col, 3)
         f.t((XC + v * SC + 10) if v > 0 else (XC + 10), yy + 22, ("%+.1f%%（%.3f 秒）" % (v, N.CE[k][0])).replace("-", "−"), col, True, 15)
     f._pan = None
-    yb = f.band(py + PHA + 20, "ok", "八格里只有「融合核不报耗时」那一格兑现了，−3.8%；几格校准全都变慢", [])
+    yb = f.band(py + PHA + 20, "ok", "七格里只有「融合核不报耗时」那一格兑现了，−3.8%；几格校准全都变慢", [])
     yb = f.src(yb + 10,
                "实测：八格各跑在不同的常驻机器上，跨机噪声约 0.4%%；30 步取第 13–20 步。对照 ＝ 定稿之后第一步（路由先挑 top-k 再收集；开篇总览里 4.082 秒，这组实验在别的常驻机器上重测 4.088 秒）。「核报耗时」和「报的耗时按实测调准」两格各自上卡，步时都是 %.3f 秒，不是抄重（调度器估的整步 %d／%d 不同）。" % (N.CE["fk"][0], N.CE["fk"][1], N.CE["fkm"][1]),
                "实测（逐位）：三格校准对对照 30 步 loss、梯度范数逐位相同；融合核那几格之间（报、调准、不报）也逐位相同：耗时估计只进调度器，不进计算。融合核本身对原来的写法不逐位（loss 最大相对差 %.1e，核里的累加顺序不同）。" % N.CE_LOSS_IHC_VS_CTL)
@@ -172,8 +172,14 @@ def fig_cecells_b():
                % (N.CE["ctl"][1], round(N.CE["ctl"][0] * 1000), N.CE["cal"][1], round(N.CE["cal"][0] * 1000),
                   N.CE["calagm"][1], round(N.CE["calagm"][0] * 1000), N.CE["fk0"][1], round(N.CE["fk0"][0] * 1000)))
     y0 = f.header("把估计调准了，调度器估的整步落到实测附近，上卡却慢了",
-                  "空心圈 ＝ 调度器自己估的整步，实心点 ＝ 上卡实测，同一行连一条线",
-                  [(GR, "实测变快"), (RD, "实测变慢"), (GY, "空心：调度器估的")])
+                  "空心圈 ＝ 调度器自己估的整步，实心点 ＝ 上卡实测，同一行连一条线")
+    # 图例手画：空心圈、实心点要跟图里的点同形（header 的图例只会画方块）
+    _ly, _lx = y0 - 8, 0
+    for _kind, _col, _lab in (("dot", GR, "实测变快"), ("dot", RD, "实测变慢"), ("dot", INK, "实测（对照）"), ("ring", GY, "调度器估的")):
+        _dot(f, _lx + 7, _ly - 4, 6, _col, hollow=(_kind == "ring"))
+        f.t(_lx + 21, _ly, _lab, GY, size=14)
+        _lx += 21 + wpx(_lab, 14) * MONO_K + 26
+    y0 += 20
     rowsb = ["ctl", "cal", "agm", "calagm", "fk", "fkm", "fk0"]
     RB = 52
     PHB = 70 + RB * len(rowsb) + 34
