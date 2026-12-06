@@ -2581,7 +2581,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>「一加一大于二」<b>多半是口径</b>：先查两个单项和合开，是不是同一份数据、同一批机器、同一个窗口量的。</p>
 
   <h3 id="s6-4">6.4　少搬不了的，就藏</h3>
-  <p>在现在的切法下，再少搬字节就都要改精度了。不改精度，能做的是藏：站 14 之后这条链每步还露出 0.38 秒，小核上一共才跑 1.39 秒，原理上藏得住；一部分是跟 token 收发挤一条队晚到了。</p>
+  <p>在现在的切法下，再少搬字节就都要改精度了。站 14 之后这条链每步还露出 0.38 秒，小核上一共才跑 1.39 秒，原理上藏得住；一部分是跟 token 收发挤一条队晚到了。</p>
 <details class="foldfig"><summary><b>砍完还露出的 0.38 秒是怎么回事</b></summary>
   <p>这条链一步在小核上跑约 1.39 秒，比主核一整步的计算短得多，原理上能全藏住；可砍完站 14 那一刀，它还露出 0.38 秒。这 0.38 秒没再拆账，盖不住和排队两种原因都有；这一节只处理排队：它跟 token 的收发挤在同一颗小核的一条队里，排在后面就晚到了。</p>
 </details>
@@ -2980,7 +2980,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>TPU 上一整步先编成一份最终程序（优化后的 HLO），上卡之前就能整份导出、跟另一份逐条比；GPU 上 PyTorch eager 没有这样一份整步程序，退一步可比两份 profile 的 kernel 名单；torch.compile 能导出生成的代码。这是最便宜的筛子。</p>
 
   <table class="t9 mini" id="tab-look"><caption>这次调优里三次靠它省了事</caption><thead><tr><th>看什么</th><th>看到了什么</th><th>省了什么</th></tr></thead><tbody><tr><td>程序指纹：加了开关以后编出来的程序跟对照比</td><td>一组开关里 5 条编出来跟对照逐条相同</td><td>上卡前就知道是空操作（第二节的尺子正是它们）</td></tr><tr><td>kernel 在编译产物里是真 kernel 还是循环</td><td>参照代码的一颗核被编成了解释循环</td><td>没把 25% 的差算到别的头上（本节末）</td></tr><tr><td>两个名字不同的开关，产物比一比</td><td>优化后的程序逐条相同；显存都是 90.57 GiB，上卡都是 5.12 秒</td><td>知道是同一个机制，不用重复试两遍</td></tr></tbody></table>
-  <details class="figsrc"><summary>出处与口径</summary><p>实测：前三行出自本讲模型和参照配方的复现；两个名字不同的开关，优化后的程序只差核体里内嵌的源码位置串；反例，离线看通信窗口变没变：另一个模型上，窗口变好了上卡 0.8%（噪声内）；窗口没变，上卡反而快 5.5%。窗口既不充分也不必要：变了要上卡核实，没变也不能否掉小核分配这类改动。这条反例出自同一个项目里另一个较小的模型的调优日志（私有记录）：一条通信流水开关离线让专家收集与矩阵乘重叠，上卡 +0.8%，在噪声附近；专家梯度规约改走两颗小核，离线窗口结构不变（夹的指令数、kernel 数都一样），上卡 −5.5%。</p></details>
+  <details class="figsrc"><summary>出处与口径</summary><p>实测：前三行出自本讲模型和参照配方的复现；两个名字不同的开关，优化后的程序只差核体里内嵌的源码位置串；反例，离线看通信窗口变没变：另一个模型上，窗口变好了上卡 0.8%（噪声内）；窗口没变，上卡反而快 5.5%。窗口既不充分也不必要：变了要上卡核实，没变也不能否掉小核分配这类改动。这条反例出自另一个较小的模型的调优日志：一条通信流水开关离线让专家收集与矩阵乘重叠，上卡 +0.8%，在噪声附近；专家梯度规约改走两颗小核，离线窗口结构不变（夹的指令数、kernel 数都一样），上卡 −5.5%。</p></details>
 
   <p class="deept"><b>边界一：全局开关的收益，常常不在你以为的那颗核上</b></p>
   <p>把片上暂存（主核旁边那块小而快的存储）的上限放大，本意是让注意力核用更大的块；按离线指令数估，注意力核本身只省约 0.25%。实测整步快 2.3%，可快的不在注意力核：</p>
@@ -4437,7 +4437,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </details>
 
 <details class="foldfig"><summary><b>考考自己</b>：同事说：我的改动快了 3%，跑了两次 loss 都跟对照不一样，所以改动改了数值。你先问什么？</summary><p>一，对照自己跑两次一不一样（同一份程序几次逐位相同）；不一样就是竞争，先别比。二，第 0 步一不一样；一开始就不同，先查两边是不是同一份初始权重。三，两边都开强制舍入，离线逐处比被省掉的舍入；最后才是短跑比 loss。</p></details>
-  <p class="bridge">过了准入的刀才算数。主线到这里收住；接下来一条旁线：给公开 Hy4 带的稀疏注意力写一颗核，整模型换成同系列更小的那个，前面的规矩在一颗新核上再走一遍。</p>
+  <p class="bridge">过了准入的刀才算数。主线到这里收住；接下来一条旁线：给公开 Hy4 带的稀疏注意力写一颗核，整模型换成同系列更小的 32 头配置，前面的规矩在一颗新核上再走一遍。</p>
 </div></section>
 <section id="s十一"><div class="wrap"><div class="stn"><span class="badge">第 十一 节</span><h2>稀疏注意力核：把挑中的 key 当成 MoE 来算</h2></div>
   <p class="station">旁线 · 公开 Hy4 的稀疏注意力（DSA）· 从一颗核到整模型</p>
@@ -7542,7 +7542,7 @@ def after(idx, dep):
   </details>
 
   <h3 id="s13-7">13.7　根因查清，两个开关回来：2.60 倍，32K 第一次快过稠密</h3>
-  <p>复跑分叉的根因在编译器里一处竞争；关掉对应的那项优化，代价在噪声内，两个开关接回来：</p>
+  <p>复跑分叉的根因在编译器里一处竞争；关掉对应的那项优化，代价在噪声内：</p>
   <details class="foldfig"><summary><b>两个开关为什么分叉：编译器里一处「还没写好就被读」的竞争、怎么规避、主线模型上复跑（展开阅读）</b></summary>
   <p>根因在编译器：一处标量交接的竞争。一条融合把小标量写进标量存储（SMEM）交给下一条，下一条可能在它写好之前就读，读到上一步的旧值。不关它的现行程序里本来就有 71 处这样的交接，只是没撞上；<b>性能开关（这里是整专家切）会改程序结构，把这种潜伏的问题翻出来。</b></p>
   <p>这是编译器的已知问题，当前稳定版实测仍在；规避办法是关掉「小标量跨指令进 SMEM」，代价在噪声内（6.197 → 6.195 秒）。关掉以后从构造上就没有这类交接，编完再数一遍必须为 0，这是进推荐配置的前提；<a href="topic-08.html#s10-3">专题八 §10.3</a> 的放行门槛还没跑满，换编译器版本前要重验。</p>
@@ -7791,7 +7791,7 @@ def after(idx, dep):
 </div></section>
 <section id="s十四"><div class="wrap"><div class="stn"><span class="badge">第 十四 节</span><h2>换一个模型：一夜七刀</h2></div>
   <p class="station">公开的 Hy4 flash（激活约 12B）· 同样 64 片 TPU v7x</p>
-  <p class="lead">换一个模型，前面的规矩还灵不灵？<b>七刀里四刀照前面的规矩，三刀是新的。</b>从 4.76 秒（有效 MFU 13.6%）压到 3.24 秒（19.9%）。两边都从随机权重起跑，只看相对。</p>
+  <p class="lead"><b>七刀里四刀照前面的规矩，三刀是新的。</b>从 4.76 秒（有效 MFU 13.6%）压到 3.24 秒（19.9%）。两边都从随机权重起跑，只看相对。</p>
 <details class="foldfig"><summary><b>这个模型跟前面的 Hy4 差在哪；有效 MFU 怎么算；为什么只看相对</b></summary>
   <table class="t9" id="tab-flash-model"><thead><tr><th></th><th>Hy4 flash（这一节）</th><th>Hy4（前面各节）</th></tr></thead><tbody>
   <tr><td>参数</td><td>总参约 220B（其中 n-gram 查表约 64B），每个 token 激活约 12B</td><td>总参 770B，每个 token 激活 49B</td></tr>
@@ -7884,7 +7884,7 @@ def after(idx, dep):
 
 
   <h3 id="s14-2">14.2　第一刀：按带宽一次约 0.2 毫秒，实测 1.4–2.2 毫秒</h3>
-  <p>拆账，专家那段主核上的两个搬运核（排好的 token 送进专家缓冲、专家输出加回 token）一步 0.44 秒。慢在一行发一条搬运，<b>一次调用发 128K 条</b>：</p>
+  <p>4.76 秒时拆账，专家那段主核上的两个搬运核（排好的 token 送进专家缓冲、专家输出加回 token）一步 0.44 秒。慢在一行发一条搬运，<b>一次调用发 128K 条</b>：</p>
 <figure class="fbox fwide" id="fig-flash-dma"><svg viewBox="0 0 1400 714" width="100%" role="img" aria-label="上半：一行一条搬运的指令流示意，格长等于指令包数。改前每行 16.4 个指令包，其中约 13 个是两道串行越界检查，所有行挤一条队列；改后每行约 4.1 个包，两条队列交替。例子：一次调用 65,536 个 token 乘每个挑 16 位专家除以 8 个分片，等于 131,072 行，每行约 9.8 纳秒，约 1.3 毫秒；按带宽读写各一遍只该约 0.2 毫秒。下半：profile 两格差 0.54 秒，等于两个核自己 0.28 秒，加小核上三类集合通信每次快 11 到 16% 省下的 0.26 秒（这一半的机理是推断）。同作业基线 4.756 到 4.244 秒，少 10.8%，逐位。"><defs><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">卡在发搬运，不在带宽：一行一条，每条大半时间在做越界检查</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">上：同样 8 行搬运的指令流，格长 ＝ 指令包数（示意）；下：profile 两格差少的 0.54 秒拆成两块（秒）</text>
@@ -8110,7 +8110,7 @@ def after(idx, dep):
 <p>优化器段读数取自改之前那一版的 profile：flash 0.28 秒里等通信 0.18 秒，主线 0.27 秒里等 0.05 秒。改写法在两个不同底座上都是 −5.3%；数值类别是改求和顺序（舍入点没有增删，短跑偏差和噪声尺子同分布）。</p>
 <p>示意：上排只画参数专家那一维沿哪根轴切，「…其余维」是别的维度的切法，没画；下排第二格（专家、FSDP）不参与开头判据，画成中性色。</p></details></figure>
   <p>最大的一处在优化器。Muon 正交化前要重排专家权重，配置里写一串网格轴；这串轴得从参数专家维原本的切法开头，一组 all-to-all 就完。主线的写法 [上下文, 专家] 正好对上；这里专家维沿独立的「专家」轴切，开头对不上，分区器补了 <b>40 条</b>点对点搬运（collective-permute）。改成从「专家」开头，<b>−5.3%</b>。</p>
-  <p>另两处在两颗小核的分工上：主线的权重收集全在小核 1，这里编译器把大半放到了小核 0。照主线硬钉过去，<b>反而慢 2.1%</b>：那颗上已经排着别的通信，挪过去就排在后面，露出多了 102 毫秒，正好是步时多出的那截。<b>同一个键值，参数切法一变，效果就变。</b></p>
+  <p>另两处在两颗小核的分工上：主线的权重收集全在小核 1，这里编译器把大半放到了小核 0。照主线硬钉过去，<b>反而慢 2.1%</b>：那颗上已经排着别的通信，挪过去就排在后面，露出多了 102 毫秒，正好是步时多出的那截。</p>
 <details class="foldfig"><summary><b>三处各是什么、照搬的几种分法各慢多少；为什么换车道拿不到收益</b></summary>
   <p>迁移配置最常见的坑是同名不同义：比如批归一化的 momentum，PyTorch 写 0.1 相当于 Keras 写 0.9（Keras 默认 0.99）。这里碰到的更隐蔽一层：名字、值、意思都一样，生效没有，取决于另一个键（参数原本怎么切）。所以逐键比不能停在两份配置的差别，要比到编出来的程序。</p>
   <p>主线这份配置比页首那一版又走了几步（当时有效 26.5%）。逐键比：一样 1195（编译器参数 22 条逐条相同）、值一样但效果不同 4（其中用最终程序证实没生效的 3 处；第 4 个是按主线形状标定的矩阵乘耗时估计，对这里不准，影响方向没测）、不适用 189、取值不同 31、这里多开 8、这里缺 3（三维布局当时编不过，14.4；主机侧的批次预取）。</p>
@@ -8634,7 +8634,7 @@ def after(idx, dep):
 
 
   <h3 id="s14-8">14.8　还差多少：每 TFLOP 慢 1.34 倍，差在哪</h3>
-  <p>按每 TFLOP 花的时间比，对主线 Hy4（同集群复跑的最新推荐配置，26.64%）从一夜开始时<b>慢 1.96 倍，缩到 1.34 倍</b>，只当量级。按随机权重的读数，25%（按主线的水平定的参照线）要 2.585 秒，还差约 20%。</p>
+  <p>对主线 Hy4（同集群复跑的最新推荐配置，26.64%）从一夜开始时<b>慢 1.96 倍，缩到 1.34 倍</b>，只当量级。按随机权重的读数，25%（按主线的水平定的参照线）要 2.585 秒，还差约 20%。</p>
   <p>剩下的，一部分不在哪个算子里：<b>省下的计算，常在下一个同步点被等回去一截</b>（第五节、第十三节）。</p>
   <p>把路由强行摆匀（每个专家分片收到的行一样多），同作业 3.242 → <b>2.853 秒，−12.0%</b>（有效 22.65%）。按 TPU 0 的 profile 拆，少的 447 毫秒里 <b>422 是等待</b>，集中在派发、norm 等小参数梯度的规约、滑窗边界交换三个同步点：</p>
 <figure class="fbox fwide" id="fig-flash-balance"><svg viewBox="0 0 1400 526" width="100%" role="img" aria-label="两根横条是同一步（TPU 0 的中位步，按 profile 拆账），按分项从左往右堆：派发、norm 同步点、滑窗边界交换、MoE 专家、FSDP 暴露、其余；每段分项色是算、粉色斜纹是等。上条是生产路由 3231.6 毫秒，下条是人造完全均衡路由 2785.1 毫秒，按 profile 拆少 447 毫秒，其中等待少 422。派发、norm 等小参数梯度合成的那条全网格规约、滑窗边界交换三个同步点各少约 110 毫秒（110、109、107），几乎全是等待；MoE 专家那段的等待（等专家权重收集）247 毫秒变 217，基本没动。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><marker id="ah-b06000" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06000"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
