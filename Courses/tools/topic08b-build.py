@@ -363,7 +363,7 @@ FOUND = ('''
 ''' % (_FOUND_N,)
     + "".join(_frow(*r) for r in _FLASH_ROWS)
     + '''</tbody></table>
-  <p class="fsub">再看第一个模型上收益最大的 5 件。</p>
+  <p class="fsub">再看主线 Hy4 上收益最大的 5 件。</p>
   <table class="t9 ftab"><thead><tr><th>现象</th><th>多大</th><th>在哪讲</th></tr></thead><tbody>
 '''
     + "".join(_frow(*r) for r in _TOP5)
