@@ -51,7 +51,7 @@ def fig_linkbw():
     f.t(X0 + XW + 30, py + 120, "%.3f → %.3f 秒" % (N.AG2SC_CTL, N.AG2SC_S), RD, True, 15)
     f.t(X0 + XW + 30, py + 148, "反而慢 %.1f%%" % N.AG2SC_PCT, RD, True, 15)
     f._pan = None
-    yb = f.band(py + PH + 20, "ok", "单核双核、FP32 BF16 都在一条线上：要缩这条链，只能少搬字节", [])
+    yb = f.band(py + PH + 20, "ok", "单核双核、FP32 BF16 都在一条线上：这条链缩不动，只能少搬字节", [])
     yb = f.src(yb + 10,
                "实测：五种组合各自一条集合通信的每设备实收字节与单次耗时（profile 第 11 步），折合 %s GB/s。" % "、".join("%d" % x for x in N.LINK_BW_SRC),
                "实测：这两类通信只走 3D 环面的两个轴（每轴正反两条；编译产物里的环配置）；一颗芯片两个设备同时各收各的。",

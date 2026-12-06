@@ -244,3 +244,23 @@ assert BAL_DROP == 447 and round((BAL_STEP[0] - BAL_STEP[1]) * 1000) == 389   # 
 assert abs(DMA_GAIN[0] - (B7_BASE - B7)) > 0.02          # 0.54 是 profile 两格差，不是步时差 0.512
 assert round(B7_BASE - B7, 3) == 0.512 and round(B7_BASE - B7, 2) == 0.51     # 课件「整步同批少 0.512」、讲义「零点五一」
 assert round(1172.6 / 3.865 / 1155 * 100, 2) == 26.27                          # 主线页首之后又一版 3.865 秒（长图文分子 1172.6）
+
+# ── 缓冲为什么开 4 倍、不开 3 倍（14.1 折叠、讲义备答；12-06 D44 补）──
+# 出处：私有出处台账 F05-A（缓冲倍数那份案例）。口径：第一级、64 片、每设备 8192 token；
+# 指标＝每层「最重专家分片收到的行数 ÷ 均衡行数」，一步取所有层与设备最大，超过缓冲倍数就整步回放。随机权重。
+RBF_THEORY = 1.014                            # 独立均匀路由：一步 128 分片 × 41 层取最大的 99.99% 分位
+RBF_WIN_MED, RBF_WIN_MAX = 3.00, 3.34         # 读数窗口第 6–15 步，每步最重分片的中位、最大
+RBF_WIN_OVER3 = (5, 10)                       # 10 步里 5 步超过 3 倍
+RBF_80_MAX = 3.76                             # 80 步最大（第 25–30 步路由器塌缩）；4 倍下 80 步 0 回放
+RBF_REPLAY_S = 8.2                            # 回放一步约多 8.2 秒
+RBF_MEM = {4: 85.22, 3: 82.66, 2.5: 81.30, 2: 80.30}   # 离线显存 GiB；降倍数主要省显存
+assert RBF_THEORY < 1.02 < RBF_WIN_MED < 3.0 + 0.01 and RBF_WIN_MAX > 3 and RBF_80_MAX < 4
+assert RBF_MEM[4] == MEM_TOTAL and round(RBF_MEM[4] - RBF_MEM[2], 1) == 4.9
+assert RBF_WIN_OVER3[0] * 2 == RBF_WIN_OVER3[1]            # 「约一半的步」
+
+# ── 换真实权重之前：存档加载也先查白搬（第十四节末折叠、讲义备答；12-06 D44 补）──
+# 出处：私有出处台账 F05-B（真实权重加载工具那次提交的说明）。64 片。
+LOAD_WHOLE_S, LOAD_WHOLE_GIB = (105, 108), (51, 143)        # 存档一块覆盖整个数组：每台主机重复拉同一块
+LOAD_RESHARD_S, LOAD_RESHARD_GIB = (12.6, 16.0), (14.6, 15.2)   # 按训练切法重排存档的块
+LOAD_GRPC_S = (6.1, 9.4)                                     # 再换 gRPC 读
+assert round(LOAD_WHOLE_GIB[0] / LOAD_RESHARD_GIB[0], 1) == 3.5 and int(LOAD_WHOLE_GIB[1] / LOAD_RESHARD_GIB[1]) == 9   # 约 3.5–9 倍（本课推导）
