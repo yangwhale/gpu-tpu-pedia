@@ -838,7 +838,7 @@ details.fold summary{cursor:pointer;color:var(--gray)}
 ''' + "".join("<tr><td>%s</td><td>%d</td><td>%s</td><td>%s</td></tr>\n" % p for p in PLAN) + '''<tr><td><b>合计</b></td><td><b>''' + str(PLAN_SUM) + '''</b></td><td></td><td></td></tr>
 </tbody></table>
   <p style="margin-top:10px">⛔ <b>上面那张表是计划，下面这张是地板。</b>
-  <em>「地板」＝ 把讲稿一字不落念完、再加切图和动画静放的时间，一句现场发挥都没有，也不含互动（全讲 8 处要台下答、2 处停 5 秒不点人（第十节、第十五节收尾），各留半分钟到一分钟）。每次 build 现数。时间紧时先砍：第十三节那道题只念题目。</em></p>
+  <em>「地板」＝ 把讲稿一字不落念完、再加切图和动画静放的时间，一句现场发挥都没有，也不含互动（全讲 10 处要台下答、2 处停 5 秒不点人（第十节、第十五节收尾），各留半分钟到一分钟）。每次 build 现数。时间紧时先砍：第十三节那道题只念题目。</em></p>
 @@FLOOR@@
 </div>
 
