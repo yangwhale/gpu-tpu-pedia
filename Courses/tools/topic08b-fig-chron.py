@@ -81,17 +81,21 @@ def fig_front():
     aria = "前半程 20 层底座，十三站的步时：" + "；".join("站 %d %s %.3f 秒%s" % (s, n, t, ("，%+.1f%%" % p) if p is not None else "") for s, n, t, _m, p, _k in rows) + "。"
     f = Fig(W, aria)
     y0 = f.header("前半程：20 层底座，13 站，12.743 → 2.731 秒",
-                  "条长 ＝ 步时；颜色 ＝ 这一刀打在哪类瓶颈上；右边是这一刀对同作业对照快了多少",
-                  KLAB)
+                  "条长 ＝ 步时；颜色 ＝ 这一刀打在哪类瓶颈上（最上面灰框是原样起点，不算一刀）；右边是这一刀对同作业对照快了多少",
+                  [kl for kl in KLAB if kl[0] != GR] + [(LINE2, "起点（原样跑）")])   # R33：前半程没有精度修正，绿色图例删掉
     PH = 50 + 40 * len(rows)
-    py = f.panel(0, y0, W, PH, "64 片 v7x，20 层底座（实测）", BL)
+    py = f.panel(0, y0, W, PH, "64 片 v7x，20 层底座，短文数据（实测）", BL)
     X0, SC = 470, 50.0
     for i, (s, n, t, m, p, k) in enumerate(rows):
         yy = py + 20 + i * 40
         f.t(X0 - 14, yy + 19, "站 %d　%s" % (s, n), INK, True, 14, "end")
-        col = KCOL[k]                      # 站 0 也按它的类涂（跟编年史总图、动画一致）
-        f.box(X0, yy + 4, t * SC, 24, col, col, 3)
-        lab = "%.3f 秒" % t + ("　%+.1f%%" % p if p is not None else "　有效 MFU %.2f%%" % m)
+        if p is None:                      # R33：站 0 是原样起点，不是一刀，画灰虚框（不借「通信字节」色）
+            col = GY
+            f.box(X0, yy + 4, t * SC, 24, "#fff", GY2, 3, sw=1.4, dash="4 3")
+        else:
+            col = KCOL[k]
+            f.box(X0, yy + 4, t * SC, 24, col, col, 3)
+        lab = "%.3f 秒" % t + ("　%+.1f%%" % p if p is not None else "　有效 MFU %.2f%%（短文）" % m)
         f.t(X0 + t * SC + 10, yy + 22, lab, col, True, 14)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "瓶颈一路换类：先是字节，再是排法和小核队列；每砍掉一类，下一类就露出来", [])

@@ -75,8 +75,8 @@ def fig_init():
                "右边按全局位置生成，跟怎么切无关，两种切法拼出来是同一块，第 0 步、第 1 步 loss 逐位相同。" % N.INIT_RBG_D_T)
     y0 = f.header("第 0 步就不同：差在初始权重怎么生成，不在计算",
                   "每一格 ＝ 一个初始权重值，颜色深浅 ＝ 值的大小（示意）；粗框 ＝ 一个设备分到的那一份",
-                  [(BL, "初始权重（示意）")])
-    PH = 330
+                  [])   # R33：图例只有一格「初始权重（示意）」不提供信息，删
+    PH = 320
     py = f.panel(0, y0, W, PH, "同一个随机种子，两种切法（方块是示意，loss 是实测）", BL)
     CW, R, C = 30, 4, 8
     def grid(x0, y0, mode, split):
@@ -94,7 +94,7 @@ def fig_init():
         else:
             for d in range(4):
                 f.box(x0 + d * 2 * CW - 2, y0 - 2, 2 * CW + 2, R * CW + 2, "none", INK, 2, sw=1.6)
-    cols = [("按切分各自生成（默认，快）", "local", N.INIT_RBG, RD, "第 0 步 loss 就差 " + N.INIT_RBG_D_T),
+    cols = [("按切分各自生成（这套配置的快速随机数）", "local", N.INIT_RBG, RD, "第 0 步 loss 就差 " + N.INIT_RBG_D_T),
             ("按全局位置生成（跟切分无关）", "glob", (N.INIT_TF, N.INIT_TF), GR, "第 0、1 步逐位相同")]
     for k, (title, mode, losses, c2, verdict) in enumerate(cols):
         X = 60 + k * 680
@@ -103,13 +103,13 @@ def fig_init():
             gx = X + j * 300
             f.t(gx, py + 82, lab, GY, True, 13)
             grid(gx, py + 94, mode, sp)
-            f.t(gx, py + 94 + R * CW + 26, ("第 0 步 loss：基准" if j == 0 else ("第 0 步 loss：＋%s" % N.INIT_RBG_D_T)) if mode == "local" else "第 0 步 loss：逐位相同", c2, True, 14)
-        f.t(X, py + 94 + R * CW + 62, verdict, c2, True, 16)
+        # R33：每块下面那行小字跟结论句重复，删掉，只留结论句
+        f.t(X, py + 94 + R * CW + 44, verdict, c2, True, 16)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "起点不一样，后面的差就分不清是改动的还是初始化的", [])
     yb = f.src(yb + 10,
                "⚠️ 示意：方块大小、切法和颜色都是画出来说明道理的，不是真实权重。",
-               "📌 实测：同一批数据、同一个随机种子，只换专家权重的切法；默认的随机数生成器按每个设备自己那一份生成，第 0 步 loss 差 %s；换成跟切分无关的生成方式后，两边第 0、1 步 loss 和梯度范数逐位相同。" % N.INIT_RBG_D_T)
+               "📌 实测：同一批数据、同一个随机种子，只换专家权重的切法；这套配置用的快速随机数生成器按每个设备自己那一份生成，第 0 步 loss 差 %s；换成跟切分无关的生成方式后，两边第 0、1 步 loss 和梯度范数逐位相同。" % N.INIT_RBG_D_T)
     f.save("fig8b-init.svg", yb + 14)
 
 
