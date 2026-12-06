@@ -41,6 +41,8 @@ def fig_camp():
     cols = (LBL, PU, PU, PU, GY2, BL, BL, BL, OR)
     for i, ((lab, s, d), col) in enumerate(zip(C, cols)):
         yy = py + 34 + i * 52
+        lab = {"四个长度一套配置（第十二节）": "四个长度一套配置（延伸阅读第十二节）",
+               "关掉小标量跨指令进 SMEM": "规避编译器竞争（关掉小标量跨指令传递）"}.get(lab, lab)   # R46 A9：主线不指折叠、不出未定义的 SMEM
         f.t(X0 - 14, yy + 21, lab, INK, i in (0, 7, 8), 14, "end")
         if i in (5, 6):               # 两个开关各自单开：空心细条，跟台阶区分
             f.box(X0, yy + 11, (s - B0) * SC, 14, "none", col, 3, sw=1.6)
