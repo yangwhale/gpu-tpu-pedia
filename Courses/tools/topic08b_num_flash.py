@@ -178,3 +178,55 @@ assert FLASH_ATTN_PCT == 21
 MAIN_DMA = (3.810, 3.773, 26.91)
 assert abs((MAIN_DMA[0] - MAIN_DMA[1]) / MAIN_DMA[0] * 100 - 1.0) < 0.05
 assert abs(26.64 / mfu(B5) - PERTF_B5) < 0.005 and abs(26.64 / mfu(B14) - PERTF_B14) < 0.005
+
+# ── 人造完全均衡路由（诊断开关，只诊断、训练不能这么路由）：负载不均代价在随机权重下的上界 ──
+# 第 t 个 token 选专家 (t + j·E/k) mod E，每个专家、每个专家分片收到的行数完全相等；top-k、排序、回放照旧。
+# 随机权重、真实长图文、64 片、19 步取第 6–15 步中位；同作业对照。
+BAL_STEP = (3.242, 2.853)                     # 生产路由 → 人造均衡（秒）
+assert abs(mfu(BAL_STEP[0]) - 19.93) < 0.01 and abs(mfu(BAL_STEP[1]) - 22.65) < 0.01
+BAL_PCT = round((BAL_STEP[0] - BAL_STEP[1]) / BAL_STEP[0] * 100, 1)
+assert BAL_PCT == 12.0 and abs(BAL_STEP[0] - BAL_STEP[1] - 0.389) < 1e-9
+BAL_LOAD = (2.34, 3.36, 1.00)                 # 最大负载比（最重专家分片 ÷ 均值）：生产路由第 0 步 2.34 → 第 18 步 3.36；均衡恒 1.00
+BAL_OLD_S = 0.24                              # 早先那个随机路由近似诊断（IMBAL_NOW）只量出 0.24 秒
+assert abs(IMBAL_NOW[0] - IMBAL_NOW[1] - BAL_OLD_S) < 0.005
+# 拆账：TPU 0 的中位步（毫秒），(分项, 原合计, 原其中等待, 均衡合计, 均衡其中等待)；FSDP 暴露整项都是等待
+BAL_MS = (3231.6, 2785.1)
+BAL_WAIT = (831, 409)                         # 两边等待合计（出处取整到毫秒）
+BAL_ITEMS = (
+    ("MoE 派发", 237.5, 105.4, 127.6, 0.3),
+    ("norm 同步点", 124.1, 110.7, 15.6, 1.5),        # FP32 scale 梯度的那次全网格 all-reduce
+    ("滑窗边界交换", 263.6, 119.8, 157.0, 13.2),
+    ("MoE 专家", 846.6, 247.2, 791.7, 217.2),        # 等待几乎全是等专家权重收集
+    ("FSDP 暴露", 173.3, 173.3, 127.2, 127.2),
+)
+BAL_REST = tuple(round(t - sum(it[k] for it in BAL_ITEMS), 1) for t, k in ((BAL_MS[0], 1), (BAL_MS[1], 3)))
+BAL_REST_WAIT = tuple(round(w - sum(it[k] for it in BAL_ITEMS), 1) for w, k in ((BAL_WAIT[0], 2), (BAL_WAIT[1], 4)))
+assert BAL_REST == (1586.5, 1566.0) and BAL_REST_WAIT == (74.6, 49.6), (BAL_REST, BAL_REST_WAIT)
+BAL_DROP = int(BAL_MS[0] - BAL_MS[1] + 0.5)          # 446.5 → 447（出处口径）
+BAL_WAIT_DROP = BAL_WAIT[0] - BAL_WAIT[1]
+assert (BAL_DROP, BAL_WAIT_DROP) == (447, 422)
+BAL_SYNC_DROP = tuple(int(it[1] - it[3] + 0.5) for it in BAL_ITEMS[:3])
+assert BAL_SYNC_DROP == (110, 109, 107), BAL_SYNC_DROP              # 三个同步点各少约 110
+assert all(abs((it[1] - it[3]) - (it[2] - it[4])) < 6 for it in BAL_ITEMS[:3])   # 少的几乎全是等待
+BAL_EXP_WAIT = (247.2, 217.2)                 # 专家权重收集的等待：均衡后只少 30，基本不变
+assert BAL_ITEMS[3][2:5:2] == BAL_EXP_WAIT and round(BAL_EXP_WAIT[0] - BAL_EXP_WAIT[1]) == 30
+assert round(BAL_ITEMS[3][1] - BAL_ITEMS[3][3] - 30) == 25           # 专家那项少 55 里，计算只少 25
+BAL_SWA_WAIT = (119.8, 13.2)                  # 滑窗等待：回扣 14.5「字节少 57 倍、等待不降反升」
+BAL_PEAK_GIB = 85.76
+BAL_REAL_S = (2.90, 3.09)                     # 真实权重下（推断）：真实最大负载比按 1.2–1.5 估
+BAL_REAL_PCT = (5, 11)                        # 比随机权重的 3.24 快约 5–11%（推断）
+assert round((3.242 - BAL_REAL_S[1]) / 3.242 * 100) == 5 and round((3.242 - BAL_REAL_S[0]) / 3.242 * 100) == 11
+# 摆匀以后再把专家权重收集的等待全藏住、滑窗残差拷贝去掉，仍在 25% 线之上（本课推导；profile 毫秒与日志步时混算、各项可能重叠，只作量级）
+BAL_FLOOR_S = round(BAL_STEP[1] - BAL_EXP_WAIT[1] / 1000 - 0.023, 2)
+assert BAL_FLOOR_S == 2.61 and BAL_FLOOR_S > LINE25
+
+# ── 七刀之后的第八小步：分组大小改用排好序的专家号算（逐位）──
+B15 = 3.237                                   # 两个复本 3.238 / 3.236，彼此逐位、和七刀终点 19 步逐位
+B15_SINGLE = (3.632, 3.585)                   # 同代码单项：−1.3%（−47 毫秒）
+assert round((B15_SINGLE[0] - B15_SINGLE[1]) / B15_SINGLE[0] * 100, 1) == 1.3
+assert abs(mfu(B15) - 19.97) < 0.01 and round(per_tf_x(B15), 2) == 1.33
+MAIN_SWITCHES = 10                            # 主线 Hy4 的 10 个取值／调度开关搬到 flash：都没有可用收益
+
+# ── 显存：七刀终点离线编译，每设备 ──
+MEM_TOTAL, MEM_PARAM, MEM_TEMP, MEM_HEAD, MEM_VIT_ACT = 85.22, 10.88, 74.34, 9.52, 15.81
+assert abs(MEM_PARAM + MEM_TEMP - MEM_TOTAL) < 0.005

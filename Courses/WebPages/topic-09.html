@@ -891,7 +891,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="chips">
     <span class="chip">前置 <b>专题二</b>（TensorCore、SparseCore，本讲叫主核、小核）、<b>专题五</b>（FSDP、all-gather）、<b>专题七</b>（MFU、读一条通信）、<b>专题八</b>（尺子）</span>
     <span class="chip">口径 <b>截至 2026-12-06</b></span>
-    <span class="chip">⏱ <b>一次课，主线约 120 分钟</b>（台词加切图约 111 分钟，其余是互动、动画静放和临场）</span>
+    <span class="chip">⏱ <b>一次课，主线约 120 分钟</b>（台词加切图约 110 分钟，其余是互动、动画静放和临场）</span>
   </div>
   <p class="author">课程作者　<b>Chris Yang</b><span class="sep">·</span>Google Cloud
     AI Infra 架构师</p>
@@ -8273,7 +8273,7 @@ def after(idx, dep):
        aria-label="Topic08bSkew 动画，示意，不按比例。标题「省下的计算，常在下一个同步点被等回去一截」。三条车道：设备甲、设备乙、设备丙，蓝色「在算」，红色「等」；黄色竖线标「同步点（一步的终点）」，后面一格「下一步…」，灰色刻度标「原来终点」；最慢那颗描黄框。底下两个计数器「省下的计算」和「终点往左挪」，图注「黄框 ＝ 最慢那颗（关键路径）」「示意，不按比例；计数器是示意单位」。字幕依次是：「乙的活最多：甲、丙先到同步点，停着等乙」「一步的终点由最慢的乙决定」；「只把甲压短 20：甲更早到，等得更久」「终点一动不动：省下的全落在等待里」，计数器 20 和 0；「压最慢的乙 20：终点只挪到丙，挪了 10」「另一半被等了回去：现在乙在等丙」，计数器 40 和 10；「再压丙 10：乙、丙一起到」「终点又挪了 10」，计数器 50 和 20；「省下的计算，只有关键路径上的那截兑现」，底下一行「实测（滑窗那一刀）：省下注意力计算 204 毫秒，一步只少 168 毫秒」。随后三条计算长回去，回到开头画面。"></video>
 <figcaption><b>看黄色终点线：压不在关键路径上的那颗，它不动；压最慢那颗，它只挪到下一颗最慢的。</b>
   <span class="sub">（24 秒，Manim 渲染，可一步一步看。示意，不按比例；长度和两个计数器是示意单位，只有最后一行小字是实测。）</span></figcaption></figure>
-  <p><b>交换在等对端走到同一处</b>（推断；13.5 见过）。边界交换这一项的收益来自去掉拼接拷贝；连同带状核，两项一起 <b>−4.2%</b>。省下的注意力计算是 204 毫秒，一步只少 168（早一版基线上量的）：差的那截，在下一个同步点被等了回去。</p>
+  <p><b>交换在等对端走到同一处</b>（推断；13.5 见过）。14.8 把路由摆匀以后，这里的等待从 119.8 掉到 13.2 毫秒，对上了：等的多半是最慢的分片，不是字节（推断）。边界交换这一项的收益来自去掉拼接拷贝；连同带状核，两项一起 <b>−4.2%</b>。省下的注意力计算是 204 毫秒，一步只少 168（早一版基线上量的）：差的那截，在下一个同步点被等了回去。</p>
 <details class="foldfig"><summary><b>带状核怎么切；第一版为什么白算一遍前向；吸收式写法为什么不做</b></summary>
   <p>调块形状到头只有 −0.5%。交换的时间从「完成」挪到了「发起」（单开 70.2、两项一起 61.1 毫秒）。带状核每 256 行的 q 只算它那 768 个 key。边界交换的账：滑窗层的 K、V 都由 512 维潜变量投影出来（跟 DeepSeek V3 的 MLA 一样是 512 ＋ 64 维位置部分），展开后每 token 64 头 × 512 ＝ 32,768 个值，潜变量加位置部分只有 576 个。消息变小以后也可能进入延迟主导的区间，没有单独排除；单机上同样的交换每层只露 0.25 毫秒，是「等对端」这个推断的主要依据。块形状扫了 23 档，最好的组合每层省 0.62 毫秒，30 层约 −19 毫秒：块越小每步固定开销越大，跟省下的浪费相抵。带状核一步处理一个头的一整段，每层的网格步数从 1536 降到 128，每步固定开销不再要紧；每个 256 行的 q 子块切成 3 个 256 的小块，头尾两块是三角、中间一块整块在窗口里不算掩码，执行量是有效的 1.5 倍；反向一颗核，dq 在片上 FP32 累加、写一次。单层反向 3.38 ＋ 1.03（dq 缓冲）→ 1.44 毫秒。第二版每个小块对自己的行最大值求指数，单层对 float64 的误差各项都不比原核差。</p>
   <p>第一版带状核的输出没起检查点名，重算策略在反向里把前向又跑了一遍（profile 里前向核 60 次，应为 30 次）。补上名字以后输出要存进层扫描的残差栈，多了约 23 毫秒拷贝，两头相抵只快 3 毫秒；让残差不经过拷贝是待办。</p>
@@ -8610,12 +8610,95 @@ def after(idx, dep):
 
 
   <h3 id="s14-8">14.8　还差多少：每 TFLOP 慢 1.34 倍，差在哪</h3>
-  <p>按有效 MFU 比（也就是每 TFLOP 花多少时间），对主线 Hy4（同一集群复跑的最新推荐配置，半层底座 3.8115 秒、26.64%）从一夜开始时<b>慢 1.96 倍，缩到 1.34 倍</b>。两边每设备 token（8K 对 4K）、层数、结构都不同，这些差别都含在倍数里，只当量级。按随机权重的读数，25%（按主线的水平定的参照线）要 2.585 秒，还差约 20%。</p>
-  <p>剩下的，一部分不在哪个算子里：<b>省下的计算，常在下一个同步点被等回去一截</b>（第五节、13.5），三项叠加只剩单加时的约 0.7 倍；也有反过来的（搬运核那刀多拿了 0.26 秒）。所以收益只认同批实测，单项不相加。进度不齐里有一截是随机权重下的负载不均（负载摊平的诊断格快约 0.24 秒，只作量级；推断），真实权重要重测。</p>
+  <p>按有效 MFU 比（也就是每 TFLOP 花多少时间），对主线 Hy4（同一集群复跑的最新推荐配置，半层底座 3.8115 秒、26.64%）从一夜开始时<b>慢 1.96 倍，缩到 1.34 倍</b>，只当量级。按随机权重的读数，25%（按主线的水平定的参照线）要 2.585 秒，还差约 20%。</p>
+  <p>剩下的，一部分不在哪个算子里：<b>省下的计算，常在下一个同步点被等回去一截</b>（第五节、13.5），所以收益只认同批实测，单项不相加。</p>
+  <p>那些同步点在等谁，可以直接量：把路由强行摆匀（每个专家分片收到的行一样多），同作业 3.242 → <b>2.853 秒，−12.0%</b>（有效 22.65%）。少掉的 447 毫秒里 <b>422 是等待</b>，集中在派发、norm 那次全网格 all-reduce、滑窗边界交换三个同步点，各少约 110：</p>
+<figure class="fbox fwide" id="fig-flash-balance"><svg viewBox="0 0 1400 526" width="100%" role="img" aria-label="两根横条是同一步（TPU 0 的中位步），按分项从左往右堆：派发、norm 同步点、滑窗边界交换、MoE 专家、FSDP 暴露、其余；每段深色是算、浅色斜纹是等。上条是生产路由 3231.6 毫秒，下条是人造完全均衡路由 2785.1 毫秒，少 447 毫秒，其中等待少 422。派发、norm 那次全网格 all-reduce、滑窗边界交换三个同步点各少约 110 毫秒（110、109、107），几乎全是等待；MoE 专家那段的等待（等专家权重收集）247 毫秒变 217，基本没动。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><marker id="ah-b06000" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06000"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">把路由摆匀：一步少 447 毫秒，其中 422 是等待</text>
+<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">同一步按分项从左往右堆；深色 ＝ 在算，浅色斜纹 ＝ 在等；上下两条用浅色梯形连起同一个分项</text>
+<defs><pattern id="fbal-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#ffffff" stroke-width="2.6"/></pattern></defs>
+<rect x="0" y="82" width="1400" height="352" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="82" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<rect x="0" y="84" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<line x1="0" y1="112" x2="1400" y2="112" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svglbl" x="14" y="102" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">TPU 0 的中位步（毫秒），随机权重，同一个作业里两种路由</tspan></text>
+<rect x="150" y="188" width="43.593" height="40" rx="0" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
+<rect x="193.59300000000002" y="188" width="34.782000000000004" height="40" rx="0" fill="#fdd09a" stroke="#fdd09a" stroke-width="1.0"/>
+<rect x="193.59300000000002" y="188" width="34.782000000000004" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<rect x="150" y="308" width="42.009" height="40" rx="0" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
+<path d="M 150.00 231.00 L 228.38 231.00 L 192.11 305.00 L 150.00 305.00 Z" fill="#fdd09a66" stroke="none" stroke-width="1.0"/>
+<rect x="228.375" y="188" width="4.421999999999997" height="40" rx="0" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="232.797" y="188" width="36.531000000000006" height="40" rx="0" fill="#d7aefb" stroke="#d7aefb" stroke-width="1.0"/>
+<rect x="232.797" y="188" width="36.531000000000006" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<rect x="192.108" y="308" width="4.6530000000000005" height="40" rx="0" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<path d="M 228.38 231.00 L 269.33 231.00 L 197.26 305.00 L 192.11 305.00 Z" fill="#d7aefb66" stroke="none" stroke-width="1.0"/>
+<rect x="269.328" y="188" width="47.45400000000001" height="40" rx="0" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<rect x="316.782" y="188" width="39.534" height="40" rx="0" fill="#80deea" stroke="#80deea" stroke-width="1.0"/>
+<rect x="316.782" y="188" width="39.534" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<rect x="197.256" y="308" width="47.45400000000001" height="40" rx="0" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<rect x="244.71" y="308" width="4.356" height="40" rx="0" fill="#80deea" stroke="#80deea" stroke-width="1.0"/>
+<rect x="244.71" y="308" width="4.356" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<path d="M 269.33 231.00 L 356.32 231.00 L 249.07 305.00 L 197.26 305.00 Z" fill="#80deea66" stroke="none" stroke-width="1.0"/>
+<rect x="356.316" y="188" width="197.80200000000005" height="40" rx="0" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<rect x="554.118" y="188" width="81.576" height="40" rx="0" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<rect x="554.118" y="188" width="81.576" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<rect x="249.066" y="308" width="189.585" height="40" rx="0" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<rect x="438.651" y="308" width="71.676" height="40" rx="0" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<rect x="438.651" y="308" width="71.676" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<path d="M 356.32 231.00 L 635.69 231.00 L 510.33 305.00 L 249.07 305.00 Z" fill="#a8c7fa66" stroke="none" stroke-width="1.0"/>
+<rect x="635.694" y="188" width="57.18900000000001" height="40" rx="0" fill="#f6c48f" stroke="#f6c48f" stroke-width="1.0"/>
+<rect x="635.694" y="188" width="57.18900000000001" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<rect x="510.327" y="308" width="41.976000000000006" height="40" rx="0" fill="#f6c48f" stroke="#f6c48f" stroke-width="1.0"/>
+<rect x="510.327" y="308" width="41.976000000000006" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<path d="M 635.69 231.00 L 692.88 231.00 L 552.30 305.00 L 510.33 305.00 Z" fill="#f6c48f66" stroke="none" stroke-width="1.0"/>
+<rect x="692.8829999999999" y="188" width="498.9270000000001" height="40" rx="0" fill="#bdc1c6" stroke="#bdc1c6" stroke-width="1.0"/>
+<rect x="1191.81" y="188" width="24.618" height="40" rx="0" fill="#e8eaed" stroke="#e8eaed" stroke-width="1.0"/>
+<rect x="1191.81" y="188" width="24.618" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<rect x="552.303" y="308" width="500.41200000000003" height="40" rx="0" fill="#bdc1c6" stroke="#bdc1c6" stroke-width="1.0"/>
+<rect x="1052.7150000000001" y="308" width="16.368000000000002" height="40" rx="0" fill="#e8eaed" stroke="#e8eaed" stroke-width="1.0"/>
+<rect x="1052.7150000000001" y="308" width="16.368000000000002" height="40" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<path d="M 692.88 231.00 L 1216.43 231.00 L 1069.08 305.00 L 552.30 305.00 Z" fill="#e8eaed66" stroke="none" stroke-width="1.0"/>
+<text class="svgsm" x="189" y="178" fill="#b06000" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">派发</tspan></text>
+<text class="svgsm" x="248" y="178" fill="#681da8" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">norm</tspan></text>
+<text class="svgsm" x="312" y="178" fill="#007b83" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">滑窗交换</tspan></text>
+<text class="svgsm" x="496" y="178" fill="#174ea6" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">MoE 专家</tspan></text>
+<text class="svgsm" x="664" y="178" fill="#b06000" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">FSDP</tspan></text>
+<text class="svgsm" x="954" y="178" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">其余</tspan></text>
+<text class="svgsm" x="138" y="214" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">生产路由</tspan></text>
+<text class="svgsm" x="138" y="334" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">摆匀路由</tspan></text>
+<text class="svgsm" x="1226" y="214" fill="#202124" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">3231.6</tspan></text>
+<text class="svgsm" x="1079" y="334" fill="#202124" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">2785.1</tspan></text>
+<text class="svgsm" x="186" y="259" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">−110</tspan></text>
+<text class="svgsm" x="221" y="281" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">−109</tspan></text>
+<text class="svgsm" x="267" y="259" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">−107</tspan></text>
+<text class="svgsm" x="437" y="273" fill="#5f6368" text-anchor="middle" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">−55</tspan></text>
+<text class="svgsm" x="597" y="273" fill="#5f6368" text-anchor="middle" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">−46</tspan></text>
+<line x1="1216.4279999999999" y1="228" x2="1216.4279999999999" y2="348" stroke="#80868b" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="4,3"/>
+<text class="svgsm" x="1142" y="370" fill="#202124" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">−447（等待 −422）</tspan></text>
+<path d="M 150.00 356.00 L 150.00 362.00 L 249.07 362.00 L 249.07 356.00" fill="none" stroke="#d93025" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="150" y="384" fill="#a50e0e" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">三个同步点各少约 110，几乎全是等待</tspan></text>
+<path d="M 438.65 356.00 L 438.65 362.00 L 510.33 362.00 L 510.33 356.00" fill="none" stroke="#1a73e8" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="474.48900000000003" y1="362" x2="474.48900000000003" y2="402" stroke="#1a73e8" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="444" y="422" fill="#174ea6" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等专家权重收集 247 → 217，基本没动：跟负载无关</tspan></text>
+<rect x="1150" y="134" width="22" height="14" rx="0" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
+<text class="svgsm" x="1180" y="146" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums">在算</text>
+<rect x="1242" y="134" width="22" height="14" rx="0" fill="#a8c7fa" stroke="#a8c7fa" stroke-width="1.0"/>
+<rect x="1242" y="134" width="22" height="14" rx="0" fill="url(#fbal-hatch)" stroke="none" stroke-width="1.0"/>
+<text class="svgsm" x="1272" y="146" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums">在等</text>
+<rect x="0" y="452" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="452" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="2" y="452" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<text class="svglbl" x="20" y="479" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">账上那几项「等通信」，大头在等最慢的那一份分片；摆匀了还在等的，才是通信本身</tspan></text>
+</svg><figcaption><b>看两条之间：三个同步点各少约 110 毫秒，斜纹几乎没了；专家那段的斜纹没怎么短。</b><span class="capmore"><br><em>TPU 0 的中位步、随机权重、诊断开关（训练不能这么路由），只看相对。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>口径：人造完全均衡路由是诊断开关，第 t 个 token 选专家 (t + j·E/k) mod E，每个专家、每个专家分片收到的行数完全相等，其余（top-k、排序、回放）照旧；训练不能这么路由。随机权重、真实长图文、64 片，同作业 19 步取第 6–15 步中位：生产路由 3.242 秒（有效 19.93%%）→ 均衡 2.853 秒（22.65%%），−12.0%%。随机权重下负载最不均（最大负载比第 0 步 2.34、第 18 步 3.36；均衡恒 1.00），所以这是负载不均代价的上界，只看相对。</p>
+<p>拆账来自 profile，只看 TPU 0 的中位步：均衡那根用自己的 profile（2785.1 毫秒）；生产路由那根取同代码、同一份编译程序的另一格 profile（3231.6 毫秒）。括号里是等待：派发 105.4 → 0.3、norm 同步点（FP32 缩放梯度那次全网格 all-reduce）110.7 → 1.5、滑窗边界交换 119.8 → 13.2、MoE 专家 247.2 → 217.2，FSDP 暴露 173.3 → 127.2 整项算等待；「其余」＝ 合计减去这五项（含路由与辅助损失、token 合并、MLA 投影等），它的等待也按两边等待合计 831、409 毫秒倒减（本课推导）。profile 只看得到 TPU 0：最重分片上多出来的计算在别的设备上，这里只看到等待。</p></details></figure>
+  <p>账上这几项「等通信」，大头多半是在等最慢的分片，不是通信本身慢；摆匀以后专家权重收集还等 217 毫秒、基本没动，那才要从通信入手。这是诊断，训练不能这么路由；随机权重下负载最不均，−12% 是上界。</p>
   <p>另一部分是结构：主线接近一半的有效计算在全注意力核上，那颗核跑得快（约 450 TFLOP/s）；这里只占 21%。<b>按整步一个比例比效率，主线被它抬高了</b>。</p>
 <details class="foldfig"><summary><b>怎么算的；还能消、还没做的</b></summary>
   <p>主线的读数按时间排：页首那一版 3.923 秒（25.88%）→ 之后又一版 3.865（9.7）→ 再加几项 3.834（26.49%，14.3 对账时用的）→ 新代码在同一集群上复跑 3.8115（26.64%，这里比每 TFLOP 用的）。每 TFLOP 的倍数 ＝（这里的步时 ÷ 746.46）÷（3.8115 ÷ 1172.6）：一夜开始时 4.760 秒，1.96 倍；结束时 3.243 秒，1.34 倍。25% 线 ＝ 746.46 ÷ 0.25 ÷ 1155 ＝ 2.585 秒，（3.243 − 2.585）÷ 3.243 ≈ 20%（本课推导）。主线那边是同一集群上复跑的半层底座（39 层、带 MTP，每设备 4096 token）。这个倍数就是两边有效 MFU 之比（26.64 ÷ 13.58、26.64 ÷ 19.93）：按计算量归一只折掉了工作量多少，token 数、层数、结构造成的效率差都还在里面。结构那一截：按总 FLOP 折和按两边各自的工作量构成折，两种折法之差约 0.32 秒（工作量构成不同，不是哪一项慢）；主线注意力的运算量取自框架日志的份额（46%，按有效分子算 45%），只作量级。</p>
-  <p>负载摊平的随机路由诊断格比正常路由快：较早的代码上 0.44 秒，到钉死那颗规约的版本上约 0.24 秒（诊断格的派发段本身偏慢，只作量级）。还能消、还没做的：专家权重收集的等待（约 0.2 秒）、滑窗输出存进残差的拷贝（约 23 毫秒）和每层一次的同步（41–56 毫秒）；按排好序的专家号算每组大小（同代码单项 −1.3%，下一版基线）。这些零件连同负载不均合计约 0.55 秒，不打折也小于到 25% 线要的 0.66 秒：列出来的零件做完也到不了（本课推导；滑窗核还有一个推断的下限没算进来）。理想的一步是 746.46 ÷ 1155 ≈ 0.646 秒。叠好的版本还没跑长跑。</p>
+  <p>同步点吃回去的：三项叠加后的贡献只剩单加时的约 0.7 倍；也有反过来的（搬运核那刀多拿了 0.26 秒，优化器那刀叠加后是单加的 1.2 倍）。</p>
+  <p>摆匀路由那一格：第 t 个 token 挑专家 (t + j·E/k) mod E，top-k、排序、回放照旧；随机权重、真实长图文、19 步取第 6–15 步中位。生产路由的最大负载比（最重分片 ÷ 均值）从第 0 步 2.34 涨到第 18 步 3.36，步时跟着涨（第 2–15 步约 3.12 → 3.27 秒）；均衡恒 1.00，跑步时峰值 85.76 GiB。早先那个负载摊平的随机路由诊断格只量出约 0.24 秒（较早代码上 0.44），完全均衡多出 0.15 秒。拆账只看 TPU 0：最重分片上多出来的计算在别的设备上，这里只看到等待。真实权重的最大负载比按 1.2–1.5 估，同一版约 2.90–3.09 秒，比随机权重快约 5–11%（推断，要拿发布版权重测出真实负载倍数再定）。</p>
+  <p>七刀之后还有第八小步：分组大小改用排好序的专家号算，同代码单项 −1.3%，逐位；两个复本 3.237 秒、有效 19.97%，每 TFLOP 1.33 倍。同一段把主线 Hy4 的 10 个取值和调度开关搬过来，都没有可用收益（最好的 −0.7% 从第 0 步起不逐位，其余在噪声附近或变慢，最多 +4.2%）：换了模型，刀要重排。</p>
+  <p>还能消的：就算负载完全摆匀（2.853 秒），再把专家权重收集的 217 毫秒等待全藏住、去掉滑窗输出存进残差的拷贝（约 23 毫秒），约 2.61 秒，仍在 25% 线 2.585 秒之上（本课推导；profile 毫秒和日志步时混算、各项可能重叠，只作量级）。理想的一步是 746.46 ÷ 1155 ≈ 0.646 秒。叠好的版本还没跑长跑。</p>
 </details>
 
 

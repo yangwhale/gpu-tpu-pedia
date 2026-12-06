@@ -11,6 +11,9 @@ fig8b-flash-3d       回答：3D 布局为什么编不过、零拷贝怎么修�
 fig8b-flash-rows     回答：派发字节一样，flash 为什么还慢？—— 行多 4 倍；激活缓冲 3 倍；按行的固定开销随行数涨。
 fig8b-flash-eaten    回答：省下的计算为什么没全变成步时？—— 下一个同步点把一截等了回去；边界交换字节少 57 倍、等待不降反升。
 fig8b-flash-bitwise  回答：数对不上时先问什么？—— 三个问题，三个例子。
+fig8b-flash-balance  回答：账上的「等通信」是通信慢，还是在等最慢的分片？—— 人造完全均衡路由（诊断）同一步 3231.6 → 2785.1 毫秒，
+                     少的 447 里 422 是等待，三个同步点各少约 110；专家权重收集的等待 247 → 217 基本没动。
+                     刻意没画：真实权重下的推断（2.90–3.09 秒，进正文折叠）；「其余」不拆分项（只画它的算与等合计）。
 
 ⛔ 数字全部 import 自 topic08b_num_flash.py（不改它）；派生数在本文件现算并断言。只有一个数不在那边：
    换配方、换窗口那一站 5.412 秒（衔接，不是优化），出处同一份事实底稿 A 表。
@@ -18,7 +21,7 @@ fig8b-flash-bitwise  回答：数对不上时先问什么？—— 三个问题�
 刻意没画：两颗小核分工、梯度车道键那两处「值一样没生效」（照搬反而变慢，正文讲）；每个开关的数值类别细节（进 src）。
 """
 import topic08_figfont  # noqa: F401
-from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU, CY
+from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU, CY, BR
 Fig.BAND_KEEP_LINES = 0
 import topic08b_num_flash as N
 
@@ -617,6 +620,97 @@ def fig_bitwise():
     f.save("fig8b-flash-bitwise.svg", yb + 14)
 
 
+# ═══════════════════════════════════════════════════════════════════════
+# ⑧ 把路由摆匀：少的几乎全是等待
+# ═══════════════════════════════════════════════════════════════════════
+def fig_balance():
+    t0, t1 = N.BAL_MS
+    w0, w1 = N.BAL_WAIT
+    assert (N.BAL_DROP, N.BAL_WAIT_DROP, N.BAL_SYNC_DROP) == (447, 422, (110, 109, 107))
+    segs = [(nm, a, aw, b, bw) for nm, a, aw, b, bw in N.BAL_ITEMS] + [("其余", N.BAL_REST[0], N.BAL_REST_WAIT[0], N.BAL_REST[1], N.BAL_REST_WAIT[1])]
+    assert abs(sum(s[1] for s in segs) - t0) < 0.05 and abs(sum(s[3] for s in segs) - t1) < 0.05
+    assert abs(sum(s[2] for s in segs) - w0) < 0.05 and abs(sum(s[4] for s in segs) - w1) < 0.05
+    names = ("派发", "norm", "滑窗交换", "MoE 专家", "FSDP", "其余")
+    cols = ((OR, LOR), (PU, "#d7aefb"), (CY, "#80deea"), (BL, LBL), (BR, "#f6c48f"), ("#bdc1c6", "#e8eaed"))
+    f = Fig(W, "两根横条是同一步（TPU 0 的中位步），按分项从左往右堆：派发、norm 同步点、滑窗边界交换、MoE 专家、FSDP 暴露、其余；每段深色是算、浅色斜纹是等。"
+               "上条是生产路由 3231.6 毫秒，下条是人造完全均衡路由 2785.1 毫秒，少 447 毫秒，其中等待少 422。"
+               "派发、norm 那次全网格 all-reduce、滑窗边界交换三个同步点各少约 110 毫秒（110、109、107），几乎全是等待；"
+               "MoE 专家那段的等待（等专家权重收集）247 毫秒变 217，基本没动。")
+    y0 = f.header("把路由摆匀：一步少 447 毫秒，其中 422 是等待",
+                  "同一步按分项从左往右堆；深色 ＝ 在算，浅色斜纹 ＝ 在等；上下两条用浅色梯形连起同一个分项",
+                  None)
+    f.p.append('<defs><pattern id="fbal-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+               '<line x1="0" y1="0" x2="0" y2="7" stroke="#ffffff" stroke-width="2.6"/></pattern></defs>')
+    PH = 352
+    py = f.panel(0, y0, W, PH, "TPU 0 的中位步（毫秒），随机权重，同一个作业里两种路由", BL)
+    X0, SC, BH = 150, 0.33, 40
+    ya, yb = py + 76, py + 196          # 上条、下条的上沿
+
+    def wait_box(x, y, w, light):
+        f.box(x, y, w, BH, light, light, 0)
+        f.box(x, y, w, BH, "url(#fbal-hatch)", "none", 0)
+
+    xa = xb = X0
+    tops, bots = [], []
+    for (nm, a, aw, b, bw), (c, lc) in zip(segs, cols):
+        for (x, y, tot, wt, acc) in ((xa, ya, a, aw, tops), (xb, yb, b, bw, bots)):
+            cw = (tot - wt) * SC
+            if cw > 0.5:
+                f.box(x, y, cw, BH, c, c, 0)
+            if wt * SC > 0.5:
+                wait_box(x + cw, y, wt * SC, lc)
+            acc.append((x, x + tot * SC))
+        # 两条之间的浅色梯形：同一个分项
+        f.poly([(xa, ya + BH + 3), (xa + a * SC, ya + BH + 3), (xb + b * SC, yb - 3), (xb, yb - 3)], lc + "66", "none")
+        xa += a * SC
+        xb += b * SC
+    # 分项名（上条上方）
+    for (x0_, x1_), nm, (c, lc) in zip(tops, names, cols):
+        f.t((x0_ + x1_) / 2.0, ya - 10, nm, c if c != "#bdc1c6" else GY, True, 13, "middle")
+    f.t(X0 - 12, ya + 26, "生产路由", INK, True, 15, "end")
+    f.t(X0 - 12, yb + 26, "摆匀路由", INK, True, 15, "end")
+    f.t(tops[-1][1] + 10, ya + 26, "%.1f" % t0, INK, True, 15)
+    f.t(bots[-1][1] + 10, yb + 26, "%.1f" % t1, INK, True, 15)
+    # 两条之间：三个同步点各少多少，专家、FSDP
+    ym = (ya + BH + yb) / 2.0 + 5
+    for i, d in enumerate(N.BAL_SYNC_DROP):
+        cx = (tops[i][0] + tops[i][1] + bots[i][0] + bots[i][1]) / 4.0
+        f.t(cx + (6 if i == 0 else 0), ym - 14 + (i % 2) * 22, "−%d" % d, RD, True, 14, "middle")
+    for i, d in ((3, N.BAL_ITEMS[3][1] - N.BAL_ITEMS[3][3]), (4, N.BAL_ITEMS[4][1] - N.BAL_ITEMS[4][3])):
+        cx = (tops[i][0] + tops[i][1] + bots[i][0] + bots[i][1]) / 4.0
+        f.t(cx, ym, "−%d" % round(d), GY, True, 13.5, "middle")
+    # 整步差
+    xe0, xe1 = bots[-1][1], tops[-1][1]
+    f.line(xe1, ya + BH, xe1, yb + BH, GY2, 1.2, dash="4,3", arrow=False)
+    f.t((xe0 + xe1) / 2.0, yb + BH + 22, "−%d（等待 −%d）" % (N.BAL_DROP, N.BAL_WAIT_DROP), INK, True, 14, "middle")
+    # 下条下方：三个同步点的括号、专家等待的括号
+    yk = yb + BH + 8
+    s0, s1 = bots[0][0], bots[2][1]
+    f.path([(s0, yk), (s0, yk + 6), (s1, yk + 6), (s1, yk)], RD, 1.4, arrow=False)
+    f.t(s0, yk + 28, "三个同步点各少约 110，几乎全是等待", RD, True, 14.5)
+    ew0 = bots[3][1] - N.BAL_EXP_WAIT[1] * SC
+    ew1 = bots[3][1]
+    f.path([(ew0, yk), (ew0, yk + 6), (ew1, yk + 6), (ew1, yk)], BL, 1.4, arrow=False)
+    f.line((ew0 + ew1) / 2.0, yk + 6, (ew0 + ew1) / 2.0, yk + 46, BL, 1.4, arrow=False)
+    f.t((ew0 + ew1) / 2.0 - 30, yk + 66, "等专家权重收集 %.0f → %.0f，基本没动：跟负载无关" % N.BAL_EXP_WAIT, "#174ea6", True, 14.5)
+    # 算／等图例（右上角）
+    kx, ky = W - 250, py + 22
+    f.box(kx, ky, 22, 14, BL, BL, 0)
+    f.t(kx + 30, ky + 12, "在算", GY, False, 13.5)
+    f.box(kx + 92, ky, 22, 14, LBL, LBL, 0)
+    f.box(kx + 92, ky, 22, 14, "url(#fbal-hatch)", "none", 0)
+    f.t(kx + 122, ky + 12, "在等", GY, False, 13.5)
+    f._pan = None
+    yb2 = f.band(y0 + PH + 18, "ok", "账上那几项「等通信」，大头在等最慢的那一份分片；摆匀了还在等的，才是通信本身", [])
+    yb2 = f.src(yb2 + 10,
+                "口径：人造完全均衡路由是诊断开关，第 t 个 token 选专家 (t + j·E/k) mod E，每个专家、每个专家分片收到的行数完全相等，其余（top-k、排序、回放）照旧；训练不能这么路由。"
+                "随机权重、真实长图文、64 片，同作业 19 步取第 6–15 步中位：生产路由 3.242 秒（有效 19.93%%）→ 均衡 2.853 秒（22.65%%），−12.0%%。随机权重下负载最不均（最大负载比第 0 步 2.34、第 18 步 3.36；均衡恒 1.00），所以这是负载不均代价的上界，只看相对。",
+                "拆账来自 profile，只看 TPU 0 的中位步：均衡那根用自己的 profile（2785.1 毫秒）；生产路由那根取同代码、同一份编译程序的另一格 profile（3231.6 毫秒）。括号里是等待：派发 105.4 → 0.3、norm 同步点（FP32 缩放梯度那次全网格 all-reduce）110.7 → 1.5、滑窗边界交换 119.8 → 13.2、MoE 专家 247.2 → 217.2，FSDP 暴露 173.3 → 127.2 整项算等待；"
+                "「其余」＝ 合计减去这五项（含路由与辅助损失、token 合并、MLA 投影等），它的等待也按两边等待合计 %d、%d 毫秒倒减（本课推导）。"
+                "profile 只看得到 TPU 0：最重分片上多出来的计算在别的设备上，这里只看到等待。" % (w0, w1))
+    f.save("fig8b-flash-balance.svg", yb2 + 14)
+
+
 if __name__ == "__main__":
     fig_curve()
     fig_keys()
@@ -625,3 +719,4 @@ if __name__ == "__main__":
     fig_rows()
     fig_eaten()
     fig_bitwise()
+    fig_balance()
