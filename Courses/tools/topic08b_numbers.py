@@ -626,7 +626,7 @@ FR_BASE_ELIDED, FR_A_ELIDED = 6, 11              # 不开强制舍入时：对�
 FR_STEP_OFF, FR_STEP_ON = (4.423, 4.432), (4.413, 4.407)   # 强制舍入关 / 开，各 2 份（同作业，第 5–9 步）
 # 正文落地的写法（show() 只保留三位小数，这几个要原样写）
 MU_D2_T = "5e-4"
-INIT_RBG_0, INIT_RBG_1, INIT_RBG_D_T, INIT_TF_T = "13.001839", "13.006385", "0.0045", "13.004524"
+INIT_RBG_0, INIT_RBG_1, INIT_RBG_D_T, INIT_TF_T = "13.001839", "13.006385", "4.5e-3", "13.004524"
 assert float(INIT_RBG_0) == INIT_RBG[0] and float(INIT_RBG_1) == INIT_RBG[1] and float(INIT_TF_T) == INIT_TF
 assert float(MU_D2_T) == MU_D2
 FR_OFF_T = "%.3f／%.3f" % FR_STEP_OFF

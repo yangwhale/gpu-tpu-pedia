@@ -230,9 +230,14 @@ MAIN_SWITCHES = 10                            # 主线 Hy4 的 10 个取值／�
 # ── 显存：七刀终点离线编译，每设备 ──
 MEM_TOTAL, MEM_PARAM, MEM_TEMP, MEM_HEAD, MEM_VIT_ACT = 85.22, 10.88, 74.34, 9.52, 15.81
 assert abs(MEM_PARAM + MEM_TEMP - MEM_TOTAL) < 0.005
+MEM_LIMIT, MEM_RESERVE = 94.74, 1.5          # 上限、留给运行时的一截（全课余量线 ＝ 93.24，同 topic08b_numbers）
+assert round(MEM_LIMIT - MEM_TOTAL, 1) == 9.5 and round(MEM_HEAD, 1) == 9.5   # 讲义：离上限 9.5
+assert round(MEM_LIMIT - MEM_RESERVE - MEM_TOTAL, 1) == 8.0                    # 讲义：离余量线约 8.0
 
 # ── 口径对照（R23 图审）：同一刀、同一组诊断，两种读数各自的来历 ──
 assert CUTS[0][1] == B7_BASE and B7_BASE != B5          # dma 图用同批基线复本 4.756；curve 一夜起点 4.760 是合成基线
 assert round((B5 - B7) / B5 * 100, 1) == round((B7_BASE - B7) / B7_BASE * 100, 1) == 10.8
 assert BAL_DROP == 447 and round((BAL_STEP[0] - BAL_STEP[1]) * 1000) == 389   # 447 ＝ profile 拆账；389 ＝ 日志步时同作业
 assert abs(DMA_GAIN[0] - (B7_BASE - B7)) > 0.02          # 0.54 是 profile 两格差，不是步时差 0.512
+assert round(B7_BASE - B7, 3) == 0.512 and round(B7_BASE - B7, 2) == 0.51     # 课件「整步同批少 0.512」、讲义「零点五一」
+assert round(1172.6 / 3.865 / 1155 * 100, 2) == 26.27                          # 主线页首之后又一版 3.865 秒（长图文分子 1172.6）
