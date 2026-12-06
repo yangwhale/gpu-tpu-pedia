@@ -110,7 +110,7 @@ def fig_lanes():
                "主核在第 6.1 毫秒就走到它的完成点，于是停下来等了 10.1 毫秒。之后主核又等了专家权重 all-gather、token 收发和另一条专家梯度 reduce-scatter，"
                "这一层一共等了 27.7 毫秒，在算 51.9 毫秒。小核 1 这一层忙约 49 毫秒，小核 0 只忙约 8 毫秒。")
     y0 = f.header("一层反向，主核和两颗小核：主核在等，可小工并没有忙不过来",
-                  "横轴 ＝ 这一层里的时间（毫秒）；主核行：红 ＝ 停着等，红段上沿细条的颜色 ＝ 等的是哪类通信，红段右端 ＝ 那条通信刚做完",
+                  "横轴 ＝ 时间（毫秒）；主核行：红 ＝ 停着等，上沿细条 ＝ 等哪类通信，红段右端 ＝ 通信刚做完；黑竖线 ＝ 完成点（主核到这里必须等那条通信做完），只标第一段",
                   [(BL, "主核在算"), (RD, "主核在等"), (GR, "专家梯度 reduce-scatter"), (OR, "专家权重 all-gather"), (PU, "token 收发"),
                    (CY, "稠密层权重 all-gather"), (GY2, "小集合、数据重排")])
     PH = 350
@@ -133,8 +133,8 @@ def fig_lanes():
     # 完成点：调度器把那条专家梯度 reduce-scatter 的完成点排在这里（结果到优化器才用）
     tdone = N.TC_WAITS[0][0]
     assert abs(tdone - N.HIDE[2][3]) < 0.05
-    f.line(X(tdone), yt - 30, X(tdone), yt + 40, INK, 2.2, arrow=False)
-    f.t(X(tdone) - 6, yt - 14, "完成点 %.1f" % tdone, INK, True, 14, "end")
+    f.line(X(tdone), yt - 28, X(tdone), yt + 40, INK, 2.2, arrow=False)
+    f.t(X(tdone), yt - 34, "完成点 %.1f" % tdone, INK, True, 14, "middle")
     f.t(X(tdone) + 6, yt - 14, "调度器排在这里，结果要到优化器才用：等 %.1f" % N.TC_WAITS[0][1], RD, True, 14)
     f.t(X(40.1), yt - 10, "等 5.6", RD, True, 14)
     f.t(X(66.3), yt - 10, "等 3.6", RD, True, 14)
