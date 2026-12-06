@@ -3,8 +3,8 @@ r"""专题九 · 第十四节「换一个模型：一夜七刀」的七张图（
 
 fig8b-flash-curve    回答：从第一次上卡到一夜结束，一步怎么一站一站变短？—— 9.31 → 3.243 秒（有效 6.94% → 19.93%），
                      一夜七刀 4.760 → 3.243；对主线 Hy4 每 TFLOP 慢 1.96 倍 → 1.34 倍；25% 线 2.585 秒。
-fig8b-flash-keys     回答：配置里值一样的键，为什么在 flash 上没生效？—— 优化器重排的批轴写法要是参数切法的前缀，
-                     主线是、flash 不是，编译器多插 40 条点对点搬运；改写法后剩 4 条。
+fig8b-flash-keys     回答：配置里值一样的键，为什么在 flash 上没生效？—— 优化器重排写的那串批轴要从参数专家维的切法开头（参数切法是新写法的前缀），
+                     主线对上、flash 对不上，分区器补 40 条点对点搬运；改写法后剩 4 条。
 fig8b-flash-dma      回答：排序两个核慢在哪？—— 卡在一行一条地发搬运（每行一大半指令包是越界检查、挤一条队列），不在带宽；
                      收益一半是核自己，一半是同时在跑的集合通信变快（推断机理）。
 fig8b-flash-3d       回答：3D 布局为什么编不过、零拷贝怎么修？—— 每 token 12 行不是 8 的倍数；块按 16 行声明、多出 4 行落在数组外。
@@ -115,57 +115,62 @@ def fig_keys():
     assert (N.PERMUTE_BEFORE, N.PERMUTE_AFTER) == (40, 4)
     cut = pct(*N.CUTS[1][1:])
     assert abs(cut - 5.3) < 0.05, cut
-    f = Fig(W, "三列：主线、flash 照搬原写法、flash 改写法。每列上面是参数（专家权重）切法的轴顺序，下面是优化器重排的批轴写法，对得上的前缀格子同色。"
-               "主线专家沿上下文轴切，写法上下文、专家正好是前缀，重排一组 all-to-all 就完；flash 专家沿独立的专家轴切，同一写法第一格就对不上，"
-               "编译器多插 40 条点对点搬运；改成专家、FSDP 后对上前缀，只剩 4 条。底下：优化器段 flash 0.28 秒里 0.18 秒在等通信，主线 0.27 秒里只等 0.05 秒。")
-    y0 = f.header("值一样，没生效：同一个重排写法，在主线是参数切法的前缀，在 flash 不是",
-                  "上排：参数切法按轴的顺序；下排：优化器重排的批轴写法；对得上的前缀同色、对不上的标红；每根短线是编译器多插的一条点对点搬运",
-                  [(GR, "前缀对上"), (RD, "对不上"), (OR, "多插的点对点搬运"), (GY2, "优化器在算"), (LRD, "优化器在等通信")])
-    PH = 324
+    f = Fig(W, "三列：主线、flash 照搬原写法、flash 改写法。上排是参数的专家那一维沿哪根网格轴切，下排是优化器重排写的那串批轴；判据是下排要从上排那根轴开头。"
+               "主线专家维沿上下文轴切，重排写上下文、专家，开头对上，一组 all-to-all 就完；flash 专家维沿独立的专家轴切，照搬同一串轴，开头是上下文，对不上，"
+               "设备顺序要换而 all-to-all 换不了顺序，分区器补了 40 条点对点搬运；改写成专家、FSDP 后开头对上，只剩 4 条。底下：优化器段 flash 0.28 秒里 0.18 秒在等通信，主线 0.27 秒里只等 0.05 秒。")
+    y0 = f.header("值一样，没生效：重排那串轴，要从参数专家维的切法开头",
+                  "上排：参数的专家那一维沿哪根轴切；下排：重排写的那串批轴，要从上排那根轴开头；每根橙色短线是分区器补的一条点对点搬运",
+                  [(GR, "开头对上"), (RD, "开头对不上"), (OR, "补的点对点搬运"), (GY2, "优化器在算"), (LRD, "优化器在等通信")])
+    PH = 366
     py = f.panel(0, y0, W, PH, "三列各自一份最终程序", BL)
     cw = W / 3.0
     cols = (
-        ("主线 Hy4：专家沿上下文轴切", ("上下文", "专家", "…"), ("上下文", "专家"), (True, True), 0, "1 组 all-to-all"),
-        ("flash 照搬：专家沿独立的专家轴切", ("专家", "FSDP", "…"), ("上下文", "专家"), (False, False), N.PERMUTE_BEFORE, "all-to-all ＋ %d 条点对点" % N.PERMUTE_BEFORE),
-        ("flash 改写法：专家在前", ("专家", "FSDP", "…"), ("专家", "FSDP"), (True, True), N.PERMUTE_AFTER, "1 组 all-to-all ＋ %d 条" % N.PERMUTE_AFTER),
+        ("主线 Hy4", "上下文", ("上下文", "专家"), True, 0, "1 组 all-to-all"),
+        ("flash 照搬", "专家", ("上下文", "专家"), False, N.PERMUTE_BEFORE, "all-to-all ＋ %d 条点对点" % N.PERMUTE_BEFORE),
+        ("flash 改写法", "专家", ("专家", "FSDP"), True, N.PERMUTE_AFTER, "1 组 all-to-all ＋ %d 条" % N.PERMUTE_AFTER),
     )
     CW, CH = 96, 40
-    for k, (ttl, prm, bat, ok, nperm, res) in enumerate(cols):
+    for k, (ttl, pax, bat, ok, nperm, res) in enumerate(cols):
         x0 = k * cw + 24
         f.t(x0, py + 34, ttl, INK, True, 15)
-        f.t(x0, py + 70, "参数切法", GY, False, 13.5)
-        f.t(x0, py + 128, "重排写法", GY, False, 13.5)
-        gx = x0 + 78
-        for j, a in enumerate(prm):
-            xx = gx + j * (CW + 6)
-            if a == "…":
-                f.box(xx, py + 46, 46, CH, "none", LINE, 6, dash="4,3")
-                f.t(xx + 23, py + 72, "…", GY, False, 14, "middle")
-                continue
-            hit = j < len(bat) and ok[j]
-            f.box(xx, py + 46, CW, CH, "#e6f4ea" if hit else "#fff", GR if hit else LINE, 6, sw=1.6 if hit else 1)
-            f.t(xx + CW / 2.0, py + 72, a, GR if hit else INK, True, 15, "middle")
+        f.t(x0, py + 72, "专家维切在", GY, False, 13.5)
+        f.t(x0, py + 140, "重排写的", GY, False, 13.5)
+        gx = x0 + 96
+        # 上排：参数专家维沿哪根轴切（一格）＋ 其余维示意
+        col_u, tint_u = (GR, "#e6f4ea") if ok else (INK, "#fff")
+        f.box(gx, py + 46, CW, CH, tint_u, GR if ok else GY2, 6, sw=1.6)
+        f.t(gx + CW / 2.0, py + 72, pax, col_u, True, 15, "middle")
+        f.box(gx + CW + 6, py + 46, 96, CH, "none", LINE, 6, dash="4,3")
+        f.t(gx + CW + 54, py + 71, "…其余维", GY2, False, 13.5, "middle")
+        # 下排：重排写的批轴；第一格要等于上排那根轴
         for j, a in enumerate(bat):
             xx = gx + j * (CW + 6)
-            col, tint = (GR, "#e6f4ea") if ok[j] else (RD, "#fce8e6")
-            f.box(xx, py + 104, CW, CH, tint, col, 6, sw=1.6)
-            f.t(xx + CW / 2.0, py + 130, a, col, True, 15, "middle")
-        # 前缀括号
-        bw = len(bat) * CW + (len(bat) - 1) * 6
-        if all(ok):
-            f.path("M %d %d V %d H %d V %d" % (gx, py + 152, py + 160, gx + bw, py + 152), GR, 2, arrow=False)
-            f.t(gx + bw / 2.0, py + 180, "是前缀", GR, True, 14, "middle")
+            if j == 0:
+                col, tint = (GR, "#e6f4ea") if ok else (RD, "#fce8e6")
+                f.box(xx, py + 114, CW, CH, tint, col, 6, sw=1.6)
+                f.t(xx + CW / 2.0, py + 140, a, col, True, 15, "middle")
+            else:
+                f.box(xx, py + 114, CW, CH, "#fff", GY2, 6)
+                f.t(xx + CW / 2.0, py + 140, a, INK, True, 15, "middle")
+        # 上下对齐的连线：要从这根轴开头
+        f.line(gx + CW / 2.0, py + 88, gx + CW / 2.0, py + 112, GR if ok else RD, 2, dash=None if ok else "4,3")
+        if ok:
+            f.t(gx + 2 * CW + 18, py + 140, "✓ 开头对上", GR, True, 14)
         else:
-            f.t(gx + bw / 2.0, py + 180, "第一格就对不上", RD, True, 14, "middle")
+            f.t(gx + 2 * CW + 18, py + 140, "✕ 开头对不上", RD, True, 14)
+            f.t(x0, py + 182, "开头对不上 → 设备顺序要换，", RD, False, 13.5)
+            f.t(x0, py + 204, "all-to-all 换不了顺序，分区器补点对点搬运", RD, False, 13.5)
         # 结果：点对点搬运短线
-        f.t(x0, py + 220, res, OR if nperm >= 10 else (GR if nperm == 0 else INK), True, 15)
+        f.t(x0, py + 244, res, OR if nperm >= 10 else (GR if nperm == 0 else INK), True, 15)
         for q in range(nperm):
             r_, c_ = divmod(q, 20)
             xx = x0 + c_ * 18
-            yy = py + 240 + r_ * 26
+            yy = py + 262 + r_ * 26
             f.line(xx, yy + 16, xx + 10, yy, OR, 2.2, arrow=False)
         if nperm == 0:
-            f.t(x0, py + 256, "编译器不用额外搬", GY, False, 13.5)
+            f.t(x0, py + 278, "不用补搬运", GY, False, 13.5)
+        if nperm >= 10:
+            f.t(x0, py + 330, "每条相当于 GPU 上一组成对的 send／recv", GY, False, 13.5)
     f._pan = None
     # 优化器段
     PH2 = 150
@@ -180,12 +185,12 @@ def fig_keys():
         f.t(X0 + tot * SC + 12, yy + 23, "%.2f 秒，其中等 %.2f" % (tot, wt), RD if i == 0 else GY, i == 0, 14)
     f.t(X0 + 0.30 * SC + 200, py2 + 46, "改写法后一步 %.3f → %.3f 秒（−%.1f%%）" % (N.CUTS[1][1], N.CUTS[1][2], cut), BL, True, 15)
     f._pan = None
-    yb = f.band(y2 + PH2 + 20, "ok", "同一个键值，参数切法变了，效果就变：对标要看最终程序，不看配置", [])
+    yb = f.band(y2 + PH2 + 20, "ok", "同一个键值，参数专家维换了切法，效果就变：对标要看最终程序，不看配置", [])
     yb = f.src(yb + 10,
                "实测（最终编译产物 ＋ profile）：两边解析后的完整配置逐键比 1430 个键，1195 个值一样；值一样但效果不同的有 4 个，其中用最终程序证实「没生效」的是 3 处，这张图画的是第一处。"
-               "主线的专家重排是一组 all-to-all；flash 照搬原写法时除了 all-to-all，最终程序里还有 40 条核上的点对点搬运；改成专家在前之后变成一组 all-to-all，点对点剩 4 条。",
+               "判据出自公开 MaxText 优化器代码里这段重排的说明：让参数在专家那一维上原有的切法，保持为新写的那串轴的开头（前缀）。主线专家维沿上下文轴切，写的 [上下文, 专家] 从上下文开头；flash 专家维沿独立的专家轴切，照搬同一串轴就从上下文开头，对不上，设备顺序要换、all-to-all 换不了顺序，分区器补点对点搬运（最终程序里 40 条核上的点对点）；改成 [专家, FSDP] 后变成一组 all-to-all，点对点剩 4 条。",
                "优化器段读数取自改之前那一版的 profile：flash 0.28 秒里等通信 0.18 秒，主线 0.27 秒里等 0.05 秒。改写法在两个不同底座上都是 −5.3%；数值类别是改求和顺序（舍入点没有增删，短跑偏差和噪声尺子同分布）。",
-               "示意：轴格子只画专家那一维按哪些轴切、先后顺序，省略号代表其余维度；主线参数切法里专家轴之后还有什么、flash 的 FSDP 那一格的具体大小，图里没画（这一处是按「改成专家、FSDP 后对上前缀」反推的画法）。")
+               "示意：上排只画参数专家那一维沿哪根轴切，「…其余维」是别的维度的切法，没画；下排第二格（专家、FSDP）不参与开头判据，画成中性色。")
     f.save("fig8b-flash-keys.svg", yb + 14)
 
 
