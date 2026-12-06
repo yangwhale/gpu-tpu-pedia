@@ -223,7 +223,7 @@ FIGS_DSA_EXTRA.update({
     "__FIG_DSALINK__": ("fig-dsa-link", "fig8b-dsa-link.svg", "topic08b-fig-dsa3.py",
         '<b>左边深蓝条都顶到浅蓝区间的右端：链路满了；右边红的是排在同类自己后面。</b><br><em>同作业 profile；理论区间按每芯片 6 条链路折算，是推断。</em>'),
     "__FIG_DSAWINDOW__": ("fig-dsa-window", "fig8b-dsa-window.svg", "topic08b-fig-dsa3.py",
-        '<b>看中间那段：细条只满了三成多，绿块放得下；两头分别忙 60% 和 76%。</b><br><em>rank 0 口径；重的那颗上中段也只忙 44%（见出处）。</em>'),
+        '<b>看下面两行：红露出变短，红斜纹多算更长，竖线反而右移。</b><br><em>下两行是整步，横轴另起；只画主核计算和这一项露出。</em>'),
     "__FIG_DSASCALE__": ("fig-dsa-scale", "fig8b-dsa-scale.svg", "topic08b-fig-dsa3.py",
         '<b>左边五根柱子差不多高：片数翻四番，一步只慢一成；右边看红线：1M 正式配置在线内，稠密的虚框越过了它。</b><br><em>256K 这组是较早一版代码；1M 是合成挑选。</em>'),
 })

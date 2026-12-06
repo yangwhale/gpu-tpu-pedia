@@ -15,7 +15,7 @@ fig8b-dsa-scale   回答：放大以后还成立吗？—— 256K 从 64 片到 
 ⛔ 数字全部 import 自 topic08b_num_dsa3.py，断言在那边。不写内部代码名、运行库版本、开关名、机器名、桶路径。
 """
 import topic08_figfont  # noqa: F401
-from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU
+from topic03_draw import Fig, BL, OR, GR, RD, GY, INK, GY2, LINE, LINE2, PU, CY
 Fig.BAND_KEEP_LINES = 0
 import topic08b_num_dsa3 as D
 
@@ -27,10 +27,10 @@ def fig_camp():
     C = D.CAMP + (D.CAMP3,)
     f = Fig(W, "256K 整模型冲 3 倍这一段，一步多少秒、对同作业稠密快几倍：四个长度一套配置 6.518 秒 2.35 倍；"
                "dKV 散射在途加载 2 到 4 槽 6.318 秒 2.42 倍；top-k 子核错开 6.209 秒 2.46 倍；top-k 第二级收集并进核 6.197 秒 2.49 倍；"
-               "关掉小标量跨指令进 SMEM 6.195 秒，代价 0.03%；再加反向矩阵乘直接读转置 6.127 秒；再加专家维切 FSDP 5.951 秒；两个开关一起 5.915 秒 2.60 倍；再加三处小项 5.845 秒 2.64 倍。"
+               "关掉小标量跨指令进 SMEM 6.195 秒，代价 0.03%；单开反向矩阵乘直接读转置 6.127 秒、单开专家维切 FSDP 5.951 秒（两行画成空心细条，是单开对照）；两个开关一起 5.915 秒 2.60 倍；再加三处小项 5.845 秒 2.64 倍。"
                "3 倍要约 5.15 秒。每一格各对自己作业里的稠密，台阶之间跨作业。下：四个长度接回两个开关前后，32K 0.98 到 1.05 倍、64K 1.23 到 1.32、128K 1.67 到 1.76、256K 2.49 到 2.60。")
     y0 = f.header("冲 3 倍：256K 从 2.35 倍走到 2.64 倍，离 3 倍还差约 0.7 秒",
-                  "每一行是一步（秒，条从 5 秒画起），右边是对同一作业里稠密的倍数；绿虚线是 3 倍（同作业稠密 ÷ 3）",
+                  "每一行是一步（秒，条从 5 秒画起），右边是对同一作业里稠密的倍数；空心细条是单开对照、不是台阶；绿虚线是 3 倍（同作业稠密 ÷ 3）",
                   [(LBL, "起点：四个长度一套配置"), (PU, "小核上的核"), (GY2, "规避编译器竞争"), (BL, "省掉换布局的两个开关"), (OR, "三处小项"), (GR, "3 倍")])   # R15：补第一根浅蓝条
     PH = 60 + 52 * len(C)
     py = f.panel(0, y0, W, PH, "每一刀之后的一步", BL)
@@ -39,7 +39,10 @@ def fig_camp():
     for i, ((lab, s, d), col) in enumerate(zip(C, cols)):
         yy = py + 34 + i * 52
         f.t(X0 - 14, yy + 21, lab, INK, i in (0, 7, 8), 14, "end")
-        f.box(X0, yy + 4, (s - B0) * SC, 28, col, col, 3)
+        if i in (5, 6):               # 两个开关各自单开：空心细条，跟台阶区分
+            f.box(X0, yy + 11, (s - B0) * SC, 14, "none", col, 3, sw=1.6)
+        else:
+            f.box(X0, yy + 4, (s - B0) * SC, 28, col, col, 3)
         f.t(X0 + (s - B0) * SC + 10, yy + 23, "%.3f 秒　%.2f×" % (s, d / s), {7: BL, 8: OR}.get(i, GY if i else INK), i in (7, 8), 14)
     xt = X0 + (D.TARGET3_NOW - B0) * SC
     f.line(xt, py + 26, xt, py + PH - 44, GR, 2.4, dash="5,3", arrow=False)
@@ -184,12 +187,15 @@ def fig_window():
     S = D.SWIN
     f = Fig(W, "S 层反向一层分三段：头 30.5 毫秒（重收本层的专家权重，小核 0 忙 60%），中 28.8 毫秒（MoE 反向和重算，小核 0 只忙 32%，约 19 毫秒空着），"
                "尾 30.2 毫秒（注意力反向、dKV 散射、梯度规约，小核 0 忙 76%）。下一层要重收的专家权重 wi 4 毫秒、wo 2 毫秒，放进中段放得下；"
-               "以前试过的跨层预取是在层的开头或尾部发，挤掉了自己的散射和规约，所以没快。这次放进中段：收集的露出少了 66 毫秒，主核计算却多了 175 毫秒，三种放法上卡都慢 137 到 307 毫秒，不采用。")
-    y0 = f.header("跨层预取放哪：S 层反向的中段，小核 0 只忙三成",
-                  "一层 S 层反向的三段（横向按时长画）；每段下面的细条 ＝ 这一段里小核 0 在忙的比例（不表示忙在哪个时刻）",
-                  [(OR, "小核 0 忙的比例"), (GR, "下一层要重收的专家权重（6 毫秒）")])
+               "以前试过的跨层预取是在层的开头或尾部发，挤掉了自己的散射和规约，所以没快。这次放进中段：收集的露出少了 66 毫秒，主核计算却多了 175 毫秒，三种放法上卡都慢 137 到 307 毫秒，不采用。下面两行整步的主核时间：不预取是计算 4797 加露出 130.3 毫秒；预取放中段，露出短到 64.2，计算却多出 175 毫秒（红斜纹），终点竖线更靠右。")
+    a_exp, b_exp = D.PREFETCH_EXPOSED
+    a_tc, b_tc = D.PREFETCH_TC
+    assert round(a_exp - b_exp) == 66 and b_tc - a_tc == 175
+    y0 = f.header("中段空着，预取放进去反而更慢",
+                  "上：一层 S 层反向的三段（横向按时长画），细条 ＝ 这一段里小核 0 在忙的比例；下：整步的主核时间，不预取 vs 预取放中段（另一把横轴，条从 4600 毫秒画起）",
+                  [(PU, "小核 0 忙的比例"), (GR, "下一层要重收的专家权重（6 毫秒）"), (BL, "主核计算"), (RD, "露出：主核在等收集")])
     PH = 250
-    py = f.panel(0, y0, W, PH, "一层 S 层反向（rank 0 口径，扫描组内 16 层平均）", OR)
+    py = f.panel(0, y0, W, PH, "一层 S 层反向（rank 0 口径，扫描组内 16 层平均）", PU)
     X0, SC = 80, (W - 160) / 89.5
     x = X0
     for i, (lab, ms, busy) in enumerate(S):
@@ -198,8 +204,8 @@ def fig_window():
         f.t(x + w / 2.0, py + 44, lab, INK, True, 13.5, "middle")
         f.t(x + w - 12, py + 87, "%.1f 毫秒" % ms, GY, True, 14, "end")
         f.box(x + 10, py + 120, w - 20, 14, LINE2, LINE2, 7)
-        f.box(x + 10, py + 120, (w - 20) * busy / 100.0, 14, OR, OR, 7)
-        f.t(x + w / 2.0, py + 156, "小核 0 忙 %d%%" % busy, OR if busy > 50 else GR, True, 14, "middle")
+        f.box(x + 10, py + 120, (w - 20) * busy / 100.0, 14, PU, PU, 7)
+        f.t(x + w / 2.0, py + 156, "小核 0 忙 %d%%" % busy, PU, True, 14, "middle")
         x += w + 2
     xm = X0 + S[0][1] * SC + 2 + 24
     gw = sum(D.NEXT_AG_MS) * SC
@@ -207,7 +213,30 @@ def fig_window():
     f.t(xm + gw + 10, py + 87, "下一层的 wi 4 ＋ wo 2", GR, True, 13)
     f.t(X0, py + 196, "以前的预取发在头、尾两段：挤掉本层自己的重收、dKV 散射和梯度规约，所以没快", RD, False, 13.5)
     f._pan = None
-    yb = f.band(py + PH + 20, "warn", "放进中段以后：收集露出少 66 毫秒，主核计算多 175 毫秒；三种放法上卡都慢 137–307 毫秒，不采用", [])
+    # 下：主核整步时间（不预取 vs 预取放中段），把失败画出来
+    f.p.append('<defs><pattern id="hatchR" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+               '<rect width="7" height="7" fill="#fce8e6"/><line x1="0" y1="0" x2="0" y2="7" stroke="#d93025" stroke-width="3"/></pattern></defs>')
+    PH2 = 204
+    y2 = y0 + PH + 18
+    py2 = f.panel(0, y2, W, PH2, "整步的主核：只画主核计算 ＋ 这一项收集的露出（毫秒）", BL)
+    B0, S2, XA = 4600.0, 1.75, 300
+    rows = (("不预取", a_tc, 0, a_exp), ("预取放中段", a_tc, b_tc - a_tc, b_exp))
+    for i, (lab, tc, extra, ex) in enumerate(rows):
+        yy = py2 + 30 + i * 64
+        f.t(XA - 14, yy + 25, lab, INK, True, 15, "end")
+        f.box(XA, yy + 6, (tc - B0) * S2, 30, BL, BL, 3)
+        if extra:
+            f.box(XA + (tc - B0) * S2, yy + 6, extra * S2, 30, "url(#hatchR)", RD, 2, sw=1.6)
+        x_ex = XA + (tc + extra - B0) * S2
+        f.box(x_ex, yy + 6, ex * S2, 30, RD, RD, 2)
+        xe = x_ex + ex * S2
+        f.line(xe, yy - 2, xe, yy + 44, INK, 2.2, arrow=False)
+        lab_r = ("露出 %.1f" % ex) if not extra else ("多算 %d（红斜纹）＋ 露出 %.1f（少 %d）" % (extra, ex, round(a_exp - b_exp)))
+        f.t(xe + 12, yy + 26, lab_r, RD, True, 14)
+    f.t(XA, py2 + 30 + 2 * 64 + 4, "竖线 ＝ 这两项加起来的终点：露出短了，计算长得更多，整体更靠右", GY, False, 13.5)
+    f._pan = None
+    PH = PH + 18 + PH2
+    yb = f.band(py + PH + 20, "warn", "省下的通信落到了主核计算上，不采用：三种放法上卡都慢 137–307 毫秒", [])
     yb = f.src(yb + 10,
                "实测（rank 0 口径）：同作业 profile 里扫描组内 16 个 S 层反向的平均；段的边界按「上一层梯度规约完成 → 本层专家权重重收完成 → 第一个稀疏注意力反向核 → 本层梯度规约完成」切。",
                "后来在重的那颗上量（两个开关接回以后）：中段小核 0 忙 44%，每层空约 15 毫秒，下一层的 6 毫秒重收照样放得下；上图 rank 0 那组没开专家维切 FSDP，开了以后每层每颗小核约再空 4 毫秒（推断）；重的那颗上的 15 毫秒已经含这部分。"
@@ -223,7 +252,7 @@ def fig_scale():
                "稠密 1M 在较早的代码上离线编译就放不下（121.6 和 133.7 GiB），画成越过红线的虚框。1M 的读数全部是合成挑选。")
     y0 = f.header("放大：256K 到 1024 片还剩 91.3%；1M 正式配置 64 片一步 8.19 秒",
                   "左：片数翻倍、每设备的活不变，一步多少秒（越平越好）；右：1M 长度每设备要多少显存，红线是上限（合成挑选）",
-                  [(BL, "256K 一步：算弱扩展的两端"), (LBL, "256K 一步：中间规模"), (PU, "1M 显存"), (RD, "稠密放不下")])   # R15：说明深浅蓝
+                  [(BL, "256K 一步：算弱扩展的两端"), (LBL, "256K 一步：中间规模"), (CY, "1M 显存"), (RD, "稠密放不下")])   # R15：说明深浅蓝
     PH = 330
     LW = 780
     py = f.panel(0, y0, LW, PH, "Ⓐ 256K：每设备的活不变，片数从 64 到 1024", BL)
@@ -243,7 +272,7 @@ def fig_scale():
     f._pan = None
     RX = LW + 30
     RWd = W - RX
-    py2 = f.panel(RX, y0, RWd, PH, "Ⓑ 1M（1,048,576）：64 片", PU)
+    py2 = f.panel(RX, y0, RWd, PH, "Ⓑ 1M（1,048,576）：64 片", CY)
     X1 = RX + 30
     SCm = 4.0                                            # 像素／GiB：条长画显存，秒数作标签
     LIM = D.M1_MEM_LIMIT_GIB
@@ -251,9 +280,9 @@ def fig_scale():
     for i, (lab, s, gib) in enumerate((D.M1_FORMAL,)):
         yy = py2 + 60 + i * 80
         f.t(X1, yy, lab, INK, True, 14)
-        f.box(X1, yy + 10, gib * SCm, 28, PU, PU, 3)
+        f.box(X1, yy + 10, gib * SCm, 28, CY, CY, 3)
         f.t(X1 + gib * SCm - 8, yy + 29, "实机峰值 %.2f GiB" % gib, "#fff", True, 13.5, "end")
-        f.t(X1, yy + 58, "一步 %.3f 秒，每芯片每秒 %s token" % (s, format(D.M1_FORMAL_TOK, ",")), PU, False, 13)
+        f.t(X1, yy + 58, "一步 %.3f 秒，每芯片每秒 %s token" % (s, format(D.M1_FORMAL_TOK, ",")), CY, False, 13)
     yy = py2 + 60 + 1 * 100
     lo_g, hi_g = D.M1_DENSE_GIB
     f.t(X1, yy, "稠密 1M 离线编译放不下（%.1f／%.1f GiB）" % D.M1_DENSE_GIB, RD, True, 14)
@@ -263,7 +292,7 @@ def fig_scale():
     f.line(xl, py2 + 30, xl, yy + 48, RD, 2, arrow=False)
     f.t(xl + 6, py2 + 22, "显存上限 %.2f GiB" % LIM, RD, True, 13)
     f._pan = None
-    yb = f.band(y0 + PH + 20, "ok", "加数据并行要先修一处：延后的那条专家梯度规约在数据并行上复制，每层白做一次 2.21 GiB 的 all-reduce（多 0.86–1.07 秒）", [])
+    yb = f.band(y0 + PH + 20, "ok", "片数翻 16 倍一步只慢一成：弱扩展 %.1f%%；1M 正式配置实机峰值 %.2f GiB，在上限线内" % (D.WEAK_EFF, D.M1_FORMAL[2]), [])
     yb = f.src(yb + 10,
                "实测（第 12–21 步中位）：256K 这组用的是早于第十三节小核三刀的一版代码，回放真实挑选，不和 64 片第十三节的读数直接比；各规模跨运行复跑逐位（到 2048 个设备）。"
                "弱扩展效率 ＝ 64 片一步 ÷ 1024 片一步（本课推导）。新代码上 256／512 片 6.124／6.117 秒，对 64 片 5.847 秒（另一个作业）是 95.5%／95.6%；这两格还加了一项：优化器正交化不切数据并行轴（不加是 93.9%）；未画。",

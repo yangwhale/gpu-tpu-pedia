@@ -56,7 +56,7 @@ def fig_curve():
         ("三处小修合成（一夜开始）", N.B5, BL, "%.3f 秒 · %.2f%% · 每 TFLOP 是主线的 %.2f 倍" % (N.B5, N.mfu(N.B5), N.PERTF_B5), True),
         ("搬运核改发搬运的方式", N.B7, BL, "%.3f 秒 · %.2f%%" % (N.B7, N.mfu(N.B7)), False),
         ("优化器重排：专家在前", N.B8, BL, "%.3f 秒 · %.2f%%" % (N.B8, N.mfu(N.B8)), False),
-        ("只开 3D 分组矩阵乘", N.V2_RESULT[1], LBL, "%.3f 秒 · 同代码对照 %.3f，不是基线" % (N.V2_RESULT[1], N.V2_RESULT[0]), False),
+        ("单项对照：只开 3D 分组矩阵乘", N.V2_RESULT[1], "hollow", "%.3f 秒 · 对同代码 %.3f，不是基线" % (N.V2_RESULT[1], N.V2_RESULT[0]), False),
         ("＋存下合并规约的输出（合成）", N.B10, BL, "%.3f 秒 · %.2f%%" % (N.B10, N.mfu(N.B10)), False),
         ("滑窗带状核 ＋ 边界只发潜变量", N.B11, BL, "%.3f 秒 · %.2f%%" % (N.B11, N.mfu(N.B11)), False),
         ("路由排序换打包键", N.B13, BL, "%.3f 秒 · %.2f%%" % (N.B13, N.mfu(N.B13)), False),
@@ -67,8 +67,8 @@ def fig_curve():
                "中间一条灰带：换配方、换窗口，前后不可比；然后浅黄底框出的一夜：三处小修合成 4.760 秒（13.58%%），"
                "七刀之后到 3.243 秒（19.93%%），一夜少 %.1f%%。对主线 Hy4 每 TFLOP 从慢 1.96 倍到 1.34 倍；竖虚线是有效 25%% 对应的 2.585 秒。" % night_pct)
     y0 = f.header("一夜七刀：4.760 → 3.243 秒，每 TFLOP 离主线从 1.96 倍缩到 1.34 倍",
-                  "一行一站，条长 ＝ 每个微批的步时（秒，从 0 起画）；右边是有效 MFU；浅黄底是一夜；竖虚线是有效 25% 的位置",
-                  [(GY2, "一夜之前"), (OR, "变慢（换来不丢 token）"), (BL, "一夜：每刀之后的基线"), (LBL, "单项同代码对照"), (GR, "25% 线")])
+                  "一行一站，条长 ＝ 每个微批的步时（秒，从 0 起画）；右边是有效 MFU；浅黄底是一夜；空心细条是单项对照、不是台阶；竖虚线是有效 25% 的位置",
+                  [(GY2, "一夜之前"), (OR, "变慢（换来不丢 token）"), (BL, "一夜：每刀之后的基线"), (GR, "25% 线")])
     RH, X0, SC = 40, 430, 62.0
     PH = 74 + RH * len(rows)
     py = f.panel(0, y0, W, PH, "64 片 v7x，每设备每微批 8192 token，随机权重起跑、只看相对", BL)
@@ -87,13 +87,16 @@ def fig_curve():
             continue
         lab, v, col, rt, bold = r
         f.t(X0 - 14, yy + 22, lab, INK, bold, 14.5, "end")
-        f.box(X0, yy + 4, v * SC, 24, col, col, 3)
+        if col == "hollow":           # 单项对照：空心细条，不跟基线台阶混
+            f.box(X0, yy + 10, v * SC, 12, "none", BL, 3, sw=1.6)
+        else:
+            f.box(X0, yy + 4, v * SC, 24, col, col, 3)
         f.t(X0 + v * SC + 10, yy + 22, rt, BL if (bold and col == BL) else (INK if bold else GY), bold, 14)
     x25 = X0 + N.LINE25 * SC
     f.line(x25, py + 10, x25, py + PH - 50, GR, 2.2, dash="6,4", arrow=False)
     f.t(x25 + 8, py + PH - 36, "25%% ＝ %.3f 秒" % N.LINE25, GR, True, 13.5)
     f._pan = None
-    yb = f.band(py + PH + 20, "ok", "一夜多数刀跟基线复本同批比；终点离 25%% 线还差约 %d%%" % N.GAP25, [])
+    yb = f.band(py + PH + 20, "ok", "一夜多数刀跟基线复本同批比；步时还要再少 %.2f 秒（约 %d%%）才到 25%% 线" % (N.B14 - N.LINE25, N.GAP25), [])
     yb = f.src(yb + 10,
                "口径：64 片 v7x（128 个设备）、32K 图文第二阶段、每设备每微批 8192 token、真实长图文数据。全部从随机权重起跑（路由负载最不均，读数偏悲观），只看相对，不当绝对性能。"
                "起点是一步 8 个微批（74.50 秒 ÷ 8 ＝ 9.31 秒），之后每步一个微批；起点到「照搬主线」三站是旧配方、第 1–5 步中位；换配方、换窗口（5.412 秒）之后统一成 19 步取第 6–15 步中位，同一批放基线复本当噪声尺子。"
@@ -209,7 +212,7 @@ def fig_dma():
                "下半：profile 两格差 0.54 秒，等于两个核自己 0.28 秒，加小核上三类集合通信每次快 11 到 16% 省下的 0.26 秒（这一半的机理是推断）。上卡 4.756 到 4.244 秒，少 10.8%，逐位。")
     y0 = f.header("卡在发搬运，不在带宽：一行一条，每条大半时间在做越界检查",
                   "上：同样 8 行搬运的指令流，格长 ＝ 指令包数（示意）；下：省下的 0.54 秒拆成两块（秒）",
-                  [(LGY, "越界检查"), (BL, "真正发搬运"), (PU, "第二条队列"), (GR, "两个核自己省的"), (LGR, "集合通信变快省的（推断机理）")])
+                  [(LGY, "越界检查"), (BL, "真正发搬运"), (CY, "第二条队列"), (GR, "两个核自己省的"), (LGR, "集合通信变快省的（推断机理）")])
     PH = 304
     py = f.panel(0, y0, W, PH, "排好序以后把 token 搬进专家缓冲：一行一条搬运", BL)
     X0, U = 150, 8.6                     # 每个指令包 8.6 px
@@ -228,7 +231,7 @@ def fig_dma():
     f.t(X0 - 14, yy2 + 20, "改后", INK, True, 15, "end")
     x = X0
     for r in range(NR):
-        col = BL if r % 2 == 0 else PU
+        col = BL if r % 2 == 0 else CY
         f.box(x, yy2 + 4, b_aft * U, 24, col, col, 2)
         x += b_aft * U + 2
     f.t(x + 12, yy2 + 22, "每行约 %.1f 个包，两条队列交替" % b_aft, BL, True, 14)
@@ -255,10 +258,11 @@ def fig_dma():
     for i, (nm, p) in enumerate(cc):
         xx = X1 + i * 250
         f.t(xx, py2 + 100, nm, INK, True, 14)
-        f.box(xx, py2 + 110, 100 * 1.6, 14, LINE2, LINE2, 2)
-        f.box(xx, py2 + 110, (100 - p) * 1.6, 14, LGR, LGR, 2)
+        f.box(xx, py2 + 110, (100 - p) * 1.6, 14, LGY, LGY, 2)          # 改后还剩的
+        f.box(xx + (100 - p) * 1.6, py2 + 110, p * 1.6, 14, LGR, LGR, 2)  # 省下的那截
         f.t(xx + 168, py2 + 122, "−%d%%" % p, "#0d652d", True, 14)
     f.t(X1 - 14, py2 + 122, "每次耗时", GY, False, 13.5, "end")
+    f.t(X1 + 780, py2 + 158, "三根细条：整条 ＝ 改前，浅绿 ＝ 省下的那截", GY, False, 13.5)
     f.t(X1, py2 + 158, "小核上这三类每次都快了：推断是旧核几千万条小搬运拖慢了同时在跑的集合通信", GY, False, 14)
     f.t(X1 + 780, py2 + 106, "上卡 %.3f → %.3f 秒" % (N.B7_BASE, N.B7), BL, True, 16)
     f.t(X1 + 780, py2 + 130, "−%.1f%%，逐位" % cut, BL, True, 16)
@@ -317,7 +321,7 @@ def fig_3d():
     f.t(cx[0] + RW + 26, top + 8 * 18 + 5, "8", GY, True, 14)
     f.t(cx[0] + RW + 26, top + 16 * 18 + 5, "16", GY, True, 14)
     f.t(cx[0], top + 16 * 18 + 36, "12 跨过了第一条格线 → 折叠被拒", RD, True, 15)
-    f.t(cx[0], top + 16 * 18 + 62, "能折的：8、16、24、40、56 …", GY, False, 14)
+    f.t(cx[0], top + 16 * 18 + 62, "实测能折：8、16、24、40、56", GY, False, 14)
     # 中：v1
     f.t(cx[1], py + 50, "第一版：拷进 16 行的暂存", INK, True, 16)
     block(cx[1], top, 12, 16, OR, pad_col="#fde7c9")
@@ -438,11 +442,11 @@ def fig_eaten():
     w0, w1, w2 = N.HALO_WAIT_MS
     g, k_self, k_coll = N.DMA_GAIN
     f = Fig(W, "左：三处改动「省下的计算」和「步时实际少的」成对横条：滑窗带状核加边界只发潜变量，省 204 毫秒、步时少 168；路由排序换打包键，省 87、少 67；"
-               "激活只算有效行，专家计算少 227、同一项的等待多 62。右：边界交换只发潜变量，每 token 32,768 个值变 576 个，少 57 倍，交换的等待却从 44.7 毫秒变成 70 和 61 毫秒，不降反升。"
+               "激活只算有效行，绿条画满专家计算少的 227，旁边一段粉是同一项多等的 62。右：边界交换只发潜变量，每 token 32,768 个值变 576 个，少 57 倍，交换的等待却从 44.7 毫秒变成 70（单开）和 61 毫秒（两项一起），不降反升。"
                "右下反例：搬运核那一刀，核自己省 0.28 秒，集合通信变快又多拿 0.26 秒。")
     y0 = f.header("省下的计算，常被下一个同步点等回去一截",
                   "左栏前两对：省下的计算 vs 一步实际少的（毫秒），第三行只拆同一项；右：边界交换搬的字节和等的时间",
-                  [(GR, "省下的计算"), (BL, "一步实际少的"), (LRD, "被等回去的"), (OR, "等待")])
+                  [(GR, "省下的计算"), (BL, "一步实际少的"), (LRD, "等待（被等回去的）"), (GY2, "搬的值")])
     PH = 400
     py = f.panel(0, y0, 760, PH, "省下的 vs 实际少的", GR)
     X0, SC = 230, 1.6
@@ -459,26 +463,26 @@ def fig_eaten():
     yy = py + 30 + 2 * 108
     f.line(24, yy - 6, 736, yy - 6, LINE, 1, arrow=False)
     f.t(24, yy + 20, "另一种拆法：激活只算有效行，只看同一项", INK, True, 14.5)
-    f.box(X0, yy + 34, N.ACT_SAVED_MS * SC, 26, GR, GR, 3)
-    f.box(X0 + (N.ACT_SAVED_MS - N.ACT_WAIT_MS) * SC, yy + 30, N.ACT_WAIT_MS * SC, 34, LRD, RD, 3, sw=1.6)
+    f.box(X0, yy + 34, N.ACT_SAVED_MS * SC, 26, GR, GR, 3)                          # 绿画满：计算少的总量
+    f.box(X0 + N.ACT_SAVED_MS * SC + 4, yy + 34, N.ACT_WAIT_MS * SC, 26, LRD, LRD, 3)  # 旁边叠粉：同一项多等的
     f.t(X0 - 14, yy + 53, "同一项", INK, True, 14.5, "end")
     f.t(X0, yy + 88, "计算少 %d、这一项的等待多 %d" % (N.ACT_SAVED_MS, N.ACT_WAIT_MS), INK, True, 14)
     f.t(24, py + PH - 44, "派发、norm、滑窗那几处等待另外还各多 20–43 毫秒", GY, False, 13.5)
     f._pan = None
     # 右：边界交换
     xr = 780
-    py_r = f.panel(xr, y0, W - xr, PH, "边界交换只发潜变量", OR)
+    py_r = f.panel(xr, y0, W - xr, PH, "边界交换只发潜变量", RD)
     rs = 400.0
     f._pan = (None, y0 + PH)
     bx, bs = xr + 150, 400.0 / 32768
     f.t(bx - 12, py_r + 52, "每 token 搬", INK, True, 14, "end")
     f.box(bx, py_r + 34, v0 * bs, 22, LGY, LGY, 3)
     f.t(bx + v0 * bs - 6, py_r + 50, format(v0, ","), INK, True, 13.5, "end")
-    f.box(bx, py_r + 62, max(v1 * bs, 3), 22, OR, OR, 2)
-    f.t(bx + 14, py_r + 79, "%d 个值，少 %d 倍" % (v1, round(v0 / v1)), "#b06000", True, 14)
-    ws = 4.4
+    f.box(bx, py_r + 62, max(v1 * bs, 3), 22, GY2, GY2, 2)
+    f.t(bx + 14, py_r + 79, "%d 个值，少 %d 倍" % (v1, round(v0 / v1)), INK, True, 14)
+    ws = 3.6
     f.t(bx - 12, py_r + 132, "交换的等待", INK, True, 14, "end")
-    for i, (lab, v, col) in enumerate((("改前", w0, LGY), ("改后", w1, OR), ("再测", w2, OR))):
+    for i, (lab, v, col) in enumerate((("改前", w0, LRD), ("只发潜变量单开", w1, RD), ("两项一起", w2, RD))):
         yy = py_r + 114 + i * 30
         f.box(bx, yy, v * ws, 22, col, col, 3)
         f.t(bx + v * ws + 8, yy + 16, "%s %s 毫秒" % (lab, ("%.1f" % v).rstrip("0").rstrip(".")), INK if i else GY, i > 0, 13.5)
@@ -518,17 +522,17 @@ def fig_bitwise():
     f = Fig(W, "一条从上到下的判断流程，三个问题各配一个例子。一：第 0 步 loss 就不同？先查是不是同一个起点：随机初值随切法变时，两格第 0 步差 2.3e-2，"
                "看着快 9.4% 的切法，换成跟切法无关的初值后反而慢 1.2%。二：同一份产物复跑也不逐位？是竞争或硬件：三次不逐位都落在同一台主机上，其余 6 组复本全部逐位，判为硬件，那台机上的格作废。"
                "三：复跑各自逐位、只有换开关才分叉？是确定性的程序差异：给每个梯度叶子做整数位哈希，133 个叶子里只有一个不同，是一颗每设备对 8192 个 token 的 FP32 规约，"
-               "两边计算体逐字相同，只差输入放在显存还是提前拷进片上缓存，加法顺序跟着变（推断）。钉死一处还会冒出别处，所以按改求和顺序走两道轻检查。")
+               "两边计算体逐字相同，只差输入放在显存还是提前拷进片上缓存，加法顺序跟着变（推断）。钉死一处还会冒出别处。第三问答是之后再分一叉：分叉的叶子是你改的那处，就是改动本身改了数值；不是，就是放置或调度换了加法顺序，按改求和顺序过两道轻检查。")
     y0 = f.header("数对不上，先问三个问题：起点一样吗？复跑逐位吗？换开关才分叉吗？",
-                  "从上往下问，「是」就往右看那一格的例子；三个都不是，才轮到「真的改了数值」",
+                  "从上往下问，「是」就往右看那一格的例子；第三问答「是」，还要再分一叉：分叉的叶子是不是你改的那处",
                   [(RD, "不逐位"), (GR, "逐位"), (BL, "该怎么判")])
-    PH = 690
+    PH = 764
     py = f.panel(0, y0, W, PH, "三个问题，三个实际碰到的例子", BL)
     QX, QW, QH = 30, 380, 92
     EX = 470
     qs = ("第 0 步 loss 就不同？", "同一份产物复跑也不逐位？", "复跑各自逐位，换开关才分叉？")
     ans = ("先查是不是同一个起点", "竞争或硬件", "确定性的程序差异")
-    ys = (py + 30, py + 250, py + 440)
+    ys = (py + 30, py + 228, py + 418)
     for i in range(3):
         y = ys[i]
         f.box(QX, y, QW, QH, "none", BL, 10, sw=1.8)
@@ -539,11 +543,21 @@ def fig_bitwise():
         if i < 2:
             f.line(QX + QW / 2.0, y + QH, QX + QW / 2.0, ys[i + 1] - 4, GY2, 1.8)
             f.t(QX + QW / 2.0 + 10, (y + QH + ys[i + 1]) / 2.0 + 5, "不是", GY, False, 14)
-    yq = ys[2] + QH
-    f.line(QX + QW / 2.0, yq, QX + QW / 2.0, yq + 54, GY2, 1.8)
-    f.t(QX + QW / 2.0 + 10, yq + 32, "不是", GY, False, 14)
-    f.box(QX, yq + 58, QW, 48, "none", GY2, 10, dash="5,4")
-    f.t(QX + QW / 2.0, yq + 88, "三个都不是：才是真的改了数值", GY, True, 15, "middle")
+    # 第三问「是」下面再分一叉（替掉原来接不上的「三个都不是」终点框）
+    y4 = py + 628
+    f.line(QX + QW / 2.0, ys[2] + QH, QX + QW / 2.0, y4 - 4, BL, 1.8)
+    f.t(QX + QW / 2.0 + 10, (ys[2] + QH + y4) / 2.0 + 5, "是", BL, True, 14)
+    f.box(QX, y4, QW, QH, "none", BL, 10, sw=1.8)
+    f.t(QX + 24, y4 + 38, "分叉的叶子，", INK, True, 16)
+    f.t(QX + 24, y4 + 66, "是你改的那处吗？", INK, True, 16)
+    ob = ((y4 - 2, 40, "是 → 改动本身改了数值", INK),
+          (y4 + 50, 44, "不是 → 放置或调度换了加法顺序 → 按「改求和顺序」过两道轻检查", BL))
+    for (oy, oh, txt, tc) in ob:
+        f.box(EX, oy, W - EX - 30, oh, "none", BL, 8, sw=1.4)
+        f.t(EX + 16, oy + oh / 2.0 + 6, txt, tc, True, 15)
+    f.path("M %d %d H %d" % (QX + QW, y4 + QH / 2.0, QX + QW + 20), BL, 1.8, arrow=False)
+    for (oy, oh, _t, _c) in ob:
+        f.path("M %d %d V %d H %d" % (QX + QW + 20, y4 + QH / 2.0, oy + oh / 2.0, EX - 4), BL, 1.8)
     # 例 1：EP4 假收益
     y = ys[0]
     f.t(EX, y + 8, "两种切法，起点随切法变：第 0 步就差 %.1e" % N.EP4_LOSS0, INK, True, 14.5)
@@ -583,12 +597,12 @@ def fig_bitwise():
     # 那一颗规约：同一计算体，输入位置不同
     ry = y + 92
     f.t(EX, ry + 22, "那一颗：每设备对 %d 个 token 的 FP32 规约" % N.REDUCE_TOKENS, INK, True, 14.5)
-    for j, (lab, col) in enumerate((("输入在显存", BL), ("输入提前拷进片上缓存", PU))):
+    for j, (lab, col) in enumerate((("输入在显存", GY2), ("输入提前拷进片上缓存", GY2))):
         xx = EX + j * 330
         f.box(xx, ry + 36, 120, 34, "none", col, 6, sw=1.6)
         f.t(xx + 60, ry + 58, "同一个计算体", col, True, 13.5, "middle")
         f.t(xx + 130, ry + 58, lab, col, True, 14)
-    f.t(EX, ry + 100, "加法顺序跟着放置变（推断）；钉死一处还会冒出别处 → 按「改求和顺序」走两道轻检查", BL, True, 14.5)
+    f.t(EX, ry + 100, "计算体逐字相同，加法顺序跟着放置变（推断）；钉死一处还会冒出别处", INK, True, 14.5)
     f._pan = None
     yb = f.band(py + PH + 20, "ok", "先排除起点和硬件，剩下的不逐位才是程序差异；程序差异也不一定是你改的那一处", [])
     yb = f.src(yb + 10,
