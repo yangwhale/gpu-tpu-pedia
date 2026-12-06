@@ -3975,7 +3975,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>诊断格（故意改程序，只为看清时间花在哪，不是方案）：优化器换成 AdamW（只为诊断） -41%；视觉塔 20 层减到 10 层（只为诊断） -28%。</p>
 <p>两进程并行编：正常步的产物逐字节相同；回放步的程序逐字节相同，可执行文件只差 3 处模块编号。三刀改的是程序本身，数值见正文。</p>
 <p>编译机是独占的一台 192 vCPU 机器；1522 秒约 25 分钟，页首按半小时取整。</p></details></figure>
-  <p>先不动模型代码：正常步和回放步（缓冲装不下时整步重跑的那一步）分两个进程同时编，半层 647 → 361 秒，128 片 1522 → 898 秒，产物逐字节相同。再试三刀：牛顿迭代改循环、同形参数叠成一批、视觉塔改 scan（图上最后两行）。视觉塔一改，128 片和半层一样快。</p>
+  <p>先不动模型代码：正常步和回放步（缓冲装不下时整步重跑的那一步）分两个进程同时编，半层 647 → 361 秒，128 片 1522 → 898 秒，产物逐字节相同。再试三刀：牛顿迭代改循环、同形参数叠成一批、视觉塔改 scan（图上最后两行）。视觉塔一改，128 片和半层一样快：程序一样大了。</p>
 <details class="foldfig"><summary><b>第一刀为什么没收</b></summary>
   <p>单开它，一步 3.928 → 4.016 秒（+2.2%），优化器里两组收集多露出约 72 和 41 毫秒、all-reduce 多等约 17，主核一步净长约 86 毫秒。展开写法下，调度器能把不同块、不同叶子的牛顿迭代交错排，让一块的通信藏在另一块的计算底下；改成循环，不同迭代之间就交错不起来了，这些重叠就没了。</p>
 </details>
@@ -5849,7 +5849,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
 
   <h3 id="s11-7">11.7　整模型才看得见的：瓶颈搬家、真实挑选与容量</h3>
-  <p>小核这边，梯度回加改成原地累加、提前载入下一块：单独加上只值 0.15 秒，可在最终配置里把它关掉，256K 一步慢约 2.2 秒（合成挑选下的读数）：</p>
+  <p>小核这边，收 key 行改成同时发 4 路收集（−0.31 秒）；梯度回加改成原地累加、提前载入下一块：单独加上只值 0.15 秒，可在最终配置里把它关掉，256K 一步慢约 2.2 秒（合成挑选下的读数）：</p>
 <figure class="fbox fwide" id="fig-dsa-scq"><svg viewBox="0 0 1400 632" width="100%" role="img" aria-label="小核上的排队，三种情形。上：以前，主核的计算还长，小核上散射慢一点，排在后面的 MoE 梯度规约照样藏在主核计算底下，关掉原地散射只慢约 0.15 秒。中：现在主核的时间被其他优化压短了，非原地散射在小核上占得久，梯度规约排在它后面，主核做完只能等，256K 慢约 2.2 秒。下：原地散射，小核上占得短，规约及时做完。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">瓶颈会搬家：主核快了以后，小核上的排队整段露出来</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每组两条车道（示意，块长不按比例）：上 ＝ 主核，下 ＝ 小核；紫 ＝ 稀疏核的收行与散射，橙 ＝ MoE 的梯度规约，红 ＝ 主核停着等</text>
@@ -7673,7 +7673,7 @@ def after(idx, dep):
 </svg><figcaption><b>看下面两行：红露出变短，红斜纹多算更长，竖线反而右移。</b><span class="capmore"><br><em>下两行是整步，横轴另起；只画主核计算和这一项露出。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（rank 0 口径）：同作业 profile 里扫描组内 16 个 S 层反向的平均；段的边界按「上一层梯度规约完成 → 本层专家权重重收完成 → 第一个稀疏注意力反向核 → 本层梯度规约完成」切。</p>
 <p>后来在重的那颗上量（两个开关接回以后）：中段小核 0 忙 44%，每层空约 15 毫秒，下一层的 6 毫秒重收照样放得下；上图 rank 0 那组没开专家维切 FSDP，开了以后每层每颗小核约再空 4 毫秒（推断）；重的那颗上的 15 毫秒已经含这部分。结论那条（同作业，24 步，第 12–21 步中位，对照 5.917 秒）：三种放法比对照慢 137／225／225／307 毫秒；预取进循环体那一格带 profile（轻的那颗），S 层反向专家权重收集露出 130.3 → 64.2 毫秒，主核计算 4797 → 4972 毫秒；空包装 −3、只拆循环 −5 毫秒（都在噪声内），多出的计算来自预取的数据通路本身，具体是哪一项还没逐项钉。</p></details></figure>
   <p>一层 S 层反向的中段，小核 0 只忙 32%，下一层要收的 6 毫秒放得下。可三种放法上卡都比对照慢 137–307 毫秒。profile 里预取起作用了：S 层反向专家权重收集的露出少了 66 毫秒，主核计算却多了 175 毫秒。<b>不采用：省下的通信落到了主核计算上。</b></p>
-  <p>另一处更便宜：F 层反向尾部三条专家梯度规约背靠背。把 F 层那条带到下一组的反向里规约；256K −30 毫秒、128K −25，舍入级不逐位，两道轻检查在噪声内。32K 慢 0.16%，照样开：四个长度一套默认，为长序列服务，已进推荐配置。</p>
+  <p>另一处更便宜：F 层反向尾部三条专家梯度规约背靠背。把 F 层那条带到下一组的反向里规约；256K −30 毫秒、128K −25，舍入级不逐位，两道轻检查在噪声内。64K 在噪声内，32K 慢 0.16%，照样开：四个长度一套默认，为长序列服务，已进推荐配置。</p>
   <p>再加一处：蒸馏归一化的行数前向存下，反向不再重算，每层少一次全网格同步（256K −25 毫秒）。再加一处收尾挪块，<b>256K 5.845 秒，对稠密 2.64 倍；128K 1.78、64K 1.32、32K 1.05。离 3 倍还差约 0.7 秒</b>（5.845 − 15.439 ÷ 3）。</p>
 <details class="foldfig"><summary><b>跨层传递难在哪；三种放法；32K 为什么略慢</b></summary>
   <p>难在写法：内层是一个 3 趟的循环，要在层与层之间传东西，就得拆成每层一个单趟循环，而单趟循环会被编译器内联，三层落进同一段直线程序，跨层的调度组撞在一起，编不过。上游 MaxText 的 FSDP 预取是同一个思路（反向手写「收下一层，同时重算本层」，收好的权重当循环带的值），它给单趟循环打一个「别内联」的前端属性；照着打上，三个单趟循环都保住了，峰值多 1.4 GiB，但不再逐位（拆开以后融合和布局选择变了），要走两道轻检查；这一步上卡持平。三种放法（对照 5.917 秒）：直线展开 ＋225 毫秒，再把完成钉在本层注意力反向前 ＋307；每层单趟循环、预取放进循环体 ＋137，再钉完成 ＋225；预取放在循环外的那种离线就盖不住：异步收集的发起和完成要在同一个循环体里，调度器不会把它挪进循环。多出的 175 毫秒计算里，推断有三个来源（收好的权重从外面送进 MoE 多出的拷贝、错开的调度组改了集合通信分组、权重不再存着让反向多重算一段），还没逐项测；两个几乎不花钱的对照排除了结构：只包一层空壳、只拆循环，都在噪声内（−3、−5 毫秒）。上游公开的嵌套例子里，开预取以后露出的收集等待也几乎没降，省下的落在规约等待上，预取并不白拿。F 层规约延后顺手去掉每组一次对零做的 2.2 GB 规约（每组最后一个 S 层交出的空槽正好装下它）。离线看规约条数（按趟数加权）42 → 35，只少了规约和类型转换、没有新增算术，所以预计逐位；离线多占 2.0 GiB；上卡同一产物三份逐位，对现行却是舍入级不逐位，转换落的位置变了（推断）。32K 为什么略慢，是 13.5 那件事的第二个例子：32K 的上下文并行一对设备在同一颗芯片的两个设备上，关键路径在 rank 1（它上面多出 8 次梯度携带拷贝）；只看 rank 0，那 3.5 毫秒像通信露出，其实是在等对端。</p>
@@ -8278,7 +8278,7 @@ def after(idx, dep):
 
 
   <h3 id="s14-6">14.6　行数 × 行宽：字节一样，行多 4 倍</h3>
-  <p>差距账里，专家那段比主线多得最多。派发搬的字节两边一样：这里每个设备的 token 是主线的 2 倍、每个 token 挑的专家也是 2 倍，行数 4 倍；可每行是专家潜变量，只有 1536 宽，是主线 6144 的四分之一。</p>
+  <p>跟主线对账，专家那段多得最多。派发搬的字节两边一样：这里每个设备的 token 是主线的 2 倍、每个 token 挑的专家也是 2 倍，行数 4 倍；可每行是专家潜变量，只有 1536 宽，是主线 6144 的四分之一。</p>
 <figure class="fbox fwide" id="fig-flash-rows"><svg viewBox="0 0 1400 862" width="100%" role="img" aria-label="上排：派发的两块长方形，横向是行数、竖向是行宽。主线 R 行乘 6144 宽，flash 4R 行乘 1536 宽，面积也就是派发字节一样；行数 4 倍等于每设备 token 2 倍乘每 token 挑的专家 2 倍。下排：激活缓冲开到平均负载的 4 倍，平均只有约四分之一是有效行（实色），主线 4R 行乘 4096（门加上投影），flash 16R 行乘 3072，面积 3 倍，实测耗时 3.2 倍。右下：每层路由槽位 1,048,576 对 262,144，排序整项时间 4.5 倍。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-b06000" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06000"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">字节一样，行多 4 倍：flash 慢在按行算的那部分</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">横向 ＝ 每行多宽，竖向 ＝ 行数；面积 ＝ 要搬或要算的量。上下两排各用自己的比例尺</text>
