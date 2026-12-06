@@ -445,14 +445,12 @@ def fig_eaten():
     v0, v1 = N.HALO_VALS
     assert round(v0 / v1) == 57
     w0, w1, w2 = N.HALO_WAIT_MS
-    g, k_self, k_coll = N.DMA_GAIN
-    f = Fig(W, "左：三处改动「省下的计算」和「步时实际少的」成对横条：滑窗带状核加边界只发 KV 潜变量，省 204 毫秒、步时少 168；路由排序换打包键，省 87、少 67；"
-               "激活只算有效行，绿条画满专家计算少的 227，下面一根同起点，左边 165 留空、右端 62 画粉，是同一项多等的。右：边界交换只发 KV 潜变量，每 token 32,768 个值变 576 个，少 57 倍，交换的耗时却从 44.7 毫秒变成 70（单开）和 61 毫秒（两项一起），不降反升。"
-               "右下反例：搬运核那一刀，核自己省 0.28 秒，集合通信变快又多拿 0.26 秒。")
+    f = Fig(W, "左：两处改动「省下的计算」和「步时实际少的」成对横条：滑窗带状核加边界只发 KV 潜变量，省 204 毫秒、步时少 168；路由排序换打包键，省 87、少 67；"
+               "右：边界交换只发 KV 潜变量，每 token 32,768 个值变 576 个，少 57 倍，交换的耗时却从 44.7 毫秒变成 70（单开）和 61 毫秒（两项一起），不降反升。")
     y0 = f.header("省下的计算，常被下一个同步点等回去一截",
-                  "左栏前两行：省下的计算 vs profile 中位步少的（毫秒），第三行只拆同一项；右：边界交换搬的字节和等的时间",
+                  "左：省下的计算 vs profile 中位步少的（毫秒）；右：边界交换搬的字节和等的时间",
                   [(GR, "省下的计算"), (BL, "步时少的（profile）"), (LRD, "等待（被等回去的）"), (GY2, "搬的值")])
-    PH = 424                     # 第三行改成两根条（R33），多 24
+    PH = 320                     # D39：第三行（激活）和右下反例挪进出处，图只留两行加右栏
     py = f.panel(0, y0, 760, PH, "省下的 vs 实际少的", GR)
     X0, SC = 230, 1.6
     pairs = (("带状核＋只发 KV 潜变量", s1, a1), ("路由排序换打包键", s2, a2))
@@ -464,24 +462,10 @@ def fig_eaten():
         f.box(X0, yy + 40, a * SC, 24, BL, BL, 3)
         f.box(X0 + a * SC, yy + 40, (s - a) * SC, 24, LRD, LRD, 3)
         f.t(X0 + s * SC + 8, yy + 58, "少 %d（差 %d）" % (a, s - a), BL, True, 14)
-    # 激活只算有效行：只拆得出同一项（计算少 227、这一项的等待多 62），没有「一步实际少」那根，单独一行、换样式
-    yy = py + 30 + 2 * 108
-    f.line(24, yy - 6, 736, yy - 6, LINE, 1, arrow=False)
-    f.t(24, yy + 20, "另一种拆法：激活只算有效行，只看同一项（更早一版基线上拆的）", INK, True, 14.5)
-    # 与前两行同画法（R33 图审）：粉画进绿条范围的右端；左边 165 留空，这一拆法没量步时，不画蓝
-    f.box(X0, yy + 30, N.ACT_SAVED_MS * SC, 24, GR, GR, 3)                          # 绿画满：计算少的总量
-    f.t(X0 + N.ACT_SAVED_MS * SC + 8, yy + 48, "省 %d" % N.ACT_SAVED_MS, "#0d652d", True, 14)
-    f.box(X0, yy + 62, N.ACT_NET_MS * SC, 24, "#ffffff", LINE2, 3)                  # 留空：没量
-    f.box(X0 + N.ACT_NET_MS * SC, yy + 62, N.ACT_WAIT_MS * SC, 24, LRD, LRD, 3)     # 右端粉：同一项多等的
-    f.t(X0 + N.ACT_SAVED_MS * SC + 8, yy + 80, "等待多 %d" % N.ACT_WAIT_MS, "#c5221f", True, 14)
-    f.t(X0 - 14, yy + 64, "同一项", INK, True, 14.5, "end")
-    f.t(X0, yy + 108, "计算少 %d、这一项的等待多 %d" % (N.ACT_SAVED_MS, N.ACT_WAIT_MS), INK, True, 14)
-    f.t(24, py + PH - 44, "派发、norm、滑窗那几处等待另外还各多 20–43 毫秒", GY, False, 13.5)
     f._pan = None
     # 右：边界交换
     xr = 780
     py_r = f.panel(xr, y0, W - xr, PH, "边界交换只发 KV 潜变量", RD)
-    rs = 400.0
     f._pan = (None, y0 + PH)
     bx, bs = xr + 150, 400.0 / 32768
     f.t(bx - 12, py_r + 52, "每 token 搬", INK, True, 14, "end")
@@ -499,15 +483,6 @@ def fig_eaten():
     f.t(xr + 20, py_r + 230, "等待不降反升：时间从完成端挪到了发起端", RD, True, 15)
     f.t(xr + 20, py_r + 256, "等的是对端走到同一个点，不是带宽", GY, False, 14)
     f.t(xr + 20, py_r + 280, "（单机上同样的交换每层只露 0.25 毫秒）", GY, False, 13.5)
-    # 反例
-    f.line(xr + 20, py_r + 300, W - 20, py_r + 300, LINE, 1, arrow=False)
-    f.t(xr + 20, py_r + 326, "反例：搬运核那一刀反过来多拿了", INK, True, 14.5)
-    rx = xr + 20
-    f.box(rx, py_r + 338, k_self * rs, 20, GR, GR, 3)
-    f.box(rx + k_self * rs, py_r + 338, k_coll * rs, 20, LGR, LGR, 3)
-    f.t(rx + k_self * rs / 2.0, py_r + 353, "核自己 %.2f" % k_self, "#fff", True, 13.5, "middle")
-    f.t(rx + (k_self + k_coll / 2.0) * rs, py_r + 353, "白送 %.2f" % k_coll, "#0d652d", True, 13.5, "middle")
-    f.t(rx + g * rs + 10, py_r + 353, "＝ profile 少 %.2f 秒" % g, INK, True, 14)
     f._pan = None
     yb = f.band(y0 + PH + 20, "ok", "每项都要同批实测，不能拿单项收益相加：调度一变，等待会挪走，也会被盖回去", [])
     yb = f.src(yb + 10,

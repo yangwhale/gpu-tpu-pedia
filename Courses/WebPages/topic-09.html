@@ -1129,7 +1129,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="0" y="680" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="680" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="707" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">前两刀砍掉一大半，后面每站只抠几个百分点；换底座后每段从自己的起点重新量</tspan></text>
-</svg><figcaption><b>前两刀最大：改专家并行 −45%、搬来注意力配置 −29%；之后每站几个百分点，最右端「之后」三级过了 25% 线。</b><span class="capmore"><br><em>曲线前两段是短文、第三段是以文字为主的长文，没画长图文，所以终点读 3.868 秒、25.74%；页首的 3.9 秒、25.9% 是同一配置换到长图文上量的（3.923 秒）。第三段的段内倍数含定稿之后三步。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（作者私有编年史总表与调优记录，64 片 v7x）：台阶旁的百分比是这一站对上一站，优先用同一个作业里的对照；跨作业的（如第 16 站）在编年史正文里写明。</p>
+</svg><figcaption><b>前两刀最大：改专家并行 −45%、搬来注意力配置 −29%；之后每站几个百分点，最右端「之后」三级过了 25% 线。</b></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（作者私有编年史总表与调优记录，64 片 v7x）：台阶旁的百分比是这一站对上一站，优先用同一个作业里的对照；跨作业的（如第 16 站）在编年史正文里写明。</p>
+<p>曲线前两段是短文、第三段是以文字为主的长文，没画长图文，所以终点读 3.868 秒、25.74%；页首的 3.9 秒、25.9% 是同一配置换到长图文上量的（3.923 秒）。第三段的段内倍数含定稿之后三步。</p>
 <p>段内倍数：第一段 12.743 ÷ 2.731，第二段 5.476 ÷ 4.049，第三段 5.553 ÷ 3.868（本课推导）。</p>
 <p>定稿之后三步各对自己作业里的对照，三个百分比不能串乘：路由先挑 top-k 再收集（同作业对照 4.120 → 4.082 秒）；融合核去掉报给调度器的耗时估计（4.088 → 3.931 秒，绕开了调度器挑搭档的问题）；调度门槛（同一台机器对照 3.907 → 3.868 秒，对照已含编译组合，编译组合本身 −0.5%、在噪声带边上；调度部分 30 步逐位）。三步都过了两道轻检查（第二道用的是执行噪声旁证，长文上没有 GPU 尺子）：只有融合核那步有舍入增删；top-k 那步不逐位但舍入点无增删；门槛那步本身逐位，舍入变化来自对照里的编译组合。终点是 30 步口径；同一配置 200 步长跑 3.941 秒、有效 25.22%（第 5–199 步，0 次回放、0 丢 token），比上一步的长跑 4.018 秒快 1.9%，长跑第一次过 25%。</p>
 <p>灰叉画在它所在底座上的实测步时，百分比对它自己的对照：预取下一层权重 4.948 → 5.388 秒；融合核照原样 4.351 → 4.692 秒；核耗时按实测校准 4.088 → 4.474 秒。</p>
@@ -1526,8 +1527,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-hide">
 <video src="media/topic08b-hide.mp4?v=bfc615d9" autoplay loop muted playsinline data-pauses="3.50,7.70,11.20,16.10,18.40,21.00"
        aria-label="一趟腿花不花时间：看师傅那时候手上有没有活。华罗庚《统筹方法》：泡一壶茶。两行对照，统筹着做、坐等水开，每行分师傅、小工两条车道。水自己在烧：小工自己在跑腿。统筹着做：小工烧水，师傅同时洗杯拿茶叶，16 分钟喝上茶。师傅手上有活：这趟腿不花时间，叫藏住。坐等水开：小工烧水，师傅干等水开 · 窝了工，水开了再洗杯拿茶叶，20 分钟。师傅手上没活，只能干等：叫露出。换成实测：反向一层里的三条通信。车道是师傅（主核）和小工（小核），横轴是反向一层里的时间（ms，实测），刻度 0 到 40。小工车道上有三趟腿：专家梯度 reduce-scatter 16.2、token 收发 1.6、专家权重 all-gather 8.1。游标从左往右走。第 6.1 ms 师傅走到完成点，腿还没跑完：露出，师傅那行变红，停着等 10.1 ms。token 收发跑完时，这趟跑完时师傅还在算：藏住，标藏住 · 不花步时。第 40.1 ms 走到完成点，还差一截：露出，师傅那行停着等 5.6 ms。只有露出的那一截，算进步时。"></video>
-<figcaption><b>看游标走到「完成点」那一刻：腿跑完了就藏住，没跑完就变红。</b>
-  <span class="sub">（24 秒，Manim 渲染；默认连续播放；取消勾选「连续播放」、点「⟲ 重来」，再点「开始」一步一步看。泡茶两行用《统筹方法》原例的分钟数；第二幕是反向一层前 47 毫秒的实测，游标按真实时间走。）</span></figcaption></figure>
+<figcaption><b>看游标走到「完成点」那一刻：腿跑完了就藏住，没跑完就变红。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>24 秒，Manim 渲染；默认连续播放；取消勾选「连续播放」、点「⟲ 重来」，再点「开始」一步一步看。泡茶两行用《统筹方法》原例的分钟数；第二幕是反向一层前 47 毫秒的实测，游标按真实时间走。</p></details></figure>
   <details class="foldfig"><summary><b>动画第二幕的静态版</b>：三条通信，哪条藏住、哪条露出</summary>
 <figure class="fbox fwide" id="fig-hide"><svg viewBox="0 0 1400 526" width="100%" role="img" aria-label="同一层反向里挑三条通信，每条一行：灰底是通信在小核上从开始到做完，蓝条是这段时间里主核在算别的，红条是主核停下来等它。第一行 token 收发 1.6 毫秒，主核一直在算，全部藏住。第二行专家权重 all-gather 8.1 毫秒，前 2.5 毫秒主核在算，后 5.6 毫秒主核停着等。第三行专家梯度 reduce-scatter 16.2 毫秒，前 6.1 毫秒藏住，后 10.1 毫秒露出。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">一条通信花不花时间，看主核那时候有没有别的活干</text>
@@ -1568,21 +1569,15 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <h3 id="s1-4">1.4　一层反向：主核在等谁</h3>
 <figure class="fbox fwide" id="fig-lanes"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="一层反向 79.6 毫秒的时间线，三行：主核、小核 0、小核 1。主核浅蓝是在算，红段是停着等，红段上沿的细色条表示等的是哪类通信；小核上的色块是各类通信。小核 1 一开始就在做这一层的专家梯度 reduce-scatter，要 16.2 毫秒；主核在第 6.1 毫秒就走到它的完成点，于是停下来等了 10.1 毫秒。之后主核又等了专家权重 all-gather、token 收发和另一条专家梯度 reduce-scatter，这一层一共等了 27.7 毫秒，在算 51.9 毫秒。小核 1 这一层忙约 49 毫秒，小核 0 只忙约 8 毫秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">一层反向，主核和两颗小核：主核在等，可小工并没有忙不过来</text>
-<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">横轴 ＝ 时间（毫秒）；主核行：红 ＝ 停着等，上沿细条 ＝ 等哪类通信，红段右端 ＝ 通信刚做完；黑竖线 ＝ 完成点（主核到这里必须等那条通信做完），只标第一段</text>
-<rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
-<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">主核在算</text>
-<rect x="109.72" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="130" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">主核在等</text>
-<rect x="219.44" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<text class="svgsm" x="240" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">专家梯度 reduce-scatter</text>
-<rect x="444.52" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
-<text class="svgsm" x="465" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">专家权重 all-gather</text>
-<rect x="632.64" y="63" width="14" height="14" rx="3" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<text class="svgsm" x="653" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">token 收发</text>
-<rect x="761.4" y="63" width="14" height="14" rx="3" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
-<text class="svgsm" x="782" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">稠密层权重 all-gather</text>
-<rect x="965.2" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<text class="svgsm" x="986" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">小集合、数据重排</text>
+<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">主核行浅蓝 ＝ 在算，红段上沿细条 ＝ 在等哪条通信；黑竖线 ＝ 完成点</text>
+<rect x="0" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">主核停着等</text>
+<rect x="125.4" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<text class="svgsm" x="146" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">专家梯度 reduce-scatter</text>
+<rect x="350.48" y="63" width="14" height="14" rx="3" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
+<text class="svgsm" x="371" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">专家权重 all-gather</text>
+<rect x="538.6" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
+<text class="svgsm" x="559" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">其它通信（token 收发、稠密层收集、小集合）</text>
 <rect x="0" y="102" width="1400" height="350" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
@@ -1602,19 +1597,19 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="867.0" y="182" width="39.0" height="36" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <rect x="867.0" y="182" width="39.0" height="7" rx="1" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <rect x="913.5" y="182" width="30.0" height="36" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<rect x="913.5" y="182" width="30.0" height="7" rx="1" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="913.5" y="182" width="30.0" height="7" rx="1" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="964.5" y="182" width="25.5" height="36" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<rect x="964.5" y="182" width="25.5" height="7" rx="1" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="964.5" y="182" width="25.5" height="7" rx="1" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="1144.5" y="182" width="54.0" height="36" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <rect x="1144.5" y="182" width="54.0" height="7" rx="1" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="1206.0" y="182" width="31.5" height="36" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<rect x="1206.0" y="182" width="31.5" height="7" rx="1" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="1206.0" y="182" width="31.5" height="7" rx="1" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <line x1="241.5" y1="154" x2="241.5" y2="222" stroke="#202124" stroke-width="2.2" stroke-linecap="round"/>
 <text class="svgsm" x="241" y="148" fill="#202124" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">完成点 6.1</tspan></text>
 <text class="svgsm" x="247" y="168" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">调度器排在这里，结果要到优化器才用：等 10.1</tspan></text>
 <text class="svgsm" x="751" y="172" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等 5.6</tspan></text>
 <text class="svgsm" x="1144" y="172" fill="#a50e0e" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等 3.6</tspan></text>
-<rect x="430.5" y="282" width="6.0" height="36" rx="2" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<rect x="430.5" y="282" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="444.0" y="282" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="507.0" y="282" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="513.0" y="282" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
@@ -1626,9 +1621,9 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="549.0" y="282" width="13.5" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="562.5" y="282" width="15.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="577.5" y="282" width="13.5" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="594.0" y="282" width="6.0" height="36" rx="2" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
-<rect x="600.0" y="282" width="6.0" height="36" rx="2" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
-<rect x="1291.5" y="282" width="6.0" height="36" rx="2" fill="#00838f" stroke="#00838f" stroke-width="1.0"/>
+<rect x="594.0" y="282" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
+<rect x="600.0" y="282" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
+<rect x="1291.5" y="282" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="150.0" y="352" width="243.0" height="36" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="444.0" y="352" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="507.0" y="352" width="6.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
@@ -1640,13 +1635,13 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="544.5" y="352" width="4.5" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="562.5" y="352" width="15.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="577.5" y="352" width="13.5" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="655.5" y="352" width="24.0" height="36" rx="2" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="655.5" y="352" width="24.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="714.0" y="352" width="121.5" height="36" rx="2" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
 <rect x="844.5" y="352" width="61.49999999999999" height="36" rx="2" fill="#e8710a" stroke="#e8710a" stroke-width="1.0"/>
-<rect x="913.5" y="352" width="30.0" height="36" rx="2" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
-<rect x="964.5" y="352" width="25.5" height="36" rx="2" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="913.5" y="352" width="30.0" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
+<rect x="964.5" y="352" width="25.5" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <rect x="1072.5" y="352" width="126.0" height="36" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<rect x="1206.0" y="352" width="31.5" height="36" rx="2" fill="#9334e6" stroke="#9334e6" stroke-width="1.0"/>
+<rect x="1206.0" y="352" width="31.5" height="36" rx="2" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="154" y="412" fill="#0d652d" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">专家梯度 RS 16.2</tspan></text>
 <text class="svgsm" x="714" y="412" fill="#b06000" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">专家权重 AG 8.1 ＋ 4.1</tspan></text>
 <text class="svgsm" x="1072" y="412" fill="#0d652d" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">专家梯度 RS 8.4</tspan></text>
@@ -1953,7 +1948,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>原样跑，主核 59.3% 的时间在等通信。专家按 FSDP 切（每个设备只存一片，用前收齐），光把一层反向的专家字节搬完，就要这层专家矩阵乘的约 5 倍时间（本课推导），怎么排都藏不住。</p>
 <details class="foldfig"><summary><b>这笔字节账怎么算的</b></summary>
   <p>每个设备只存每组专家的一小片。一个 MoE 层 256 个专家的权重合起来约 19.3 GB（256 × 3 块 × 6144 × 2048 × BF16），前向收一次、反向重算再收一次，再加上 FP32 的梯度规约 38.7 GB：每层每个设备约 77.3 GB（按形状推算）。只看反向一层：重收 19.3 ＋ 规约 38.7 ＝ 58 GB，按每设备约 186 GB/s（第六节实测的链路速度，借来估算）折成约 310 毫秒，是这一层反向专家矩阵乘（63 毫秒）的约 5 倍（本课推导：58 ÷ 186 ÷ 0.063）；一步里主核光等专家权重收发就 6,811 毫秒。</p>
-  <p>改按专家切：专家轴复用上下文并行那 8 份，也就是 64 片的 128 个设备分成 8 组、每组只管 32 个专家（组内仍按 FSDP 切、用前收齐；不收、让权重常驻行不行：总参 770B 的 BF16 约 1.54 TB，分 8 组每设备仍约 1.9e2 GB，放不下 94.74 GiB；按总参粗算，本课推导），token 挑中谁就把 token 送过去。每层每设备要收发的从约 77 GB 降到约 12 GB（专家 9.7 ＋ 换来的 token 通信 2.4，按形状推算）。截图上反向一层实际等的是专家矩阵乘的 3.9 倍：那是排出来的结果；5 倍是不管怎么排、光搬完要多久。</p>
+  <p>改按专家切：专家轴复用上下文并行那 8 份，也就是 64 片的 128 个设备分成 8 组、每组只管 32 个专家（组内仍按 FSDP 切、用前收齐。权重常驻不收：770B 的 BF16 约 1.54 TB，分 8 组每设备约 1.9e2 GB，放不下 94.74 GiB（本课推导）；组内再按专家切、专家并行开到 16：同批对同一基线只快 19.4%（8 组是 45.4%），token 环要走 15 跳；再大的没试过），token 挑中谁就把 token 送过去。每层每设备要收发的从约 77 GB 降到约 12 GB（专家 9.7 ＋ 换来的 token 通信 2.4，按形状推算）。截图上反向一层实际等的是专家矩阵乘的 3.9 倍：那是排出来的结果；5 倍是不管怎么排、光搬完要多久。</p>
 </details>
 
 <figure class="fbox fwide shot" id="shot-s0"><img src="media/topic08b-shot-s0.webp" loading="lazy" alt="站 0 的 profile：反向一层，主核大半时间停在通信的完成点上。① 红框：专家权重收集的完成点，主核在这里停 90.3 毫秒；② 红框：FP32 专家梯度规约的完成点，再停 155.8 毫秒；③ 绿框：专家矩阵乘，一共只有 63.3 毫秒；④ 橙虚框：同一时间，小核 0 在跑这些收集和规约；图上英文：TensorCore ＝ 主核，SparseCore ＝ 小核，*-done ＝ 通信的完成点；主核那行的彩色块停在 done 上，是在等，不是在干活" style="width:100%;height:auto;border:1px solid #dadce0;border-radius:6px">
@@ -2331,8 +2326,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-cover">
 <video src="media/topic08b-cover.mp4?v=c9cef7ec" autoplay loop muted playsinline data-pauses="6.80,16.60"
        aria-label="CoverShrink 动画，示意，不按比例。标题「注意力一直在缩，一层却不跟着短」。上面一条是师傅（主核）：蓝色「注意力」块，后面一小段「其余」，再后面是「下一层…」；上方黄线标「一层」，灰色刻度标「原来一层到这」。下面一条是小工（小核）：橙色「这一层专家权重收集＋梯度规约」，长度一直不变。底下两个计数器「省下的计算」和「一层变短了」（示意单位）。字幕依次是：「师傅在算注意力，小工同时跑腿」；「注意力变短：一层跟着变短」，两个计数器一起涨到 24；注意力缩到和橙条一样长时停住，「从这里起，多省的都变成了等」；「短过小工那趟腿：师傅开始等」，师傅那条出现红色「停着等」，省下的计算涨到 54，一层变短了停在 24；「多省的计算，全变成了等」；「实测两颗芯片：注意力差 672 毫秒」「等待多 541，一步只差 195 毫秒」（同一配置里注意力最重和很轻的两颗芯片）。随后倒放回开头。"></video>
-<figcaption><b>看橙条长度一直不变；红色一出现，一层就不再变短。</b>
-  <span class="sub">（21 秒，Manim 渲染，可一步一步看。示意，不按比例；计数器是示意单位，只有最后一句是实测。）</span></figcaption></figure>
+<figcaption><b>看橙条长度一直不变；红色一出现，一层就不再变短。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>21 秒，Manim 渲染，可一步一步看。示意，不按比例；计数器是示意单位，只有最后一句是实测。</p></details></figure>
   <details class="foldfig"><summary><b>动画的静态版</b>：重、轻两颗芯片各一层，橙条长度一样</summary>
 <figure class="fbox fwide" id="fig-cover"><svg viewBox="0 0 1400 556" width="100%" role="img" aria-label="示意图，两种情形各两条线。上面：注意力很长，主核在算注意力的时候，小核上专家权重的收集和梯度规约同时在跑，做完时主核还没算完，主核不用等。下面：注意力变短了，主核很快算完，要用的专家权重还没收完，只能停下来等；小核上那条链一点没变短。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">为什么省了注意力，主核反而在等：那条链本来就压在注意力底下</text>
@@ -2585,8 +2580,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-queue">
 <video src="media/topic08b-queue.mp4?v=1bfafda0" autoplay loop muted playsinline data-pauses="11.30,22.70"
        aria-label="小工排队动画。三条车道：师傅（主核）算 18.65 ms，小工甲（小核 0）忙 18.57 ms，小工乙（小核 1）忙 0.59 ms；每条小工车道左边有一个队列，右边是时间轴，黄色游标往右走，黄色虚线连着「那趟腿跑完」和「师傅接着算」。第一幕字幕：两类活挤在小工甲一条队里，先来先做。排在后面的那趟腿晚到：师傅停下来等（师傅出红色时，他在等的那块 token 被描上黄边，还排在专家权重收集后面）。小工乙几乎闲着；像超市只开一个收银台，旁边的收银员闲着。整步：这条链在小核上 1389 ms，师傅露出来等 381 ms。接着橙色的专家权重收集从小工甲的队列挪到小工乙的队列。第二幕字幕：token 钉在小工甲，专家权重交给小工乙。各排一队：活没少，等得少了。一步 4.415 → 4.280 秒（−3.1%）。图例：师傅在算、师傅在等、专家权重收集、token 收发、其它。底注：一层前向；排布和等待长短是示意，忙时是实测中位数。"></video>
-<figcaption><b>看红色从哪来：排后面的那趟腿晚到；分两队后红色变少。</b>
-  <span class="sub">（24 秒，Manim 渲染，可一步一步看。一层前向（第一节「一层反向，主核和两颗小核」那张图是反向，那里忙的是小核 1）；排布和等待长短是示意（按先来先做真排出来的），忙时是实测中位数；画面里没有一条通信由两颗小核一起收。）</span></figcaption></figure>
+<figcaption><b>看红色从哪来：排后面的那趟腿晚到；分两队后红色变少。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>24 秒，Manim 渲染，可一步一步看。一层前向（第一节「一层反向，主核和两颗小核」那张图是反向，那里忙的是小核 1）；排布和等待长短是示意（按先来先做真排出来的），忙时是实测中位数；画面里没有一条通信由两颗小核一起收。</p></details></figure>
   <details class="foldfig"><summary><b>动画的静态版</b>：两类通信挤一条队 vs 各排一队</summary>
 <figure class="fbox fwide" id="fig-twoqueue"><svg viewBox="0 0 1400 556" width="100%" role="img" aria-label="示意，前向一层。左边：小核 0 一条队列里，专家权重的收集和 token 的收发排在一起，加起来跟主核这一层的计算一样长，只要一条排晚了，主核就得等；小核 1 几乎闲着。右边：把专家权重收集挪到小核 1、token 留在小核 0，各走各的队列，两类通信走的链路方向也不一样，互不抢道。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">链短不了，就把它藏住：别让两类通信挤在同一颗小核的队列里</text>
@@ -2769,8 +2764,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-barrier">
 <video src="media/topic08b-barrier.mp4?v=0d033bfc" autoplay loop muted playsinline data-pauses="9.00,14.30,17.25"
        aria-label="一道屏障，快 6.9% 的动画。上面是一步的时间轴，分前向、反向、优化器三段，有小工和师傅两条车道；下面是显存（示意），顶上一条红线是显存上限。黄色游标从左走到右。字幕：「提前收进来的 7.1 GiB，一路占到优化器才用」——小工在前向之前收进一块紫色的数据，标着 7.1 GiB，它在显存里一直占到优化器段。字幕：「反向显存紧：括号排得很短，师傅在等」——反向里三条通信括号，两条竖线是发起和完成点，括号很窄，师傅在完成点上停着（红色）。字幕：「加一道屏障：这块挪回优化器段」——紫块从最前面滑到优化器段，括号变宽，红色几乎消失，反向段变短，显存里出现「反向腾出约 6 GiB」。字幕：「括号宽了，通信藏到计算底下」，同时出现计数：括号里夹的计算 801 → 1261；反向每层短了约一成；一步 5.311 → 4.946 秒（−6.9%）；小工在反向里的活一点没少（差 0.02%）。字幕：「活一点没少，排法变了」。最后倒放回开头。"></video>
-<figcaption><b>看紫色那块从横跨全程缩回优化器段，反向里的红色跟着变少。</b>
-  <span class="sub">（21 秒，Manim 渲染，可一步一步看。显存曲线、段宽和红色长度是示意；括号里蓝色宽度按 801 → 1261 放大、反向段宽度按「每层短约一成」缩，计数器的数是实测。）</span></figcaption></figure>
+<figcaption><b>看紫色那块从横跨全程缩回优化器段，反向里的红色跟着变少。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>21 秒，Manim 渲染，可一步一步看。显存曲线、段宽和红色长度是示意；括号里蓝色宽度按 801 → 1261 放大、反向段宽度按「每层短约一成」缩，计数器的数是实测。</p></details></figure>
 <figure class="fbox fwide shot" id="shot-bar"><img src="media/topic08b-shot-bar.webp" loading="lazy" alt="加屏障前后的同一层：数值不变，只改排法。① 红框：主核停下来等通信的地方：这一层 9 段 29 毫秒 → 8 段 20 毫秒；一层 79.8 → 70.5 毫秒" style="width:100%;height:auto;border:1px solid #dadce0;border-radius:6px">
 <figcaption><b>加屏障前后的同一层：数值不变，只改排法</b><ol class="shotkey" style="margin:.3em 0 .2em 1.2em;padding:0;list-style:none"><li>① 红框：主核停下来等通信的地方：这一层 9 段 29 毫秒 → 8 段 20 毫秒</li><li>一层 79.8 → 70.5 毫秒</li></ol><details class="figsrc"><summary>出处与口径</summary><p>实测：XProf，两张同窗宽 85 毫秒，反向同一层（单层读数，跟正文里各层中位数 79.7 → 70.3 略有出入）。</p></details></figcaption></figure>
 
@@ -3187,8 +3182,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-muon">
 <video src="media/topic08b-muon.mp4?v=a35c428d" autoplay loop muted playsinline data-pauses="4.30,12.75,18.65"
        aria-label="优化器里白搬的字节，一块权重、一步的动画。左边一个框是「参数原来的切法（每个设备一片）」，里面有 BF16 动量和 FP32 主权重；右边一个框是「正交化要的切法（每个设备拿整块矩阵）」；下面的计数器写着「本块这一步搬了 0 份（BF16 动量 ＝ 1 份）」和「细箭头 0 趟 · 红色粗箭头 0 趟」。第一幕，字幕「按设计：只搬两趟 BF16」：BF16 动量过去 1 份，右边做「正交化（迭代五轮）」，BF16 结果回来 1 份，左边「加到主权重上」；计数器显示本块这一步搬了 2 份，细箭头 2 趟，红色粗箭头 0 趟。第二幕，字幕「编出来：主权重也被搬了过去」：动量过去 1 份，FP32 主权重变红也搬过去 2 份，计数器涨到 3 份；字幕「在那边加完，再整块搬回来」：右边「加到主权重上」，新主权重搬回来 2 份；计数器显示本块这一步搬了 5 份，细箭头 1 趟，红色粗箭头 2 趟；字幕「一块搬了 5 份，是设计的 2.5 倍」「好比把整件家具抬进调漆间刷完再抬回来」。第三幕，字幕「结果钉回参数自己的切法，正交化一位没动」「一步 4.673 → 4.377 秒（−6.3%）」：又只剩两趟细箭头各 1 份，左边加到主权重上，本块这一步搬了 2 份，细箭头 2 趟，红色粗箭头 0 趟。最后回到开头画面。"></video>
-<figcaption><b>数红色粗箭头：按设计没有，编出来多了两趟。</b>
-  <span class="sub">（22 秒，Manim 渲染，可一步一步看。一块专家权重、一步、每设备；以 BF16 动量为 1 份（＝ 1.78 GiB，一块 5 份＝8.9 GiB、设计 2 份＝3.56 GiB），线宽按份数成正比。动画最后的 −6.3% 是正式修法单独量的。）</span></figcaption></figure>
+<figcaption><b>数红色粗箭头：按设计没有，编出来多了两趟。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>22 秒，Manim 渲染，可一步一步看。一块专家权重、一步、每设备；以 BF16 动量为 1 份（＝ 1.78 GiB，一块 5 份＝8.9 GiB、设计 2 份＝3.56 GiB），线宽按份数成正比。动画最后的 −6.3% 是正式修法单独量的。</p></details></figure>
 <figure class="fbox fwide shot" id="shot-s19"><img src="media/topic08b-shot-s19.webp" loading="lazy" alt="修前修后（正式修法，编年史站 21 叠入的那一版）：优化器段里 FP32 主权重来回搬的 all-to-all。① 红框：主核停在 FP32 all-to-all 的完成点上：38 条 → 0 条，主核停约 148 毫秒 → 0" style="width:100%;height:auto;border:1px solid #dadce0;border-radius:6px">
 <figcaption><b>修前修后（正式修法，编年史站 21 叠入的那一版）：优化器段里 FP32 主权重来回搬的 all-to-all</b><ol class="shotkey" style="margin:.3em 0 .2em 1.2em;padding:0;list-style:none"><li>① 红框：主核停在 FP32 all-to-all 的完成点上：38 条 → 0 条，主核停约 148 毫秒 → 0</li></ol><details class="figsrc"><summary>出处与口径</summary><p>反向结束到一步结束：947 → 654 毫秒。实测：XProf，两张同窗宽 970 毫秒。38 条里含专家以外的权重（专家那 6 条最粗）；148.0 是截图那一步的单步读数，正文专家那一组的 148.6 取自另一份拆账，不是同一步。</p></details></figcaption></figure>
 
@@ -3220,8 +3215,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-agwin">
 <video src="media/topic08b-agwin.mp4?v=01e351cd" autoplay loop muted playsinline data-pauses="5.70,12.90,16.05"
        aria-label="省了计算，收集露出来。动画分师傅（主核）和小工（小核）两条车道，图例：蓝＝师傅在算，橙＝小工跑腿，红＝师傅停着等。没开融合核：发起以后，师傅还有 7 到 15 毫秒的活。gate、up、down 三条收集各有一对竖线，标着发起、完成；括号里分别夹 7.2 ms、9.0 ms、15.2 ms 计算，收集藏在底下。开了融合核：计算少了，发起却排到紧挨着完成点；师傅少算约 190 毫秒（整步）。三条括号只夹 0.4 ms、0.7 ms、0.7 ms，分别要等 3.7 ms、3.8 ms、3.9 ms。小工跑腿一样长，师傅每条停下来等将近 4 毫秒。各层都这样，加起来比省的还多；一步 4.351 → 4.692 秒（+7.8%）。省了计算，先看原来被它盖住的通信露没露出来。"></video>
-<figcaption><b>看左竖线滑向右竖线：括号塌了，橙条没变短，红色出来了。</b>
-  <span class="sub">（19 秒，Manim 渲染，可一步一步看。蓝色计算变短的比例和括号之间的蓝段是示意；括号里夹的毫秒、每条露出、整步读数是实测；三条收集画成一条接一条是示意。）</span></figcaption></figure>
+<figcaption><b>看左竖线滑向右竖线：括号塌了，橙条没变短，红色出来了。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>19 秒，Manim 渲染，可一步一步看。蓝色计算变短的比例和括号之间的蓝段是示意；括号里夹的毫秒、每条露出、整步读数是实测；三条收集画成一条接一条是示意。</p></details></figure>
 <figure class="fbox fwide shot" id="shot-agwin"><img src="media/topic08b-shot-agwin.webp" loading="lazy" alt="加融合核前后：反向重算段里三条专家权重收集露了出来。① 红框：主核停在三条收集的完成点上：没开 0／0.54／0 毫秒 → 开了 3.66／3.81／3.9 毫秒；② 橙虚框：三条收集在小核上执行，每条约 4 毫秒，两边一样长；差别只在主核那段时间有没有活干；③ 绿框：发起到最后一个完成之间的专家矩阵乘：没开 4 个、7.3 毫秒 → 开了 0 个" style="width:100%;height:auto;border:1px solid #dadce0;border-radius:6px">
 <figcaption><b>加融合核前后：反向重算段里三条专家权重收集露了出来</b><ol class="shotkey" style="margin:.3em 0 .2em 1.2em;padding:0;list-style:none"><li>① 红框：主核停在三条收集的完成点上：没开 0／0.54／0 毫秒 → 开了 3.66／3.81／3.9 毫秒</li><li>② 橙虚框：三条收集在小核上执行，每条约 4 毫秒，两边一样长；差别只在主核那段时间有没有活干</li><li>③ 绿框：发起到最后一个完成之间的专家矩阵乘：没开 4 个、7.3 毫秒 → 开了 0 个</li></ol><details class="figsrc"><summary>出处与口径</summary><p>实测：XProf，两张同窗宽 24 毫秒，左沿在这一层第一条专家权重收集发起前 4 毫秒。图里标题写「先算 6–14 ms 矩阵乘」只数了矩阵乘；正文的 7 到 15 毫秒是括号里的全部计算。</p></details></figcaption></figure>
 
@@ -3448,8 +3443,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-cebracket">
 <video src="media/topic08b-cebracket.mp4?v=d7fd6f2d" autoplay loop muted playsinline data-pauses="1.10,8.30,12.40,18.00,23.60,29.00,32.20"
        aria-label="核报不报耗时，括号里排不排计算的动画。两条车道：师傅（主核）和小工（小核）；两条白竖线标着发起、完成。图例：蓝＝师傅在算，紫＝融合核，绿＝用这批权重的矩阵乘，橙＝小工收权重，红＝停着等。底注：括号里的毫秒是调度器自己的估计；露出和步时是上卡实测；块长示意。第一幕「对照：没有融合核」，字幕「调度器排的括号：发起到完成点，中间填计算」，括号里排进 10.4 ms；这条收集每步露出 41.5 ms，一步 4.088 秒。第二幕「换上融合核：核报耗时」，层首那块变紫，牌子「报：约 0.1 ms」，字幕「换上更快的融合核，它报了自己的耗时」「它成了候选、本轮最大：完成点钉在它旁边」：完成线滑到紧挨着发起，标「完成（钉在融合核旁）」，后面出现红色，只排进 0.48 ms；这条收集每步露出 290.5 ms，一步 4.522 秒（+10.6%）。第三幕「把报的耗时按实测调准」，牌子「报：按实测调准」，字幕「调准了还是候选、还是最大：照样钉在它旁边」，只排进 0.55 ms；一步 4.522 秒（+10.6%），一点没变。第四幕「融合核：不报耗时」，牌子「不报：按几乎 0 算」，字幕「不报就进不了候选：完成点回到矩阵乘旁边」：完成线滑回绿色矩阵乘前面，标「完成（钉在矩阵乘旁）」，红色消失，括号里排进 11.9 ms；这条收集每步露出不到 14 ms，一步 3.931 秒（−3.8%）。第五幕「所有核照实报、延迟估计 ×0.32：门槛默认」，牌子「报：照实　门槛：默认（极低）」，字幕「全照实报、门槛不动：融合核又成搭档，又塌了」，标「完成（钉在融合核旁）」，只排进 0.62 ms；客观判据预测：整步比现在的推荐配置还差。接着「所有核照实报、延迟估计 ×0.32：门槛 3 ms」，牌子「报：照实　门槛 3 ms：挡在外面」，字幕「门槛提到 3 ms：完成点回到用数据的地方」，括号里排进 11.9 ms，标「完成（没有搭档，贴着矩阵乘）」；上卡 3.907 → 3.868 秒（−1.0%），逐位相同。最后字幕「短核：不报，或照实报再加门槛」，随后回到第一幕的画面。"></video>
-<figcaption><b>看「完成」那条竖线钉在谁旁边：钉在融合核旁，括号就空；钉回矩阵乘旁，括号就满。</b>
-  <span class="sub">（36 秒，Manim 渲染，可一步一步看。括号里的毫秒是调度器自己的估计（离线编译导出的时间线），不是上卡时间；前四幕的每步露出和步时是上卡实测；第五幕两格都带着小核收集延迟估计 ×0.32；前一拍是客观判据（拿实测的每条指令耗时，按编好的顺序在 CPU 上重放一遍）的预测，后一拍是上卡实测（同一台机器）；块的长短示意，小工那条收集的长度取实测小核上约 8.2 毫秒。）</span></figcaption></figure>
+<figcaption><b>看「完成」那条竖线钉在谁旁边：钉在融合核旁，括号就空；钉回矩阵乘旁，括号就满。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>36 秒，Manim 渲染，可一步一步看。括号里的毫秒是调度器自己的估计（离线编译导出的时间线），不是上卡时间；前四幕的每步露出和步时是上卡实测；第五幕两格都带着小核收集延迟估计 ×0.32；前一拍是客观判据（拿实测的每条指令耗时，按编好的顺序在 CPU 上重放一遍）的预测，后一拍是上卡实测（同一台机器）；块的长短示意，小工那条收集的长度取实测小核上约 8.2 毫秒。</p></details></figure>
 <figure class="fbox fwide" id="fig-cebracket"><svg viewBox="0 0 1400 798" width="100%" role="img" aria-label="调度器自己排出来的时间线，反向一层里两条专家权重收集，拼好的 gate/up 一条、down 一条。每条从发起画到完成，蓝色是调度器排进这个括号的计算，全是它自己的估计。对照：gate/up 括号里排进 10.4 毫秒，down 括号里 15.0。换上融合核、核报耗时：只剩 0.48 和 0.66。把融合核报的耗时按实测调准：0.55 和 0.77，还是空的。融合核不报耗时：11.9 和 17.0，比对照还多。上卡实测，gate/up 那条收集每步露出：对照 41.5 毫秒，核报耗时 290.5，不报耗时不到 14。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">融合核报不报耗时，括号里排不排计算</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">每条 ＝ 一条专家权重收集，从发起（左竖线）到完成（右竖线），长度按调度器自己估的毫秒；蓝 ＝ 它排进括号的计算，灰 ＝ 它自己记下的空等</text>
@@ -3908,8 +3903,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-loop">
 <video src="media/topic08b-loop.mp4?v=4c2d1874" autoplay loop muted playsinline data-pauses="4.35,11.35,13.75,16.55"
        aria-label="Python 循环 vs JAX 循环的动画。左栏「Python 的 for」，代码 for i in range(5):  x = step(x)；右栏「JAX 的循环」，代码 x = lax.fori_loop(0, 5, step, x)。下面各一个「程序」框。字幕「trace：Python 的 for 真跑 5 遍，每遍记一份」：左边程序框里一块一块长出五块「step（几次矩阵乘）」，计数「程序里：5 份循环体」。字幕「JAX 的循环：循环体只记一份，外面套一个循环」：右边只长出一块，下面写「⟲ 跑 5 次」，计数「程序里：1 份循环体」。字幕「编译：编译器把程序里的每一份都过一遍」：两边各一条黄线从上往下扫，右边很快扫完，标「编完」；左边扫完五块，标「编完（5 倍时间）」。字幕「牛顿迭代改成 JAX 循环：半层一格 361 → 277 秒」，再「代价：跨迭代不能融合，舍入点会变，要上卡比」。随后回到开头的空框。"></video>
-<figcaption><b>数程序框里的蓝块：左边一遍 trace 长出五份，右边只有一份；黄线扫完左边要五倍时间。</b>
-  <span class="sub">（20 秒，Manim 渲染，可一步一步看。扫描速度示意（每份一样快）；真实编译时间对程序大小是超线性的。361 → 277 秒是实测（半层一格，只改牛顿迭代这一刀）。）</span></figcaption></figure>
+<figcaption><b>数程序框里的蓝块：左边一遍 trace 长出五份，右边只有一份；黄线扫完左边要五倍时间。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>20 秒，Manim 渲染，可一步一步看。扫描速度示意（每份一样快）；真实编译时间对程序大小是超线性的。361 → 277 秒是实测（半层一格，只改牛顿迭代这一刀）。</p></details></figure>
   <p>这个模型有两处被 Python 展开：视觉塔 20 层用 Python 的 for 一层层调；优化器对每个参数叶子各生成一套计算，牛顿迭代 5 步又是 Python 的 for。视觉塔每多一层，优化器就多一整套代码。</p>
 <figure class="fbox fwide" id="fig-aot"><svg viewBox="0 0 1400 716" width="100%" role="img" aria-label="离线编译一格（正常步、回放步两个程序）的墙钟时间，独占一台编译机。每一行叠在上一行之上：原样：两个程序一个接一个编，半层 647 秒、128 片 1522 秒，优化前程序 86.8 千条 / 143.4 千条指令；两个程序分两个进程同时编（不改模型代码），半层 361 秒、128 片 898 秒，优化前程序 86.8 千条 / 143.4 千条指令；牛顿迭代的 5 步改成 JAX 循环，半层 277 秒、128 片 643 秒，优化前程序 64.7 千条 / 105.1 千条指令；同形状的参数叠起来批量正交化，半层 268 秒、128 片 614 秒，优化前程序 61.2 千条 / 98.0 千条指令；视觉塔改成 scan，半层 154 秒、128 片 153 秒，优化前程序 33.1 千条 / 33.6 千条指令。最后 128 片和半层一样快：两个程序已经一样大。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">编译一格：25 分钟 → 3 分钟（三刀全开两分半，定稿代码上量；第一刀上卡变慢没采用）</text>
@@ -4181,8 +4176,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-race">
 <video src="media/topic08b-race.mp4?v=1154a08f" autoplay loop muted playsinline
        aria-label="同一份程序，跑出两种结果。同一份程序，同一批数据，跑两次。第 1 次跑（示意）：两条车道，本机：还在读，别的设备：写进来；右边是同一块内存，里面 8 份数据，下面一排是本机读到的。这一次：先读完，再写——本机读完 8 份全是旧数据，然后别的设备才写进来，结果框：和第一次逐位相同 ✓。第 2 次跑（同一份程序、同一批数据）：这一次：写早到了一点——别的设备的写比上次早到了一点（虚框是上次的位置，箭头标「早到了一点」），本机读到一半时内存已被写进新数据。读到半新半旧：结果从这一步起不一样——本机读到的前 4 份是旧的、后 4 份是新的，结果框：从这一步起不一样。竞争不报错，也不是每次都出现：每个点 ＝ 跑一次（实测），12 个点里 11 绿 1 橙，12 次里 1 次不一样。一格只改一样，每格多跑几次，数坏了几次。"></video>
-<figcaption><b>同样的活，别的设备的写早到一点，本机就读到半新半旧；12 次里 1 次不一样。</b>
-  <span class="sub">（21 秒，Manim 渲染。内存格子、早到多少都是示意；「一块刚空出来的内存、本机还在读、别的设备已经写进来」是当时静态分析的头号嫌疑，后来没证实（第十三节那例：关掉那一处后，换切法和转置开关复跑都逐位，符合同源；早期 NaN 那份本身没重跑，仍是推断）；12 次里 1 次是实测，橙点排在第几个是示意。）</span></figcaption></figure>
+<figcaption><b>同样的活，别的设备的写早到一点，本机就读到半新半旧；12 次里 1 次不一样。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>21 秒，Manim 渲染。内存格子、早到多少都是示意；「一块刚空出来的内存、本机还在读、别的设备已经写进来」是当时静态分析的头号嫌疑，后来没证实（第十三节那例：关掉那一处后，换切法和转置开关复跑都逐位，符合同源；早期 NaN 那份本身没重跑，仍是推断）；12 次里 1 次是实测，橙点排在第几个是示意。</p></details></figure>
   <p>竞争是谁先做完没定死；它不报错、不是每次都出现，所以靠「开关 × 次数」找：一格只改一样，每格跑几次，数坏了几次。<b>有竞争的配置不当候选，哪怕它更快。</b></p>
 <details class="foldfig"><summary><b>开关 × 次数的两个实例：早期程序第 1 步 NaN 3 次 3 中；当前程序一个转置开关 12 次里 1 次分叉</b></summary>
 
@@ -4617,8 +4612,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide" id="anim-pindan">
 <video src="media/topic08b-pindan.mp4?v=aa055473" autoplay loop muted playsinline data-pauses="5.40,10.20,16.80"
        aria-label="PinDanGather 动画，标题「拼单：先收拢，再整块乘」。上方一张 4 行 16 列的格子：行是 q12 到 q15，列是 key 0 到 15，蓝格是挑中的，深灰格是因果看不见的。字幕依次是：「一单 4 个 query，每人从 16 个 key 挑 4 个」；「按块跳：块里有一个挑中，整块就得算」，四个 4 列的块逐个框上红框，下面计数「要整块算的块：1 / 4」到「4 / 4」；「4 块全要算，跟稠密一样」。接着红框和没被这一单挑过的列淡出，挑过的 8 列（0、5、9、11、12、13、14、15）往左挤成一摞，字幕「拼一单：只留这一单挑过的 key，收拢成一摞」；绿框框住 8 列，旁边写「并集 8 行」「ρ ＝ 8 ÷ 4 ＝ 2」「空格：没挑的，乘完用成员位掩掉」，字幕「一单是一个专家，收来的 key 行是它的 token」。下面出现两条车道「小工（小核）」「师傅（主核）」：紫块收1 到收4 依次出现，蓝块算1 到算4 各晚一格，字幕「小工收下一段时，师傅算这一段」，最后「师傅只看见连续的大块，搬行交给小工」。随后各列散回原位，回到开头画面。"></video>
-<figcaption><b>看蓝格那几列往左挤到一起：16 列收成 8 列；下面紫块和蓝块错开一格。</b>
-  <span class="sub">（19 秒，Manim 渲染，可一步一步看。玩具挑选同上图（位置 12–15 的 4 个 query，各挑 4 个 key）；第三幕的段数和段长是示意。）</span></figcaption></figure>
+<figcaption><b>看蓝格那几列往左挤到一起：16 列收成 8 列；下面紫块和蓝块错开一格。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>19 秒，Manim 渲染，可一步一步看。玩具挑选同上图（位置 12–15 的 4 个 query，各挑 4 个 key）；第三幕的段数和段长是示意。</p></details></figure>
   <p>拼单有一笔白算：每个 query 都要跟整张单子算。并集行数 ÷ 2048 叫 ρ，相邻的 query 挑得越像，ρ 越小；实测单子翻一倍，ρ 只涨约 1.2 倍。单子多大，看两笔账：</p>
 <figure class="fbox fwide" id="fig-dsa-qb"><svg viewBox="0 0 1400 616" width="100%" role="img" aria-label="拼单的两笔账。相邻几个 query 拼一单，把各自挑的 key 合成一张单子，一起收、一起算。横轴是一单几个 query：8、16、32、64。每档两根柱：蓝 ＝ 算的时间，随 ρ 涨（每个 query 要跟整张单子算）；紫 ＝ 收行的时间，单子越大、要收的行越少（197 万、125 万、79 万、50 万行）。一层的时间取两者中较大的那根。32 头：较大值 4.69、2.98、1.88、2.27 毫秒，一单 32 个最省；64 头每个 query 的活是两倍，较大值 4.69、2.98、3.59、4.55，一单 16 个最省。两种都是一单 1024 行。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">拼单的两笔账：单子越大，收得越少、白算越多；取两者较大的那根最小</text>
@@ -7831,10 +7826,10 @@ def after(idx, dep):
 <p>每 TFLOP 倍数（本课推导）＝（flash 步时 ÷ 746.46）÷（主线 3.8115 ÷ 1172.6），也就是两边有效 MFU 之比；主线是同一集群复跑的 Hy4 调好的配置（半层测试底座，每设备每步 4096 token）。两边 token 数、层数、结构都不同，这些差别都含在倍数里，只当量级。</p>
 <p>七刀各自的对照（多数同批，存下合并输出、只开 3D 两刀跨批）：两颗搬运核 4.756 → 4.244（−10.8%，逐位）；优化器专家在前 4.244 → 4.020（−5.3%）；只开 3D 分组矩阵乘 4.027 → 3.796（−5.7%，逐位，这一行不是基线，所以不标有效 MFU）；存下合并规约的输出 4.030 → 3.905（−3.1%）；滑窗带状核＋边界只发 KV 潜变量 3.702 → 3.548（−4.2%）；路由排序换打包键 3.700 → 3.634（−1.8%，逐位）；激活只算有效行 3.479 → 3.243（−6.8%）。七刀＝图上浅黄底那段的七行，滑窗带状核与边界只发 KV 潜变量算一刀（中间另有一次固定小参数梯度求和次序，步时不变，没画）。</p></details></figure>
   <p>第一次上卡拆账，最大的一块不是 MoE。训练要做 QK-Clip：每步统计每个头注意力打分（q 和 k 的点积）的最大值，超阈值的头按比例缩小 q、k 投影权重。注意力核里本来就有一个最大值，只是含 sink（11.8 说过的「空位」打分）；为了不含 sink，核外又把整段打分算了一遍，<b>3.62 秒，占一步将近四成</b>。核里顺手多记一个，<b>一步少 36%</b>。</p>
-  <p>接着先付 13% 换一个 token 都不丢（缓冲＝每位专家预留的空位，开到平均负载的 4 倍，溢出就整步重跑），再照主线的思路重排切法、照搬专家路径，对同作业的全互换（all-to-all）版快 24.7%，修三处小的，到 4.76 秒（13.6%）。</p>
+  <p>接着先付 13% 换一个 token 都不丢（缓冲＝每位专家预留的空位，开到平均负载的 4 倍，溢出就整步重跑），再照主线的思路重排切法、照搬专家路径，快 24.7%；加三处小修，到 4.76 秒（13.6%）。</p>
 <details class="foldfig"><summary><b>起点之后的几站：读数与口径</b></summary>
   <p>起点一步 8 个微批 74.50 秒，折每微批 9.31 秒、有效 6.94%；同样的起点改成一步一个微批是 9.668 秒、6.69%，打分挪进核以后 6.190 秒、10.44%（同作业）。统计量跟核外重算差不超过 0.65 个 BF16 末位，按容差接受；注意力输出和梯度开关前后逐位。</p>
-  <p>缓冲 2 倍时最重的专家分片收到平均的 1.6–2.0 倍，越跑越不均，会丢 token；查下来不是路由偏置坏了，是随机权重起点的热身期塌缩，主线 Hy4 当年同一现象。普通全互换路径上缓冲 4 倍让一步从 6.190 变 7.019 秒；重排切法（数据这一维切成上下文并行 4 × 32 路批，权重这一维切成专家并行 8 × FSDP 16，权重不是每份整存；专家并行 8 正好落在一圈物理环上。主线的专家并行复用上下文那一维，这里专家是独立一维，14.3 那处没生效就出在这）、照搬主线沿专家环收发 token 的路径，对同作业的全互换版 6.947 → 5.234 秒（12.35%，前 5 步，偏乐观）。之后换了配方（补齐 14 个舍入对齐开关）和取步窗口，同配置 5.412 秒，这一跳不可比；三处小修是专家矩阵乘分块手调 −4.1%、前向不清零缓冲尾部 −0.9%、30 个滑窗层用小块 −4.4%，合成 4.76 秒、13.58%（合成那一步还带上了配方默认的 sink 梯度改 FP32、视觉塔改 BF16，跨代码版本，各项没单独拆）。缓冲 4 倍那 +13% 是跨作业的读数。</p>
+  <p>缓冲 2 倍时最重的专家分片收到平均的 1.6–2.0 倍，越跑越不均，会丢 token；查下来不是路由偏置坏了，是随机权重起点的热身期塌缩，主线 Hy4 当年同一现象。普通全互换路径上缓冲 4 倍让一步从 6.190 变 7.019 秒；重排切法（数据这一维切成上下文并行 4 × 32 路批，权重这一维切成专家并行 8 × FSDP 16，权重不是每份整存；专家并行 8 正好落在一圈物理环上。主线的专家并行复用上下文那一维，这里专家是独立一维，14.3 那处没生效就出在这）、照搬主线沿专家环收发 token 的路径，对同作业的全互换（all-to-all）版 6.947 → 5.234 秒（12.35%，前 5 步，偏乐观）。之后换了配方（补齐 14 个舍入对齐开关）和取步窗口，同配置 5.412 秒，这一跳不可比；三处小修是专家矩阵乘分块手调 −4.1%、前向不清零缓冲尾部 −0.9%、30 个滑窗层用小块 −4.4%，合成 4.76 秒、13.58%（合成那一步还带上了配方默认的 sink 梯度改 FP32、视觉塔改 BF16，跨代码版本，各项没单独拆）。缓冲 4 倍那 +13% 是跨作业的读数。</p>
 </details>
 
 
@@ -7925,16 +7920,16 @@ def after(idx, dep):
 <p>锚点例子是本课推导：一次调用的行数按平均负载算（4 倍缓冲里平均四分之一是有效行）。每行 9.8 纳秒有两个独立来源：按编出来的指令包推算，和微基准实测（1 倍负载 130,774 行用 1.278 毫秒）。按带宽只该约 0.2 毫秒是按每设备约 3.5 TB/s 推断的：131,072 行 × 3 KB ≈ 0.40 GB，读写各一遍约 0.23 毫秒，加回那颗约 0.17 毫秒（本课推导）。上半那 8 行是示意：格长按指令包数画，两条队列交替只画成颜色交替，不表示两条队列在时间上并行多少。</p>
 <p>另一半 0.26 秒：同一对 profile 里，小核上 reduce-scatter 每次快 14%、all-gather 快 11%、all-to-all 快 16%（all-reduce 只快 3%，所以说三类）。「旧核海量小搬运拖慢了同时进行的集合通信」是推断，抢搬运引擎还是抢显存带宽没有细分。上卡同批 4.756 → 4.244 秒，19 步 loss 与梯度范数逐位；4.756 是同一批里的基线复本，一夜曲线上这一刀的起点 4.760 是七刀之前的合成基线，口径不同、百分比都是 10.8%。</p></details></figure>
   <p>单测里行宽放大 12 倍，每行只慢约 2.5%，时间不跟着字节涨。</p>
-  <p>每行 16.4 个指令包里约 13 个是两道串行的越界检查，所有行还挤在一条队列上。先证明下标不越界，再关掉检查、两条队列交替：<b>−10.8%，逐位</b>。profile 上少了 0.54 秒（整步同批少 0.512 秒），其中核自己占 0.28；另外 0.26 是小核上的集合通信变快了：旧核一步约 3200 万条小搬运（本课推导），拖慢了同时在跑的通信（推断）。</p>
+  <p>每行 16.4 个指令包里约 13 个是两道串行的越界检查，所有行还挤在一条队列上。先证明下标不越界，再关掉检查、两条队列交替：<b>−10.8%，逐位</b>。少的时间里核自己只占一半，另一半是小核上的通信跟着变快了（推断）。</p>
 <details class="foldfig"><summary><b>三个卡点、改法、为什么能关越界检查；搬回主线 Hy4 上多少</b></summary>
   <p>三个卡点：每条搬运前两道串行的运行时下标越界检查（Pallas 对运行时才知道的下标默认加的检查，源、目的各一串比较）；所有行搬运挤在一条队列；加回 token 那颗核的累加结果和行数据在同一块片上缓冲，下一行的读只能等上一行的写。单设备微基准里只发搬运、不做别的，每行耗时也跟行宽无关（1 × 128 和 12 × 128 每行 5.30／5.43 纳秒，单测里只发搬运；正文 9.8 纳秒是生产核的微基准（带检查），跟按编出来的指令包推算的值独立吻合；11.3 的 13–16 纳秒是另一颗核在主核上按行搬，条件都不同。带宽按每设备约 3.5 TB/s 估的是可达值，规格是每芯片 7.38 TB/s 的一半约 3.7；变快的通信每次快 11–16%），顺序下标和随机下标一样快（也不是随机访存的问题），所以不在带宽上。「约 0.2 毫秒」：131,072 行 × 3 KB ≈ 0.40 GB，读写各一遍 ÷ 3.5 TB/s ≈ 0.23 毫秒，加回那颗约 0.17（本课推导）。</p>
-  <p>按每行 9.8 纳秒、每设备约 3.5 TB/s 乘一下，一行要 34 KB 才抵得上这段手续时间，而一行只读 3 KB、写 3 KB：八成多时间在办手续（本课推导）。改法：关越界检查，行搬运在两种优先级的 DMA 之间交替，输出单独放一块缓冲，发搬运和累加拆成两个循环。搬运本身和 FP32 加法的顺序都没变，所以逐位。能关检查的前提：14 个边界用例（空组、缓冲差一行满／正好满／超一行等）开关前后逐位，再逐个读代码钉住源和目的下标的上下界。单设备微基准 1.278 → 0.541、2.106 → 0.643 毫秒；上卡每次 1.375 → 0.598、2.188 → 0.693 毫秒。「3200 万条」＝ 每次约 131,072 行 × 123 次 × 2 颗核，按平均负载算（本课推导）；变快的是 reduce-scatter、all-gather、all-to-all，all-reduce 只快 3%；是抢搬运引擎还是抢显存带宽，没有细分；集合通信的耗时里也含等对端，也可能是各设备到得更齐了，没有排除。</p>
+  <p>按每行 9.8 纳秒、每设备约 3.5 TB/s 乘一下，一行要 34 KB 才抵得上这段手续时间，而一行只读 3 KB、写 3 KB：八成多时间在办手续（本课推导）。改法：关越界检查，行搬运在两种优先级的 DMA 之间交替，输出单独放一块缓冲，发搬运和累加拆成两个循环。搬运本身和 FP32 加法的顺序都没变，所以逐位。能关检查的前提：14 个边界用例（空组、缓冲差一行满／正好满／超一行等）开关前后逐位，再逐个读代码钉住源和目的下标的上下界。单设备微基准 1.278 → 0.541、2.106 → 0.643 毫秒；上卡每次 1.375 → 0.598、2.188 → 0.693 毫秒。profile 上少了 0.54 秒（整步同批少 0.512 秒），其中核自己占 0.28；另外 0.26 是小核上的集合通信变快了：旧核一步约 3200 万条小搬运（本课推导），拖慢了同时在跑的通信（推断）。「3200 万条」＝ 每次约 131,072 行 × 123 次 × 2 颗核，按平均负载算（本课推导）；变快的是 reduce-scatter、all-gather、all-to-all，all-reduce 只快 3%；是抢搬运引擎还是抢显存带宽，没有细分；集合通信的耗时里也含等对端，也可能是各设备到得更齐了，没有排除。</p>
   <p>同一刀搬回主线 Hy4（半层底座）：同作业 3.810 → 3.773 秒，−1.0%，逐位；主线每个设备的路由行数只有这里的四分之一，所以收益小。回填进推荐配置之前，页首和第九节的读数按原来的。</p>
 </details>
 
 
   <h3 id="s14-3">14.3　逐键比配置：1430 个键，三处「值一样，没生效」</h3>
-  <p>动第一刀的同时，拿主线 Hy4 调好的配置（比页首那一版又走了几步，当时 26.5%）逐键比，<b>1430 个键里 1195 个一样</b>；再核产物，<b>三处没生效</b>：</p>
+  <p>动第一刀的同时，拿主线 Hy4 调好的配置逐键比，<b>1430 个键里 1195 个一样</b>；再核产物，<b>三处没生效</b>：</p>
 <figure class="fbox fwide" id="fig-flash-keys"><svg viewBox="0 0 1400 730" width="100%" role="img" aria-label="三列：主线、flash 照搬原写法、flash 改写法。上排是参数的专家那一维沿哪根网格轴切，下排是优化器重排写的那串批轴；判据是下排要从上排那根轴开头。主线专家维沿上下文轴切，重排写上下文、专家，开头对上，一组 all-to-all 就完；flash 专家维沿独立的专家轴切，照搬同一串轴，开头是上下文，对不上，设备顺序要换而 all-to-all 换不了顺序，分区器补了 40 条点对点搬运；改写成专家、FSDP 后开头对上，只剩 4 条。底下：优化器段 flash 0.28 秒里 0.18 秒在等通信，主线 0.27 秒里只等 0.05 秒。"><defs><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">值一样，没生效：重排那串轴，要从参数专家维的切法开头</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">上排：参数的专家那一维沿哪根轴切；下排：重排写的那串批轴，要从上排那根轴开头；每根橙色短线是分区器补的一条点对点搬运</text>
@@ -8068,7 +8063,7 @@ def after(idx, dep):
   <p>另两处在两颗小核的分工上：主线的权重收集全在小核 1，这里编译器把大半放到了小核 0。照主线硬钉过去，<b>反而慢 2.1%</b>：那颗上已经排着别的通信，挪过去就排在后面，露出多了 102 毫秒，正好是步时多出的那截。<b>同一个键值，参数切法一变，效果就变。</b></p>
 <details class="foldfig"><summary><b>三处各是什么、照搬的几种分法各慢多少；为什么换车道拿不到收益</b></summary>
   <p>迁移配置最常见的坑是同名不同义：比如批归一化的 momentum，PyTorch 写 0.1 相当于 Keras 写 0.9（Keras 默认 0.99）。这里碰到的更隐蔽一层：名字、值、意思都一样，生效没有，取决于另一个键（参数原本怎么切）。所以逐键比不能停在两份配置的差别，要比到编出来的程序。</p>
-  <p>逐键比：一样 1195（编译器参数 22 条逐条相同）、值一样但效果不同 4（其中用最终程序证实没生效的 3 处；第 4 个是按主线形状标定的矩阵乘耗时估计，对这里不准，影响方向没测）、不适用 189、取值不同 31、这里多开 8、这里缺 3（三维布局当时编不过，14.4；主机侧的批次预取）。</p>
+  <p>主线这份配置比页首那一版又走了几步（当时有效 26.5%）。逐键比：一样 1195（编译器参数 22 条逐条相同）、值一样但效果不同 4（其中用最终程序证实没生效的 3 处；第 4 个是按主线形状标定的矩阵乘耗时估计，对这里不准，影响方向没测）、不适用 189、取值不同 31、这里多开 8、这里缺 3（三维布局当时编不过，14.4；主机侧的批次预取）。</p>
   <p>① 优化器重排：优化器段 0.28 秒里 0.18 秒在等通信，主线 0.27 秒里只等 0.05；改写法后点对点搬运从 40 条剩 4 条，两条基线上都是 −5.3%；省下的 0.224 秒比优化器段原来等通信的 0.18 秒还多，多出的那部分从哪来没有拆。事前以为只改摆放、应该逐位，实测从第 2 步起不逐位：舍入点没有增删，19 步偏差和基线复本之间的执行噪声同分布，按「改求和顺序」放行（第十节那两道轻检查）。② 两颗小核分工：主线的专家权重收集全在小核 1、token 收发在小核 0；这里梯度用 FP32，权重改成显式收集，编译器把 26 条里 18 条放到了小核 0。③ 梯度车道：从主线 BF16 配置继承的「专家梯度规约钉小核 1」，BF16 下不起作用，FP32 下真把规约钉过去，跟专家权重收集抢同一颗。</p>
   <p>照搬的几种分法（同批）：权重收集钉小核 1，+2.1%（4.758 → 4.860 秒）；再把梯度规约挪到小核 0，+2.2%（4.865 秒，梯度规约又排到 token 收发后面）；只挪梯度规约，持平，这三格逐位；主线 FP32 版的两项排法合开，+9.4%，第 2 步起不逐位。两颗小核远没跑满：一步 4.25 秒里每颗只忙 1.3–1.7 秒，从 profile 看，露出来自同一颗上按发起顺序排队、以及专家分片之间负载不均；任何分车道的办法，按现在的露出算收益上限约 118 毫秒（约 2.8%）。</p>
   <p>逐键比顺手记了一本<b>差距账</b>：MoE 慢不在分组矩阵乘核，在核外——按缓冲大小做的逐元素运算、二维的派发与合并、等小核上的通信。分组矩阵乘核约 890 TFLOP/s，不慢；按缓冲大小做的逐元素运算约 0.42 秒，主线约 0.13。</p>
@@ -8178,23 +8173,22 @@ def after(idx, dep):
 </svg><figcaption><b>看右边那块虚线框的 4 行。</b><span class="capmore"><br><em>8 是实测界线；灰色补齐是显存里本来就有的。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：矩阵乘核里有一步布局变换，要把显存里的块看成平铺的 32 位二维数组；编译器只在每 token 行数是 8 的倍数（按块自身类型的行数算）时允许折叠；8 是最小复现试出来的界线，不是从存储分块推出来的。专家潜变量 1536 ＝ 12 × 128，12 不满足。最小复现里 bf16 每 token 24 行照样能编，所以界线按块自身类型算，不按 32 位视图的行数（报错里看到的「每 token 6 行」是 32 位视图下的现象）。改分块大小、转置权重都编不过，换 1024、2048 维就过。</p>
 <p>第一版（暂存拷贝）：能编过，但分组矩阵乘核 371 → 460 毫秒，另有约 27 毫秒布局拷贝。零拷贝版：块按 16 行声明，数组只有 12 行，块搬运只搬真实的 12 行；显存里 bf16 这一维本来就补齐到 16 行。上卡同代码只开 3D 分组矩阵乘 4.027 → 3.796 秒，19 步 loss 与梯度范数和基线逐位（顺带从硬件上证实新的布局变换是对的）；派发也换 3D 那一项从第 0 步起不逐位、也不更快，没进基线。图里的 16 行声明画法是示意：灰色补齐表示显存里块的物理补齐，不是真的多存了数据。</p></details></figure>
   <p>核编译器（Mosaic）换布局时要把每个 token 的行折成整块。先做最小复现：改分块大小没用；行数换成 24、40、56 都能编，<b>界线是 8，不是 16</b>。<b>把块按 16 行声明</b>，多出的 4 行落在数组外、不搬：<b>只开三维矩阵乘 −5.7%，跟基线逐位</b>。</p>
-  <p>存下路由专家的输出（多占 0.72 GiB），反向不再重跑到 token 合并规约那一段，<b>−3.1%</b>。</p>
-<details class="foldfig"><summary><b>报错里看到的「每 token 6 行」；第一版拷贝吃掉多少；三维派发为什么不开</b></summary>
+<details class="foldfig"><summary><b>第四刀「存下合并输出」−3.1%；报错里看到的「每 token 6 行」；第一版拷贝吃掉多少；三维派发为什么不开</b></summary>
   <p>最小复现里，改分块大小、转置权重都照样失败。整步重跑的程序却能编过，这不是反证：它不走排序那条路，输入本来就是二维的。</p>
   <p>报错里的形状是按 32 位看的：BF16 的块每 token 12 行，按 32 位看是 6 行，要折成平铺的二维，6 不是整块被拒。可判据不是 32 位的行数：BF16 每 token 24 行（32 位看 12 行）照样能编，界线按块自身类型的行数算，是 8 的倍数（或 2、4）。两个早先的推断，一个数字错（16），一个判据错（32 位的 6 行）。</p>
   <p>第一版（暂存拷贝）两键全开 4.027 → 3.940 秒（−2.2%）：派发少 97、合并少 100 毫秒，可分组矩阵乘核从 371 涨到 460 毫秒。离线数核体的指令包：二维 5313、第一版 7494、第二版 6194。</p>
   <p>这里最终程序里展平和还原各 42 个。修法第一版先拷进补齐的暂存，能编过，可拷贝吃掉约 90 毫秒；第二版按 16 行声明，多出的 4 行落在数组外，显存里这一维本来就补齐到 16 行。</p>
   <p>派发也换成三维（两键全开）3.805／3.801 秒，不比只开矩阵乘快，而且从第 0 步起不逐位；二分下来求和顺序的差异只来自三维派发（token 的收集与规约换了布局）。所以只开三维矩阵乘。只开它跟基线逐位，也从硬件上证实了新的换布局是对的。</p>
-  <p>存下合并输出那一刀：路由专家的输出反向要读两次，默认重算策略不存它，反向只好把「下投影、反排序、token 合并规约」重跑一遍；存下它多占 0.72 GiB。负载摊平的随机路由诊断格上也省 2.2%，省的不只是等最重的分片；反向少了重算那份规约，求和次序变了，过两道轻检查。它第一次读数 3.896 秒，后来发现那一格跑在一台会让复跑不逐位的主机上（14.7），作废，干净复本 3.905 秒。</p>
+  <p>第四刀，存下合并输出，跟布局无关：<b>−3.1%</b>。路由专家的输出反向要读两次，默认重算策略不存它，反向只好把「下投影、反排序、token 合并规约」重跑一遍；存下它多占 0.72 GiB。负载摊平的随机路由诊断格上也省 2.2%，省的不只是等最重的分片；反向少了重算那份规约，求和次序变了，过两道轻检查。它第一次读数 3.896 秒，后来发现那一格跑在一台会让复跑不逐位的主机上（14.7），作废，干净复本 3.905 秒。</p>
 </details>
 
 
   <h3 id="s14-5">14.5　滑窗：边界字节少了 57 倍，等待不降反升</h3>
   <p>30 个滑窗层（只看前 512 个 token 的注意力层）一步 416 毫秒，两颗注意力核只占 185，其余是清零、拼接拷贝、边界交换和同步。核本身也浪费：q 块 1024 而窗口只有 512，前向算的打分是有效的 3 倍。重写成<b>带状核</b>（每段 q 只算窗口里那条带），单层前向 2.88 → 0.87 毫秒。</p>
   <p>边界交换（halo：序列切段以后，每段要拿前一段最后 512 个 token）也改：原来发展开后的 K、V，改发 KV 潜变量（K、V 共用、每 token 512 维的压缩向量）：要是等的是带宽，字节降到 1/57，等待该几乎没了；交换耗时却从 44.7 毫秒涨到 61–70。</p>
-<figure class="fbox fwide" id="fig-flash-eaten"><svg viewBox="0 0 1400 620" width="100%" role="img" aria-label="左：三处改动「省下的计算」和「步时实际少的」成对横条：滑窗带状核加边界只发 KV 潜变量，省 204 毫秒、步时少 168；路由排序换打包键，省 87、少 67；激活只算有效行，绿条画满专家计算少的 227，下面一根同起点，左边 165 留空、右端 62 画粉，是同一项多等的。右：边界交换只发 KV 潜变量，每 token 32,768 个值变 576 个，少 57 倍，交换的耗时却从 44.7 毫秒变成 70（单开）和 61 毫秒（两项一起），不降反升。右下反例：搬运核那一刀，核自己省 0.28 秒，集合通信变快又多拿 0.26 秒。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-b06000" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06000"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-flash-eaten"><svg viewBox="0 0 1400 516" width="100%" role="img" aria-label="左：两处改动「省下的计算」和「步时实际少的」成对横条：滑窗带状核加边界只发 KV 潜变量，省 204 毫秒、步时少 168；路由排序换打包键，省 87、少 67；右：边界交换只发 KV 潜变量，每 token 32,768 个值变 576 个，少 57 倍，交换的耗时却从 44.7 毫秒变成 70（单开）和 61 毫秒（两项一起），不降反升。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-b06000" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06000"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">省下的计算，常被下一个同步点等回去一截</text>
-<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">左栏前两行：省下的计算 vs profile 中位步少的（毫秒），第三行只拆同一项；右：边界交换搬的字节和等的时间</text>
+<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">左：省下的计算 vs profile 中位步少的（毫秒）；右：边界交换搬的字节和等的时间</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">省下的计算</text>
 <rect x="125.4" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -8203,7 +8197,7 @@ def after(idx, dep):
 <text class="svgsm" x="334" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">等待（被等回去的）</text>
 <rect x="501.64" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
 <text class="svgsm" x="522" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">搬的值</text>
-<rect x="0" y="102" width="760" height="424" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="102" width="760" height="320" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="760" height="4" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="0" y="104" width="760" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="760" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
@@ -8220,17 +8214,7 @@ def after(idx, dep):
 <rect x="230" y="310" width="107.2" height="24" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="337.2" y="310" width="32.0" height="24" rx="3" fill="#f6aea9" stroke="#f6aea9" stroke-width="1.0"/>
 <text class="svgsm" x="377" y="328" fill="#174ea6" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">少 67（差 20）</tspan></text>
-<line x1="24" y1="372" x2="736" y2="372" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="24" y="398" fill="#202124" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">另一种拆法：激活只算有效行，只看同一项（更早一版基线上拆的）</tspan></text>
-<rect x="230" y="408" width="363.20000000000005" height="24" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<text class="svgsm" x="601" y="426" fill="#0d652d" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">省 227</tspan></text>
-<rect x="230" y="440" width="264.0" height="24" rx="3" fill="#ffffff" stroke="#e8eaed" stroke-width="1.0"/>
-<rect x="494.0" y="440" width="99.2" height="24" rx="3" fill="#f6aea9" stroke="#f6aea9" stroke-width="1.0"/>
-<text class="svgsm" x="601" y="458" fill="#c5221f" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等待多 62</tspan></text>
-<text class="svgsm" x="216" y="442" fill="#202124" text-anchor="end" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同一项</tspan></text>
-<text class="svgsm" x="230" y="486" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">计算少 227、这一项的等待多 62</tspan></text>
-<text class="svgsm" x="24" y="512" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums">派发、norm、滑窗那几处等待另外还各多 20–43 毫秒</text>
-<rect x="780" y="102" width="620" height="424" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="780" y="102" width="620" height="320" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="780" y="102" width="620" height="4" rx="2" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <rect x="780" y="104" width="620" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="780" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
@@ -8250,28 +8234,21 @@ def after(idx, dep):
 <text class="svgsm" x="800" y="362" fill="#a50e0e" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">等待不降反升：时间从完成端挪到了发起端</tspan></text>
 <text class="svgsm" x="800" y="388" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">等的是对端走到同一个点，不是带宽</text>
 <text class="svgsm" x="800" y="412" fill="#5f6368" style="font-size:13.5px;font-variant-numeric:tabular-nums">（单机上同样的交换每层只露 0.25 毫秒）</text>
-<line x1="800" y1="432" x2="1380" y2="432" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="800" y="458" fill="#202124" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">反例：搬运核那一刀反过来多拿了</tspan></text>
-<rect x="800" y="470" width="112.00000000000001" height="20" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<rect x="912.0" y="470" width="104.0" height="20" rx="3" fill="#a8dab5" stroke="#a8dab5" stroke-width="1.0"/>
-<text class="svgsm" x="856" y="485" fill="#fff" text-anchor="middle" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">核自己 0.28</tspan></text>
-<text class="svgsm" x="964" y="485" fill="#0d652d" text-anchor="middle" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">白送 0.26</tspan></text>
-<text class="svgsm" x="1026" y="485" fill="#202124" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">＝ profile 少 0.54 秒</tspan></text>
-<rect x="0" y="546" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
-<rect x="0" y="546" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<rect x="2" y="546" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
-<text class="svglbl" x="20" y="573" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每项都要同批实测，不能拿单项收益相加：调度一变，等待会挪走，也会被盖回去</tspan></text>
-</svg><figcaption><b>粉色那截是被等回去的。</b><span class="capmore"><br><em>每项各自同批实测，不能相加；第三行拆自更早一版基线，跟 14.6 的 −6.8% 不是同一对；「等对端进度」是推断。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（profile 拆账）：滑窗带状核＋边界只发 KV 潜变量，注意力计算省 204 毫秒，profile 步时只少 168（日志 −164），其他计算另少约 20、等待合计多约 56 毫秒（集中在专家和 norm 两个同步点），差的 36 是净值；路由排序换打包键，排序项少 87 毫秒，中位步只少 67，稠密层权重收集的等待 54 → 95 毫秒，其余差额没拆；激活只算有效行，专家计算少 227 毫秒，同一项等待多 62，派发／norm／滑窗等待各多 20–43 毫秒；这一行拆的是更早一版基线上的 profile，跟一夜那一刀的 −6.8%（3.479 → 3.243 秒）不是同一对。留一消融：存下合并规约的输出、只发 KV 潜变量、分块手调三项叠加后的贡献只剩单加时的约 0.7 倍。</p>
+<rect x="0" y="442" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="442" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="2" y="442" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<text class="svglbl" x="20" y="469" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每项都要同批实测，不能拿单项收益相加：调度一变，等待会挪走，也会被盖回去</tspan></text>
+</svg><figcaption><b>粉色那截是被等回去的。</b><span class="capmore"><br><em>每项各自同批实测，不能相加；「等对端进度」是推断。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（profile 拆账）：滑窗带状核＋边界只发 KV 潜变量，注意力计算省 204 毫秒，profile 步时只少 168（日志 −164），其他计算另少约 20、等待合计多约 56 毫秒（集中在专家和 norm 两个同步点），差的 36 是净值；路由排序换打包键，排序项少 87 毫秒，中位步只少 67，稠密层权重收集的等待 54 → 95 毫秒，其余差额没拆；激活只算有效行，专家计算少 227 毫秒，同一项等待多 62，派发／norm／滑窗等待各多 20–43 毫秒；这一行拆的是更早一版基线上的 profile，跟一夜那一刀的 −6.8%（3.479 → 3.243 秒）不是同一对。留一消融：存下合并规约的输出、只发 KV 潜变量、分块手调三项叠加后的贡献只剩单加时的约 0.7 倍。</p>
 <p>边界交换：滑窗层是 MLA，K/V 都由 512 维潜变量上投影出来；原来跨分片交换展开后的 K/V（每 token 64 头 × 每头 512（K 256，含每头复制一份的 64 维位置部分；V 256）＝ 32,768 个值），改成交换每 token 的 512 维潜变量＋共享的位置分量（576 个值），32,768 ÷ 576 ≈ 57。交换耗时 44.7 → 70.2 ／ 61.1 毫秒（单开／两项一起）。TPU 上集合通信的发起这一步也会等对端准备好收（从 profile 看），所以等待能落在发起上。「是各分片进度不齐」是推断；「不是带宽」有单机对照支撑（同样的交换单机每层只露 0.25 毫秒）。</p>
 <p>反例：搬运核那一刀，profile 两格差 0.54 秒，核自己省 0.28，集合通信变快多拿约 0.26（机理推断）；优化器专家在前叠加后的贡献是单加时的 1.2 倍。所以图里说「常常」，不说「每处」。</p></details></figure>
 <figure class="fbox fwide" id="anim-skew">
 <video src="media/topic08b-skew.mp4?v=762be005" autoplay loop muted playsinline data-pauses="5.10,10.30,15.90,19.40"
        aria-label="Topic08bSkew 动画，示意，不按比例。标题「省下的计算，常在下一个同步点被等回去一截」。三条车道：设备甲、设备乙、设备丙，蓝色「在算」，红色「等」；黄色竖线标「同步点（一步的终点）」，后面一格「下一步…」，灰色刻度标「原来终点」；最慢那颗描黄框。底下两个计数器「省下的计算」和「终点往左挪」，图注「黄框 ＝ 最慢那颗（关键路径）」「示意，不按比例；计数器是示意单位」。字幕依次是：「乙的活最多：甲、丙先到同步点，停着等乙」「一步的终点由最慢的乙决定」；「只把甲压短 20：甲更早到，等得更久」「终点一动不动：省下的全落在等待里」，计数器 20 和 0；「压最慢的乙 20：终点只挪到丙，挪了 10」「另一半被等了回去：现在乙在等丙」，计数器 40 和 10；「再压丙 10：乙、丙一起到」「终点又挪了 10」，计数器 50 和 20；「省下的计算，只有关键路径上的那截兑现」，底下一行「实测（滑窗那一刀）：省下注意力计算 204 毫秒，一步只少 168 毫秒」。随后三条计算长回去，回到开头画面。"></video>
-<figcaption><b>看黄色终点线：压不在关键路径上的那颗，它不动；压最慢那颗，它只挪到下一颗最慢的。</b>
-  <span class="sub">（24 秒，Manim 渲染，可一步一步看。示意，不按比例；长度和两个计数器是示意单位，只有最后一行小字是实测。）</span></figcaption></figure>
-  <p><b>交换在等对端走到同一处</b>（推断；13.5 见过）。到七刀终点，滑窗那段的等待是 119.8 毫秒，路由摆匀以后（14.8）掉到 13.2，对得上。边界交换这一项的收益来自去掉拼接拷贝；连同带状核，两项一起 <b>−4.2%</b>。省下的注意力计算是 204 毫秒，一步只少 168。</p>
+<figcaption><b>看黄色终点线：压不在关键路径上的那颗，它不动；压最慢那颗，它只挪到下一颗最慢的。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>24 秒，Manim 渲染，可一步一步看。示意，不按比例；长度和两个计数器是示意单位，只有最后一行小字是实测。</p></details></figure>
+  <p><b>交换在等对端走到同一处</b>（推断，13.5 见过）。边界交换的收益来自去掉拼接拷贝，连同带状核两项一起 <b>−4.2%</b>。</p>
 <details class="foldfig"><summary><b>带状核怎么切；第一版为什么白算一遍前向；吸收式写法为什么不做</b></summary>
-  <p>省 204、少 168 是早一版基线上量的。调块形状到头只有 −0.5%。交换的时间从「完成」挪到了「发起」（单开 70.2、两项一起 61.1 毫秒）：TPU 上发起这一步也会等对端准备好收（从 profile 看），所以等待能落在发起上。带状核每 256 行的 q 只算它那 768 个 key。边界交换的账：滑窗层的 K、V 都由 512 维潜变量投影出来（跟 DeepSeek V3 的 MLA 一样是 512 ＋ 64 维位置部分），展开后每 token 64 头 × 每头 512（K 256，含 64 维位置部分、每头复制一份；V 256；按公开配置）＝ 32,768 个值，潜变量加共享的位置部分只有 576 个。消息变小以后也可能进入延迟主导的区间，没有单独排除；单机上同样的交换每层只露 0.25 毫秒，是「等对端」这个推断的主要依据。块形状扫了 23 档，最好的组合每层省 0.62 毫秒，30 层约 −19 毫秒：块越小每步固定开销越大，跟省下的浪费相抵。带状核一步处理一个头的一整段，每层的网格步数从 1536 降到 128，每步固定开销不再要紧；每个 256 行的 q 子块切成 3 个 256 的小块，头尾两块是三角、中间一块整块在窗口里不算掩码，执行量是有效的 1.5 倍；反向一颗核，dq 在片上 FP32 累加、写一次。单层反向 3.38 ＋ 1.03（dq 缓冲）→ 1.44 毫秒。第二版每个小块对自己的行最大值求指数，单层对 float64 的误差各项都不比原核差。</p>
+  <p>省下的注意力计算 204 毫秒、一步只少 168，是早一版基线上量的。到七刀终点，滑窗那段的等待是 119.8 毫秒，路由摆匀以后（14.8）掉到 13.2，对得上「等对端」。调块形状到头只有 −0.5%。交换的时间从「完成」挪到了「发起」（单开 70.2、两项一起 61.1 毫秒）：TPU 上发起这一步也会等对端准备好收（从 profile 看），所以等待能落在发起上。带状核每 256 行的 q 只算它那 768 个 key。边界交换的账：滑窗层的 K、V 都由 512 维潜变量投影出来（跟 DeepSeek V3 的 MLA 一样是 512 ＋ 64 维位置部分），展开后每 token 64 头 × 每头 512（K 256，含 64 维位置部分、每头复制一份；V 256；按公开配置）＝ 32,768 个值，潜变量加共享的位置部分只有 576 个。消息变小以后也可能进入延迟主导的区间，没有单独排除；单机上同样的交换每层只露 0.25 毫秒，是「等对端」这个推断的主要依据。块形状扫了 23 档，最好的组合每层省 0.62 毫秒，30 层约 −19 毫秒：块越小每步固定开销越大，跟省下的浪费相抵。带状核一步处理一个头的一整段，每层的网格步数从 1536 降到 128，每步固定开销不再要紧；每个 256 行的 q 子块切成 3 个 256 的小块，头尾两块是三角、中间一块整块在窗口里不算掩码，执行量是有效的 1.5 倍；反向一颗核，dq 在片上 FP32 累加、写一次。单层反向 3.38 ＋ 1.03（dq 缓冲）→ 1.44 毫秒。第二版每个小块对自己的行最大值求指数，单层对 float64 的误差各项都不比原核差。</p>
   <p>第一版带状核的输出没起检查点名，重算策略在反向里把前向又跑了一遍（profile 里前向核 60 次，应为 30 次）。补上名字以后输出要存进层扫描的残差栈，多了约 23 毫秒拷贝，两头相抵只快 3 毫秒；让残差不经过拷贝是待办。</p>
   <p>吸收式 MLA（64 个头共用 576 维潜变量）每对 q、k 的点积维度变宽，前向每有效对的矩阵乘是 2.13 倍，算上带宽浪费执行量是带状核的 1.6 倍，不做。</p>
 </details>
@@ -8595,7 +8572,7 @@ def after(idx, dep):
 <p>例三：激活只算有效行的核本身对原实现逐位（单测穷举所有 bf16 值），上卡却从第 2 步起分叉；同产物复跑两边各自逐位。逐叶按位指纹（把 FP32 位模式当整数求和，与顺序无关）开／关各跑 6 步：第 0、1 步 133 个叶子里只有一个小参数梯度不同；对应最终程序里这颗规约开／关两边的 HLO 计算体逐字相同（往下生成代码那一层没比），只差输入是直接读显存还是被提前异步拷进片上暂存。「开关改了显存压力和调度、编译器换了这颗小规约的放置、加法顺序跟着变」是推断，单机上没法强制放置来复现。钉死这一处后梯度叶子全部逐位、差异挪到优化器更新里，所以不再逐个钉。红格的位置是示意。</p></details></figure>
   <p><b>第 0 步就不一样？先问是不是同一个起点</b>（10.2）。看着快 9.4% 的那种切法，随机初值跟着设备网格变了；换成跟网格无关的初值，它其实<b>慢 1.2%</b>。</p>
   <p><b>复跑同一份产物也不一样？竞争或硬件</b>（先排除输入和环境）：三次都落在同一台主机上，判为硬件。</p>
-  <p><b>复跑各自逐位、换了开关才分叉？是程序变了</b>：逐叶查到一颗 FP32 规约。两份程序在 HLO 里这颗求和一字不差，<b>差在输入被 XLA 换了放置（显存还是片上暂存），加法顺序跟着变</b>（推断）。钉死一处还会冒出别处，所以按「改求和顺序」过第十节那两道轻检查。</p>
+  <p><b>复跑各自逐位、换了开关才分叉？是程序变了</b>：逐个梯度查到一颗跟改动无关的求和，<b>输入从显存挪进了片上暂存，加法顺序跟着变</b>（推断）。钉死一处还会冒出别处，所以按「改求和顺序」过第十节那两道轻检查。</p>
 <details class="foldfig"><summary><b>钉死那一处以后看到了什么；那台主机怎么判的；同类规约有哪些</b></summary>
   <p>三回的细节：切法那回（专家并行 4 对 8）两格第 0 步 loss 差 2.3e-2（快速随机数的初值随网格变：JAX 文档写明，rbg 类实现为了按分片高效生成，值随分片变，默认的 threefry 不变，所以不是 bug；GPU 上同理，Megatron 文档写明默认在 GPU 上初始化、初值随张量并行度变，<code>--use-cpu-initialization</code> 才跟切法无关），换初值后只差 1.4e-4。主机那回其余 6 组复本全部逐位，那台机器上的格作废重测。GPU 上复跑要先开确定性模式。程序那回：梯度叶子逐个算按位指纹（专题八第十节的跨运行指纹，把 FP32 位模式当整数求和，跟加法顺序无关），133 个叶子只有一个不同，是一颗每设备对 8192 个 token 求和的 FP32 规约；两边的计算在最终程序（HLO）层面逐字相同（往下生成代码那一层没比，加法顺序推断变在那一层），差别只在输入直接读显存、还是被提前异步拷进片上暂存；推断是激活核改了显存压力，XLA 给这颗无关的规约换了放置。</p>
   <p>把那颗规约的每设备部分和挪进核里、按固定顺序累加（步时不变）以后再看：第 0、1 步 133 个梯度叶子全部逐位，MoE 的每个叶子都在其中，所以没有任何梯度读到核留下的无效行；剩下的差异挪到了第 1 步的优化器更新里，那里的规约同样换了放置。训练步里「计算体相同、只差放置」的 FP32 规约有十几类候选：RMSNorm、norm 缩放梯度、注意力核内部、路由统计、Muon 范数、指标；放置变了不一定改值，要逐叶确认。激活只算有效行最终 19 步 |Δloss| 最大 1.74e-4，在执行噪声范围内。</p>
@@ -8606,7 +8583,7 @@ def after(idx, dep):
 
 
   <h3 id="s14-8">14.8　还差多少：每 TFLOP 慢 1.34 倍，差在哪</h3>
-  <p>按有效 MFU 比（即每 TFLOP 花多少时间），对主线 Hy4（同一集群复跑的最新推荐配置，半层底座 3.8115 秒、26.64%）从一夜开始时<b>慢 1.96 倍，缩到 1.34 倍</b>，只当量级。按随机权重的读数，25%（按主线的水平定的参照线）要 2.585 秒，还差约 20%。</p>
+  <p>按每 TFLOP 花的时间比，对主线 Hy4 从一夜开始时<b>慢 1.96 倍，缩到 1.34 倍</b>，只当量级。按随机权重的读数，25%（按主线的水平定的参照线）要 2.585 秒，还差约 20%。</p>
   <p>剩下的，一部分不在哪个算子里：<b>省下的计算，常在下一个同步点被等回去一截</b>（第五节、13.5）。</p>
   <p>同步点在等谁，直接量：把路由强行摆匀（每个专家分片收到的行一样多），同作业 3.242 → <b>2.853 秒，−12.0%</b>（有效 22.65%）。按 TPU 0 的 profile 拆，少的 447 毫秒里 <b>422 是等待</b>，集中在派发、norm 等小参数梯度的规约、滑窗边界交换三个同步点：</p>
 <figure class="fbox fwide" id="fig-flash-balance"><svg viewBox="0 0 1400 526" width="100%" role="img" aria-label="两根横条是同一步（TPU 0 的中位步，按 profile 拆账），按分项从左往右堆：派发、norm 同步点、滑窗边界交换、MoE 专家、FSDP 暴露、其余；每段分项色是算、粉色斜纹是等。上条是生产路由 3231.6 毫秒，下条是人造完全均衡路由 2785.1 毫秒，按 profile 拆少 447 毫秒，其中等待少 422。派发、norm 等小参数梯度合成的那条全网格规约、滑窗边界交换三个同步点各少约 110 毫秒（110、109、107），几乎全是等待；MoE 专家那段的等待（等专家权重收集）247 毫秒变 217，基本没动。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><marker id="ah-b06000" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06000"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
@@ -8699,14 +8676,16 @@ def after(idx, dep):
 </svg><figcaption><b>看两条之间：三个同步点各少约 110 毫秒，斜纹几乎没了；专家那段的斜纹没怎么短。</b><span class="capmore"><br><em>TPU 0 的中位步、随机权重、诊断开关（训练不能这么路由），只看相对。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>口径：人造完全均衡路由是诊断开关，第 t 个 token 选专家 (t + j·E/k) mod E，每个专家、每个专家分片收到的行数完全相等，其余（top-k、排序、回放）照旧；训练不能这么路由。随机权重、真实长图文、64 片，同作业 19 步取第 6–15 步中位：生产路由 3.242 秒（有效 19.93%）→ 均衡 2.853 秒（22.65%），−12.0%。随机权重下负载最不均（最大负载比第 0 步 2.34、第 18 步 3.36；均衡恒 1.00），所以这是负载不均代价的上界，只看相对。</p>
 <p>拆账来自 profile，只看 TPU 0 的中位步：均衡那根用自己的 profile（2785.1 毫秒）；生产路由那根取同代码、同一份编译程序的另一格 profile（3231.6 毫秒）。所以标题的 447 是 profile 拆账之差，跟日志步时之差 389 毫秒（3.242 → 2.853）不是同一把尺子。括号里是等待：派发 105.4 → 0.3、norm 同步点（编译器把 norm 缩放、门控、q norm 几处小参数梯度合成的一条全网格规约，每步 18 次，每次 6.07 → 0.075 毫秒）110.7 → 1.5、滑窗边界交换 119.8 → 13.2、MoE 专家 247.2 → 217.2，FSDP 暴露 173.3 → 127.2 整项算等待；「其余」＝ 合计减去这五项（含路由与辅助损失、token 合并、MLA 投影等），它的等待也按两边等待合计 831、409 毫秒倒减（本课推导）。profile 只看得到 TPU 0：最重分片上多出来的计算在别的设备上，这里只看到等待。</p></details></figure>
   <p>账上这几项「等通信」，大头多半是在等最慢的分片；摆匀以后专家权重收集还等 217 毫秒，那才要从通信入手。这是诊断，训练不能这么路由；随机权重下负载最不均，−12% 是上界。</p>
-  <p>另一部分是结构：主线近一半的有效计算在全注意力核上，那颗核约 450 TFLOP/s，高于主线整步平均约 3.1e2（本课推导）；这里只占 21%。<b>按整步一个比例比效率，主线被它抬高了</b>。</p>
+  <p>另一部分是结构：主线一半计算在高效的注意力核上，<b>按整步比效率，主线占便宜</b>。</p>
 <details class="foldfig"><summary><b>怎么算的；还能消、还没做的</b></summary>
-  <p>主线用新代码在同一集群上复跑的 3.8115 秒（26.64%）比每 TFLOP；整步平均 1172.6 ÷ 3.8115 ≈ 3.1e2 TFLOP/s，注意力核约 450（527.8 TFLOP 跑约 1.17 秒），这里的全注意力核约 490，每 TFLOP 相当，不是差距来源。每 TFLOP 的倍数 ＝（这里的步时 ÷ 746.46）÷（3.8115 ÷ 1172.6）：一夜开始时 4.760 秒，1.96 倍；结束时 3.243 秒，1.34 倍。25% 线 ＝ 746.46 ÷ 0.25 ÷ 1155 ＝ 2.585 秒，（3.243 − 2.585）÷ 3.243 ≈ 20%（本课推导）。主线那边是同一集群上复跑的半层底座（39 层、带 MTP，每设备 4096 token）。这个倍数就是两边有效 MFU 之比（26.64 ÷ 13.58、26.64 ÷ 19.93）：按计算量归一只折掉了工作量多少，token 数、层数、结构造成的效率差都还在里面。结构那一截：按总 FLOP 折和按两边各自的工作量构成折，两种折法之差约 0.32 秒（工作量构成不同，不是哪一项慢）；主线注意力的运算量取自框架日志的份额（46%，按有效分子算 45%），只作量级。</p>
+  <p>主线用新代码在同一集群上复跑的最新推荐配置 3.8115 秒（26.64%）比每 TFLOP（按有效 MFU 比就是比每 TFLOP 花多少时间）；主线近一半的有效计算在全注意力核上，这里只占 21%；整步平均 1172.6 ÷ 3.8115 ≈ 3.1e2 TFLOP/s，注意力核约 450（527.8 TFLOP 跑约 1.17 秒），这里的全注意力核约 490，每 TFLOP 相当，不是差距来源。每 TFLOP 的倍数 ＝（这里的步时 ÷ 746.46）÷（3.8115 ÷ 1172.6）：一夜开始时 4.760 秒，1.96 倍；结束时 3.243 秒，1.34 倍。25% 线 ＝ 746.46 ÷ 0.25 ÷ 1155 ＝ 2.585 秒，（3.243 − 2.585）÷ 3.243 ≈ 20%（本课推导）。主线那边是同一集群上复跑的半层底座（39 层、带 MTP，每设备 4096 token）。这个倍数就是两边有效 MFU 之比（26.64 ÷ 13.58、26.64 ÷ 19.93）：按计算量归一只折掉了工作量多少，token 数、层数、结构造成的效率差都还在里面。结构那一截：按总 FLOP 折和按两边各自的工作量构成折，两种折法之差约 0.32 秒（工作量构成不同，不是哪一项慢）；主线注意力的运算量取自框架日志的份额（46%，按有效分子算 45%），只作量级。</p>
   <p>同步点吃回去的：三项叠加后的贡献只剩单加时的约 0.7 倍；也有反过来的（搬运核那刀多拿了 0.26 秒，优化器那刀叠加后是单加的 1.2 倍）。</p>
   <p>摆匀路由那一格：第 t 个 token 挑专家 (t + j·E/k) mod E，top-k、排序、回放照旧；随机权重、真实长图文、19 步取第 6–15 步中位。生产路由的最大负载比（最重分片 ÷ 均值）从第 0 步 2.34 涨到第 18 步 3.36，步时跟着涨（第 2–15 步约 3.12 → 3.27 秒）；均衡恒 1.00，跑步时峰值 85.76 GiB。早先那个负载摊平的随机路由诊断格只量出约 0.24 秒（较早代码上 0.44），完全均衡多出 0.15 秒。拆账只看 TPU 0：最重分片上多出来的计算在别的设备上，这里只看到等待。真实权重的最大负载比按 1.2–1.5 估，同一版约 2.90–3.09 秒，比随机权重快约 5–11%（推断，要拿发布版权重测出真实负载倍数再定）。</p>
-  <p>七刀之后还有第八小步：分组大小改用排好序的专家号算，同代码单项 −1.3%，逐位；两个复本 3.237 秒、有效 19.97%，每 TFLOP 1.33 倍。同一段把主线 Hy4 的 10 个取值和调度开关搬过来，都没有可用收益（最好的 −0.7% 从第 0 步起不逐位，其余在噪声附近或变慢，最多 +4.2%）：换了模型，刀要重排。</p>
-  <p>再往后一步（单格读数，还没定成新基线，标题数字不改）：多模态位置编码（MRoPE）原写法用「隔一取一」的切片拆开相邻两个数、再交错拼回，编译器把这个沿最小维的隔一取一编成了置换矩阵乘，加上拼回的布局变换，一步约 128 毫秒；改成把相邻两个数当成长度 2 的轴成对旋转，约 57 毫秒。单格 3.237 → 3.168 秒，−2.1%，19 步逐位（两次上卡）；按 3.168 秒约有效 20.4%（本课推导）。又一例「看编出来的程序，不看源码」（第八节）。</p>
   <p>还能消的：就算负载完全摆匀（2.853 秒），再把专家权重收集的 217 毫秒等待全藏住、去掉滑窗输出存进残差的拷贝（约 23 毫秒），约 2.61 秒，仍在 25% 线 2.585 秒之上（本课推导；profile 毫秒和日志步时混算、各项可能重叠，只作量级）。理想的一步是 746.46 ÷ 1155 ≈ 0.646 秒。叠好的版本还没跑长跑。</p>
+</details>
+<details class="foldfig"><summary><b>七刀之后又做的两小步：分组大小 −1.3%，位置编码又快了 2.1%</b></summary>
+  <p>七刀之后还有第八小步：分组大小改用排好序的专家号算，同代码单项 −1.3%，逐位；两个复本 3.237 秒、有效 19.97%，每 TFLOP 1.33 倍。同一段把主线 Hy4 的 10 个取值和调度开关搬过来，都没有可用收益（最好的 −0.7% 从第 0 步起不逐位，其余在噪声附近或变慢，最多 +4.2%）：换了模型，刀要重排。</p>
+  <p>再往后一步（单格读数，还没定成新基线，标题数字不改）：多模态位置编码（MRoPE）原写法用「隔一取一」的切片拆开相邻两个数、再交错拼回；编译器把沿最内一维（每头 64 个数那一维）的隔一取一编成了一次 0/1 选择矩阵的矩阵乘。位置编码这一摊一步约 128 毫秒，其中拆和拼约 88；改成把相邻两个数当成长度 2 的轴成对旋转，这一摊约 57 毫秒（剩下的是旋转本身）。单格 3.237 → 3.168 秒，−2.1%，19 步逐位（两次上卡）；按 3.168 秒约有效 20.4%（本课推导；这个模型的取步窗口，第 6–15 步）。又一例「看编出来的程序，不看源码」（第八节）。</p>
 </details>
 
 
@@ -8755,7 +8734,7 @@ def after(idx, dep):
   <p>原始代码自己不打有效 MFU。借同一个作业（20 层、生产图像比例的长图文）里定稿那一格的有效分子 633.7 TFLOP，除以原始代码的步时 12.899 秒，再除以 1155 TFLOP/s，约 4.25%；同数据、同层数，每步的有效计算量相同。同一个作业里定稿 2.253 秒，快 5.73 倍。上图是以前以文字为主的长文数据上同样做的一组（另一个作业，原始代码 12.914 秒），快 5.80 倍；那份数据上推荐配置的 200 步长跑是 3.941 秒、有效 25.2%。</p>
 </details>
 
-  <p><b>站数多，不等于每一站都大</b>：长图文快 5.73 倍；上图是长文，快 5.80 倍，第一段就占 4.62 倍。</p>
+  <p><b>站数多，不等于每一站都大</b>：上图快 5.80 倍，第一段就占 4.62 倍。</p>
 <details class="foldfig"><summary><b>另两种数据为什么还没管到</b></summary>
   <p>页首的主口径是生产图像比例的长图文，一行基本是一整篇长文档。另两种数据还没管到：长短文档混拼会让上下文并行各分片负载不对称（GPU 上也一样，判断未实测；按长度分桶应能缓解，也还没测）；全是短文档时每篇只占对角线上的小三角，块里大半被掩掉，利用率更低，新版还没测，是下一步第一优先。</p>
 </details>
@@ -8767,8 +8746,8 @@ def after(idx, dep):
 <figure class="fbox fwide" id="anim-chron">
 <video src="media/topic08b-chron.mp4?v=379d6cf9" autoplay loop muted playsinline data-pauses="8.30,13.10,20.50"
        aria-label="优化编年史：28 站，一站一站降下去。图例：通信字节、小核队列、排法与 kernel、数据、精度修正、切换后起点（换底座或换数据）。三段依次为 20 层底座、半层·短文、半层·长文，两段之间各有一道「换底座」虚线。右上角随站显示所在段、步时与有效 MFU，从「20 层底座，步时 12.743 秒，有效 MFU 2.30%」开始。站 0 · 原样跑：专家按 FSDP 切；站 1 · 换切法：权重只收八分之一…；站 2 · 搬来已上线的注意力配置…；站 3 · 换新版的专家矩阵乘 kernel；站 4 · 专家权重收集流水化；站 5 · 注意力的通信改成收压缩后的中间量；站 6 · 注意力里几次小矩阵乘并成一次；站 7 · Muon 换切法只搬一段；站 8 · 注意力反向跳过空块；站 9 · token 排序挪回主核；站 10 · 数据换成离线预打包；站 11 · MoE 缓冲只读写有效行；站 12 · 对照参照…，柱顶 2.731。换底座：同一配置量两次；跳回去不是变慢：换了尺子，前后不能相除（灰框 5.476，右上角「半层·短文，步时 5.476 秒，有效 MFU 11.10%」）。站 13 · 数据滤掉长文档；站 14 · 梯度改 BF16 ＋ 两条运行库开关；站 15 · 优化器前加屏障…；站 16 · token 和专家权重分到两颗小核…，柱顶 4.049。换数据：同一配置量两次；跳回去不是变慢：换了尺子，前后不能相除（从站 13 的 5.311 引黄色点线，灰框 5.553，右上角「半层·长文，步时 5.553 秒，有效 MFU 17.83%」）。站 17 · 短文上调好的那套开关；站 18 · 片上暂存上限放到 64 MiB；站 19 · 修掉优化器白搬 FP32 主权重…；站 20 · 注意力输出投影存下来…；站 21 · 换成正式修法…；站 22 · 注意力反向核不再为空块排…；站 23 · 专家权重在层循环里逐层转…；站 24 · 专家两份权重先在 BF16 里拼好…；站 25 · 精度修正：两处归一化恢复 32 位；站 26 · 前向精度写法改回跟参考实现一致；站 27 · 梯度四处精度写法改回参考…（三根都是绿色），柱顶 4.116，右上角「半层·长文，步时 4.116 秒，有效 MFU 24.18%」。28 站：先砍字节，再理排法，再修小核队列，最后对着长文一项项修。随后柱子倒放缩回站 0。"></video>
-<figcaption><b>看柱子一站站变矮；两道虚线处跳回去是换底座、换数据，不是变慢。</b>
-  <span class="sub">（25 秒，Manim 渲染，可一步一步看。颜色＝这一刀打在哪类瓶颈上（同开场的编年史图）；第二道虚线处是站 13 那套配置量两次（5.311 → 5.553），不是从站 16 跳上去。）</span></figcaption></figure>
+<figcaption><b>看柱子一站站变矮；两道虚线处跳回去是换底座、换数据，不是变慢。</b></figcaption>
+  <details class="figsrc"><summary>出处与口径</summary><p>25 秒，Manim 渲染，可一步一步看。颜色＝这一刀打在哪类瓶颈上（同开场的编年史图）；第二道虚线处是站 13 那套配置量两次（5.311 → 5.553），不是从站 16 跳上去。</p></details></figure>
 <details class="foldfig"><summary><b>全部工作一张表：兑现的、没兑现的、下一步</b></summary>
 
   <table class="t9 mini" id="tab-work"><caption>全部工作一张表：兑现的、没兑现的、下一步</caption><thead><tr><th></th><th>改动（按类）</th><th>收益或变化</th><th>在哪讲</th></tr></thead><tbody><tr><td>① 兑现了</td><td>专家通信：换切法（按专家切，每设备 4096 token 时），搬来已上线的注意力配置</td><td>−45.4%；−29.0%</td><td>第三节</td></tr><tr><td></td><td>计算侧：新版分组矩阵乘核、收集流水化、缓冲只读写有效行等</td><td>每站 −2.0% 到 −7.5%</td><td>第三节</td></tr><tr><td></td><td>优化器：Muon 只沿一个轴搬一段；修掉白搬 FP32 主权重</td><td>−11.2%；−6.3%（正式修法单量，先上的局部修法 −7.3%）</td><td>第三、九节</td></tr><tr><td></td><td>小核队列：token 排序挪回主核；收集限 2 条在飞＋分两颗小核</td><td>−11.3%；−3.1%（限 2 单开 −2.2%）</td><td>第三、六节</td></tr><tr><td></td><td>梯度 BF16 ＋ 两条运行库开关；优化器前一道屏障</td><td>−16.9%；−6.9%（单量）</td><td>第六、七节</td></tr><tr><td></td><td>长文：短文那套开关整包搬、片上暂存上限、空块不再空转</td><td>−13.5%、−2.3%、−0.8%</td><td>第九节</td></tr><tr><td></td><td>路由：先挑 top-k 再收集</td><td>−0.9%</td><td>开篇总览</td></tr><tr><td></td><td>调度器：融合核不报耗时；照实报 ＋ 门槛 3 ms（判据在 64、128 片上都排第一，上卡只在 64 片；换配置重扫）</td><td>−3.8%；−1.0%</td><td>9.5</td></tr><tr><td></td><td>编译：两进程 ＋ 同形批量 ＋ 视觉塔 scan</td><td>128 片一格 1522 → 181 秒；步时 −0.5%</td><td>9.6</td></tr><tr><td></td><td>精度修正：归一化、前向、梯度写法改回参考实现</td><td>持平到 +0.2%（不为提速）</td><td>第九节</td></tr><tr><td></td><td>小核车道上的数据布局拷贝交回主核</td><td>−1.1%，逐位，已并进页首之后那一版（9.7）</td><td>9.5</td></tr><tr><td>② 没兑现或变慢</td><td>融合核照原样（带耗时估计）</td><td>+7.8%（9.3）、+10.6%（9.5）</td><td>9.3、9.5</td></tr><tr><td></td><td>按实测把各类核的耗时估计校准准</td><td>+4.8% 到 +9.4%</td><td>9.5</td></tr><tr><td></td><td>门槛 4 ms；牛顿迭代改 JAX 循环</td><td>+2.5%；+2.2%</td><td>9.5、9.6</td></tr><tr><td></td><td>两颗小核一起收同一条；注意力前向计算块改小；三个省显存开关一起开</td><td>+1.2%；+2.3%；+11.5%</td><td>第六、九节</td></tr><tr><td>③ 下一步</td><td>全是短文档的数据（每篇只占对角线上的小三角，块里大半被掩掉）</td><td>新版还没测，第一优先</td><td>页首</td></tr><tr><td></td><td>长短文档混拼：按长度分桶</td><td>还没测</td><td>页首</td></tr><tr><td></td><td>减少同一时段挤在小核车道上的通信</td><td>多半要改代码</td><td>9.5</td></tr><tr><td></td><td>128 片全量上卡</td><td>页首那一版没上卡；之后又一版用 128 片专用的配置上卡 7.35 秒、有效 26.8%，层数翻倍、步时约是半层 3.865 秒那一版的 1.9 倍</td><td>第九节</td></tr><tr><td>④ 换模型</td><td>Hy4 flash：一夜七刀（发搬运、优化器批轴、三维矩阵乘、存下合并输出、滑窗带状核、打包键排序、激活只算有效行）</td><td>4.76 → 3.24 秒，每 TFLOP 对主线 1.96 → 1.34 倍</td><td>第十四节</td></tr></tbody></table>
@@ -8782,19 +8761,22 @@ def after(idx, dep):
   <p class="landing">先问三句：<b>数量准不准</b>（①②）？<b>关键路径在哪</b>、在哪一颗上（③④）？这一刀<b>砍没砍在关键路径上</b>（⑤–⑦）？</p>
   <p>最常见的是反过来做：打开顺手的 profile 找显眼处（路灯底下找钥匙），随手试开关看哪个快，盯账面最大的一块下手；它们分别跳过了第 ③、①、④ 步。前一步没做完，后一步的数不可信：数量没量准，谈不上快了多少；关键路径找错了颗，省下的落不到步时上；快了没过准入，就不知道还是不是同一个模型。</p>
 
-  <table class="t9 mini" id="tab-method"><caption>七步</caption><thead><tr><th>步</th><th>办法</th><th>本课的数</th><th>在哪讲</th></tr></thead><tbody><tr><td>① 量准</td><td>分子只数模型要的；先量尺子，比收益放进同一个作业</td><td>有效口径只有静态的一半出头；同作业尺子 0.002 秒</td><td>第二节</td></tr><tr><td>② 算理想和下限</td><td>按峰值算理想的一步；目标定下来，先按资源算下限</td><td>理想 0.58 秒；冲 3 倍，按车道的下限 5.04 秒（最轻那颗上算的）只剩 60 毫秒余量</td><td>第一节、13.1</td></tr><tr><td>③ 找关键路径</td><td>从主核停下等的那一刻往回追；先问 profile 取的是哪颗，读最忙、最重的那颗</td><td>该省 578 毫秒只快 148；rank 0 只有均值的 0.74–0.81</td><td>第四节、第五节、13.5</td></tr><tr><td>④ 记账</td><td>等待按原因拆，每一项对物理上限，先估能拿回多少再排序</td><td>最轻那颗上约四成在等最慢的那颗（单颗近似）；收集实测 4.01、理论 3.6–4.0 毫秒</td><td>13.5、13.6</td></tr><tr><td>⑤ 动刀：先藏，再缩，再少搬</td><td>活一样多，先看通信排在哪；省了计算，先看它原来盖着的通信</td><td>屏障 −6.9%；少算 190 毫秒反而慢 7.8%</td><td>第七、九节</td></tr><tr><td>⑥ 换了条件就重测</td><td>看编出来的程序，不看名字；升级先普查</td><td>5 条开关是空操作；热循环长五倍</td><td>第八节</td></tr><tr><td>⑦ 过准入，再回去记账</td><td>比前后先查同一份程序复跑一不一样；有竞争的配置不当候选</td><td>转置开关 12 次 1 次分叉，先停下</td><td>第十节、13.4</td></tr></tbody></table>
-  <details class="figsrc"><summary>出处与口径</summary><p>本课归纳：同作业尺子 0.002 秒是短文、半层底座上量的，换数据、换机器要重量。第 ①③④ 步在 GPU 上原样能用（NCCL 的耗时里同样含等对端；GPU 上 ③ 之前还要先看主机侧 kernel 之间有没有发射空隙，TPU 整步一份程序没有这种空隙，主机侧喂数仍要看）；第 ② 步的下限在 GPU 上不能直接取 max：GPU 上通信占 SM，叠着跑计算会变慢；第 ⑤ 步「先藏」在 GPU 上通常要分 SM 给通信，耗时估计那一行只对 XLA 这类静态调度成立；第 ⑥ 步在 eager 下退一步做：两份 profile 的 kernel 名单做 diff，torch.compile 和 JAX 跑 GPU 都能导出生成的程序；第 ⑦ 步在 GPU 上要先开确定性模式（Megatron 用 <code>--deterministic-mode</code>，它一并固定 NCCL 算法、cuBLAS 工作区和 TE 的非确定算法；只开 torch.use_deterministic_algorithms 不够）。这次最大的一刀是换专家切法（第三节），GPU 上第一天同样先扫一遍切法。</p></details>
+  <table class="t9 mini" id="tab-method"><caption>七步</caption><thead><tr><th>步</th><th>办法</th><th>本课的数</th><th>在哪讲</th></tr></thead><tbody><tr><td>① 量准</td><td>分子只数模型要的；先量尺子，比收益放进同一个作业</td><td>同作业尺子 0.002 秒</td><td>第二节</td></tr><tr><td>② 算理想和下限</td><td>按峰值算理想的一步；目标定下来，先按资源算下限</td><td>理想 0.58 秒</td><td>第一节、13.1</td></tr><tr><td>③ 找关键路径</td><td>从主核停下等的那一刻往回追；先问 profile 取的是哪颗，读最忙、最重的那颗</td><td>该省 578 毫秒只快 148</td><td>第四节、第五节、13.5</td></tr><tr><td>④ 记账</td><td>等待按原因拆，每一项对物理上限，先估能拿回多少再排序</td><td>最轻那颗上约四成在等最慢的那颗（单颗近似）</td><td>13.5、13.6</td></tr><tr><td>⑤ 动刀：先藏，再缩，再少搬</td><td>活一样多，先看通信排在哪；省了计算，先看它原来盖着的通信</td><td>屏障 −6.9%</td><td>第七、九节</td></tr><tr><td>⑥ 换了条件就重测</td><td>看编出来的程序，不看名字；升级先普查</td><td>5 条开关是空操作</td><td>第八节</td></tr><tr><td>⑦ 过准入，再回去记账</td><td>比前后先查同一份程序复跑一不一样；有竞争的配置不当候选</td><td>转置开关 12 次 1 次分叉，先停下</td><td>第十节、13.4</td></tr></tbody></table>
+  <details class="figsrc"><summary>出处与口径</summary><p>本课归纳：同作业尺子 0.002 秒是短文、半层底座上量的，换数据、换机器要重量。</p></details>
+<details class="foldfig"><summary><b>在 GPU 上照做，哪几步要改</b></summary>
+  <p>第 ①③④ 步在 GPU 上原样能用（NCCL 的耗时里同样含等对端；GPU 上 ③ 之前还要先看主机侧 kernel 之间有没有发射空隙，TPU 整步一份程序没有这种空隙，主机侧喂数仍要看）；第 ② 步的下限在 GPU 上不能直接取 max：GPU 上通信占 SM，叠着跑计算会变慢；第 ⑤ 步「先藏」在 GPU 上通常要分 SM 给通信，耗时估计那一行只对 XLA 这类静态调度成立；第 ⑥ 步在 eager 下退一步做：两份 profile 的 kernel 名单做 diff，torch.compile 和 JAX 跑 GPU 都能导出生成的程序；第 ⑦ 步在 GPU 上要先开确定性模式（较新版本的 Megatron 用 <code>--deterministic-mode</code>，没手动设时会补上固定的 NCCL 算法、cuBLAS 工作区和 TE 的非确定算法开关；只开 torch.use_deterministic_algorithms 不够）。这次最大的一刀是换专家切法（第三节），GPU 上第一天同样先扫一遍切法。</p>
+</details>
 <details class="foldfig"><summary><b>每一步怎么看、细则和本课的数</b></summary>
 
   <table class="t9 mini" id="tab-method-how"><caption>每一步怎么看</caption><thead><tr><th>步</th><th>怎么看</th></tr></thead><tbody><tr><td>①</td><td>一格跑 24 步，取第 12–21 步中位；同一个作业里放几格对照，取极差当尺子（第二节）；比切法之前先换成跟切分无关的随机初值，第 0 步 loss 对上了再比（10.2、14.7）</td></tr><tr><td>②</td><td>理想 ＝ 有效分子 ÷ 峰值；下限 ＝ max（主核计算合计，小核 0 忙时，小核 1 忙时），小核的活离不开所在层段时逐段取最大再求和（13.1）</td></tr><tr><td>③</td><td>每台主机都录 profile；在 trace viewer 里找主核那行停在 <code>*-done</code> 上的段，按名字找到同名的 <code>*-start</code> 和它所在的小核车道（1.3、13.5）</td></tr><tr><td>④</td><td>主核时间按叶子算子的自身时间分进「在算／在等／空闲」（1.4）；等最慢那颗 ＝ 这次集合通信的执行时间 − 同形状最短一次（13.5）；每条通信算实收字节 ÷ 耗时，去比链路规格（6.1）</td></tr><tr><td>⑤</td><td>三个词：<b>藏</b>＝字节不变，改排法让主核不等（屏障、分车道）；<b>缩</b>＝字节不变，让通信本身跑快（时间不随字节涨，就查活分得匀不匀、是不是卡在「发」）；<b>少搬</b>＝减字节，先去白搬，再考虑改精度（6.2 梯度改 BF16）。藏没藏住，在优化后的 HLO 里数每对 start／done 之间夹了几条计算（7.1 的 801 → 1261）</td></tr><tr><td>⑥</td><td>导出优化后的 HLO，去掉源码位置串再 diff；只差源码位置的开关就是空操作（第八节）</td></tr><tr><td>⑦</td><td>同一份产物复跑，逐位比每步 loss 和梯度范数；换开关才分叉，就逐叶算按位指纹定位到叶子（14.7）；舍入增删数优化后 HLO 里 FP32→BF16 的舍入（9.6 的 5485 → 5119）</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>本课归纳：每一行的操作都在括号里那一节做过一遍。</p></details>
 
-  <table class="t9 mini" id="tab-method-more"><caption>七步的细则</caption><thead><tr><th>步</th><th>办法</th><th>本课的数</th><th>在哪讲</th></tr></thead><tbody><tr><td>①</td><td>先把参照搬到你的条件下再比；接过别人的配置，逐键比、看产物里生效没有；比切法先对第 0 步 loss</td><td>同条件下本讲模型反而快 6.4%；1430 个键三处没生效，改一处 −5.3%</td><td>第四节、14.3、14.7</td></tr><tr><td>④</td><td>省下的折算到一步：只有关键路径上的那一截兑现</td><td>两颗小核合计省 756 毫秒，落到一步只有 200</td><td>13.2</td></tr><tr><td>⑤</td><td>再缩：量带宽锚点和利用率，时间不随工作量变是活分得不匀，跟行宽无关是卡在「发」；缩不了再少搬，先查白搬</td><td>搬运核按带宽约 0.2 毫秒、实测 1.4，改发搬运 −10.8%；优化器每块少搬五分之三 −6.3%</td><td>第九节、13.2、13.3、14.2</td></tr><tr><td>⑤</td><td>短核的耗时估计：不报，或照实报再用门槛挡住；写核排先后用真实依赖</td><td>不报 −3.8%；屏障被化简、暂存 4 → 8 份</td><td>9.5、第十二节</td></tr><tr><td>⑥</td><td>换数据、换配置、换模型，刀重新排名；当前不生效的开关也重判</td><td>同一个调度变换，FP32 梯度上快、BF16 上慢 0.68 秒；同一种小核分法，主线有效、Hy4 flash 上慢 2.1%</td><td>第九节、14.3</td></tr><tr><td>⑥</td><td>单测快了，放进整层、整模型再量</td><td>单测快约 1.3 倍的核，整层代理里反而慢 8.7 毫秒</td><td>第十一节</td></tr><tr><td>⑦</td><td>性能开关会改程序结构，可能翻出潜伏的正确性问题；异步写要等写完</td><td>关掉小标量进 SMEM 代价在 ±0.1% 以内；写栅栏只多 0.1%</td><td>13.7、第十二节</td></tr><tr><td>⑦</td><td>叠好以后再验一遍；上了一刀，回到第 ④ 步重新记账；换开关就不逐位，先复跑、再逐叶</td><td>性能改动 300 步只差 −1.7e-6；133 个梯度叶子只有一个不同</td><td>第十节、13.2、14.7</td></tr></tbody></table>
+  <table class="t9 mini" id="tab-method-more"><caption>七步的细则</caption><thead><tr><th>步</th><th>办法</th><th>本课的数</th><th>在哪讲</th></tr></thead><tbody><tr><td>①</td><td>（上表这一步的其余读数）</td><td>有效口径只有静态的一半出头</td><td>第二节</td></tr><tr><td>①</td><td>先把参照搬到你的条件下再比；接过别人的配置，逐键比、看产物里生效没有；比切法先对第 0 步 loss</td><td>同条件下本讲模型反而快 6.4%；1430 个键三处没生效，改一处 −5.3%</td><td>第四节、14.3、14.7</td></tr><tr><td>②</td><td>（上表这一步的其余读数）</td><td>冲 3 倍，按车道的下限 5.04 秒（最轻那颗上算的）只剩 60 毫秒余量</td><td>13.1</td></tr><tr><td>③</td><td>（上表这一步的其余读数）</td><td>rank 0 只有均值的 0.74–0.81</td><td>13.5</td></tr><tr><td>④</td><td>（上表这一步的其余读数）</td><td>收集实测 4.01、理论 3.6–4.0 毫秒</td><td>13.6</td></tr><tr><td>④</td><td>省下的折算到一步：只有关键路径上的那一截兑现</td><td>两颗小核合计省 756 毫秒，落到一步只有 200</td><td>13.2</td></tr><tr><td>⑤</td><td>（上表这一步的其余读数）</td><td>少算 190 毫秒反而慢 7.8%</td><td>第九节</td></tr><tr><td>⑤</td><td>再缩：量带宽锚点和利用率，时间不随工作量变是活分得不匀，跟行宽无关是卡在「发」；缩不了再少搬，先查白搬</td><td>搬运核按带宽约 0.2 毫秒、实测 1.4，改发搬运 −10.8%；优化器每块少搬五分之三 −6.3%</td><td>第九节、13.2、13.3、14.2</td></tr><tr><td>⑤</td><td>短核的耗时估计：不报，或照实报再用门槛挡住；写核排先后用真实依赖</td><td>不报 −3.8%；屏障被化简、暂存 4 → 8 份</td><td>9.5、第十二节</td></tr><tr><td>⑥</td><td>（上表这一步的其余读数）</td><td>热循环长五倍</td><td>第八节</td></tr><tr><td>⑥</td><td>换数据、换配置、换模型，刀重新排名；当前不生效的开关也重判</td><td>同一个调度变换，FP32 梯度上快、BF16 上慢 0.68 秒；同一种小核分法，主线有效、Hy4 flash 上慢 2.1%</td><td>第九节、14.3</td></tr><tr><td>⑥</td><td>单测快了，放进整层、整模型再量</td><td>单测快约 1.3 倍的核，整层代理里反而慢 8.7 毫秒</td><td>第十一节</td></tr><tr><td>⑦</td><td>性能开关会改程序结构，可能翻出潜伏的正确性问题；异步写要等写完</td><td>关掉小标量进 SMEM 代价在 ±0.1% 以内；写栅栏只多 0.1%</td><td>13.7、第十二节</td></tr><tr><td>⑦</td><td>叠好以后再验一遍；上了一刀，回到第 ④ 步重新记账；换开关就不逐位，先复跑、再逐叶</td><td>性能改动 300 步只差 −1.7e-6；133 个梯度叶子只有一个不同</td><td>第十节、13.2、14.7</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>本课归纳。</p></details>
 
 </details>
 <details class="foldfig"><summary><b>操作上用什么：几样公开工具</b></summary>
-  <p>操作细节见专题七第四、六节。<b>抓 profile</b>：JAX 的 <code>jax.profiler</code>（<code>start_trace</code>／<code>stop_trace</code>）录几步；多台主机时每台各录各的，默认只上传第一台（专题七第六节）。<b>读 profile</b>：XProf（TensorBoard 的 profile 插件）里 trace viewer 看主核、小核每条车道谁在等谁，op profile 看算子耗时。<b>导出编完的程序</b>：<code>XLA_FLAGS=--xla_dump_to=目录 --xla_dump_hlo_as_text</code>，两份程序逐行比、数某类指令（第八节）。<b>有效分子</b>：照第二节的口径自己写一个按层数矩阵乘的小脚本（训练按前向 × 3，扣跨文档注意力和填充）。<b>尺子</b>：同一份程序在同一个作业里连跑几格，取极差（第二节）。<b>GPU 上对应</b>：每个 rank 都用 nsys 或 torch.profiler 录；HTA 拆空闲与通信，对 ③④（它默认只算 rank 0，见 13.5）；链路锚点用 nccl-tests 的 busbw（all-gather、reduce-scatter 的每设备实收字节 ÷ 耗时就是它，不是 algbw）。</p>
+  <p>操作细节见专题七第四、六节。<b>抓 profile</b>：JAX 的 <code>jax.profiler</code>（<code>start_trace</code>／<code>stop_trace</code>）录几步；多台主机时每台各录各的，默认只上传第一台（专题七第六节）。<b>读 profile</b>：XProf（TensorBoard 的 profile 插件）里 trace viewer 看主核、小核每条车道谁在等谁，op profile 看算子耗时。<b>导出编完的程序</b>：<code>XLA_FLAGS=--xla_dump_to=目录 --xla_dump_hlo_as_text</code>，两份程序逐行比、数某类指令（第八节）。<b>有效分子</b>：照第二节的口径自己写一个按层数矩阵乘的小脚本（训练按前向 × 3，扣跨文档注意力和填充）。<b>尺子</b>：同一份程序在同一个作业里连跑几格，取极差（第二节）。<b>GPU 上对应</b>：每个 rank 都用 nsys 或 torch.profiler 录；HTA 拆空闲与通信，对 ③④（拆空闲时间那项默认只算 rank 0，见 13.5）；链路锚点用 nccl-tests 的 busbw（all-gather、reduce-scatter 的每设备实收字节 ÷ 耗时就是它，不是 algbw）。</p>
 </details>
 
   <p><b>账也告诉你何时停手。</b>省下的够不着关键路径，别再抠那颗核（第五节）；资源下限贴着目标，光藏通信不够，要换做法（13.1）；调度只剩 1–2% 可挪，就改结构（12.3）。</p>

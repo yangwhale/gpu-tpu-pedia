@@ -16,7 +16,7 @@ Fig.BAND_KEEP_LINES = 0   # 图上落点带只留一行粗体结论，其余进�
 import topic08b_numbers as N
 
 W = 1400
-KCOL = {"egrad": GR, "ew": OR, "tok": PU, "dense": CY, "small": GY2}
+KCOL = {"egrad": GR, "ew": OR, "tok": GY2, "dense": GY2, "small": GY2}   # D39：token 收发、稠密层收集、小集合并成一个灰色「其它通信」
 KNAME = {"egrad": "专家梯度 reduce-scatter", "ew": "专家权重 all-gather", "tok": "token 收发",
          "dense": "稠密层权重 all-gather", "small": "小集合、数据重排"}
 
@@ -110,9 +110,8 @@ def fig_lanes():
                "主核在第 6.1 毫秒就走到它的完成点，于是停下来等了 10.1 毫秒。之后主核又等了专家权重 all-gather、token 收发和另一条专家梯度 reduce-scatter，"
                "这一层一共等了 27.7 毫秒，在算 51.9 毫秒。小核 1 这一层忙约 49 毫秒，小核 0 只忙约 8 毫秒。")
     y0 = f.header("一层反向，主核和两颗小核：主核在等，可小工并没有忙不过来",
-                  "横轴 ＝ 时间（毫秒）；主核行：红 ＝ 停着等，上沿细条 ＝ 等哪类通信，红段右端 ＝ 通信刚做完；黑竖线 ＝ 完成点（主核到这里必须等那条通信做完），只标第一段",
-                  [(BL, "主核在算"), (RD, "主核在等"), (GR, "专家梯度 reduce-scatter"), (OR, "专家权重 all-gather"), (PU, "token 收发"),
-                   (CY, "稠密层权重 all-gather"), (GY2, "小集合、数据重排")])
+                  "主核行浅蓝 ＝ 在算，红段上沿细条 ＝ 在等哪条通信；黑竖线 ＝ 完成点",
+                  [(RD, "主核停着等"), (GR, "专家梯度 reduce-scatter"), (OR, "专家权重 all-gather"), (GY2, "其它通信（token 收发、稠密层收集、小集合）")])
     PH = 350
     py = f.panel(0, y0, W, PH, "反向某一层，%.1f 毫秒（实测）" % N.LAYER_MS, BL)
     X0, XW = 150, 1200
