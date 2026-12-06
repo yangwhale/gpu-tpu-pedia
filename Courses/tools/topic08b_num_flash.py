@@ -214,7 +214,7 @@ assert all(abs((it[1] - it[3]) - (it[2] - it[4])) < 6 for it in BAL_ITEMS[:3])  
 BAL_EXP_WAIT = (247.2, 217.2)                 # 专家权重收集的等待：均衡后只少 30，基本不变
 assert BAL_ITEMS[3][2:5:2] == BAL_EXP_WAIT and round(BAL_EXP_WAIT[0] - BAL_EXP_WAIT[1]) == 30
 assert round(BAL_ITEMS[3][1] - BAL_ITEMS[3][3] - 30) == 25           # 专家那项少 55 里，计算只少 25
-BAL_SWA_WAIT = (119.8, 13.2)                  # 滑窗等待：回扣 14.5「字节少 57 倍、等待不降反升」
+BAL_SWA_WAIT = (119.8, 13.2)                  # 滑窗等待：回扣 14.5「字节少 57 倍、交换耗时不降反升」
 BAL_PEAK_GIB = 85.76
 BAL_REAL_S = (2.90, 3.09)                     # 真实权重下（推断）：真实最大负载比按 1.2–1.5 估
 BAL_REAL_PCT = (5, 11)                        # 比随机权重的 3.24 快约 5–11%（推断）

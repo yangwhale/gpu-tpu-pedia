@@ -9,7 +9,7 @@ fig8b-flash-dma      回答：排序两个核慢在哪？—— 卡在一行一�
                      收益一半是核自己，一半是同时在跑的集合通信变快（推断机理）。
 fig8b-flash-3d       回答：3D 布局为什么编不过、零拷贝怎么修？—— 每 token 12 行不是 8 的倍数；块按 16 行声明、多出 4 行落在数组外。
 fig8b-flash-rows     回答：派发字节一样，flash 为什么还慢？—— 行多 4 倍；激活缓冲 3 倍；按行的固定开销随行数涨。
-fig8b-flash-eaten    回答：省下的计算为什么没全变成步时？—— 下一个同步点把一截等了回去；边界交换字节少 57 倍、等待不降反升。
+fig8b-flash-eaten    回答：省下的计算为什么没全变成步时？—— 下一个同步点把一截等了回去；边界交换字节少 57 倍、交换耗时不降反升。
 fig8b-flash-bitwise  回答：数对不上时先问什么？—— 三个问题，三个例子。
 fig8b-flash-balance  回答：账上的「等通信」是通信慢，还是在等最慢的分片？—— 人造完全均衡路由（诊断）同一步 3231.6 → 2785.1 毫秒，
                      少的 447 里 422 是等待，三个同步点各少约 110；专家权重收集的等待 247 → 217 基本没动。
@@ -51,8 +51,8 @@ def fig_curve():
     assert abs(m3d - 17.03) < 0.01, m3d          # 746.46 ÷ 3.796 ÷ 1155
     rows = [
         # (左标签, 秒, 颜色, 右标签, 粗体)
-        ("起点（一步 8 个微批，折成每微批）", N.START_GA8, GY2, "%.2f 秒 · 有效 %.2f%%" % (N.START_GA8, N.mfu(N.START_GA8)), True),
-        ("QK-Clip 统计挪进注意力核", N.QKCLIP, GY2, "%.3f 秒 · %.2f%% · 对一步一微批的 %.3f 同作业 −%.0f%%" % (N.QKCLIP, N.mfu(N.QKCLIP), N.START, pct(N.START, N.QKCLIP)), False),
+        ("起点（一步 8 个微批，折成每微批）", N.START_GA8, GY2, "%.2f 秒 · 有效 %.2f%% · 同作业一步一微批 %.3f" % (N.START_GA8, N.mfu(N.START_GA8), N.START), True),
+        ("QK-Clip 统计挪进注意力核", N.QKCLIP, GY2, "%.3f 秒 · %.2f%% · 对 %.3f −%.0f%%" % (N.QKCLIP, N.mfu(N.QKCLIP), N.START, pct(N.START, N.QKCLIP)), False),
         ("缓冲 4 倍 ＋ 整步回放", N.BUF4, OR, "%.3f 秒 · 变慢，为了一个 token 都不丢" % N.BUF4, False),
         ("重排切法、照搬主线专家路径", N.PORT, GY2, "%.3f 秒 · %.2f%%" % (N.PORT, N.mfu(N.PORT)), False),
         None,                                     # 衔接带
@@ -407,8 +407,8 @@ def fig_rows():
     RU2 = 9.0                            # R 行 → 9 px
     wk2 = 240.0 / 4096                   # 横向：4096 → 240 px
     yb2 = py2 + 40 + 196
-    for (x, rows, width, col, tcol, lab) in ((150, 4, 4096, BL, BL, "主线：每行 4096 × 4R 行"),
-                                            (560, 16, 3072, OR, "#b06000", "flash：每行 3072 × 16R 行")):
+    for (x, rows, width, col, tcol, lab) in ((150, 4, 4096, BL, BL, "主线：每行 4096（门＋上投影）× 4R 行"),
+                                            (560, 16, 3072, OR, "#b06000", "flash：每行 3072（门＋上投影）× 16R 行")):
         w_, h_ = width * wk2, rows * RU2
         f.box(x, yb2 - h_, w_, h_, LINE2, LGY, 3)
         f.box(x, yb2 - h_, w_, h_ / 4.0, col, col, 3)
@@ -448,8 +448,8 @@ def fig_eaten():
     f = Fig(W, "左：两处改动「省下的计算」和「步时实际少的」成对横条：滑窗带状核加边界只发 KV 潜变量，省 204 毫秒、步时少 168；路由排序换打包键，省 87、少 67；"
                "右：边界交换只发 KV 潜变量，每 token 32,768 个值变 576 个，少 57 倍，交换的耗时却从 44.7 毫秒变成 70（单开）和 61 毫秒（两项一起），不降反升。")
     y0 = f.header("省下的计算，常被下一个同步点等回去一截",
-                  "左：省下的计算 vs profile 中位步少的（毫秒）；右：边界交换搬的字节和等的时间",
-                  [(GR, "省下的计算"), (BL, "步时少的（profile）"), (LRD, "等待（被等回去的）"), (GY2, "搬的值")])
+                  "左：省下的计算 vs profile 中位步少的（毫秒）；右：边界交换搬的字节和交换耗时",
+                  [(GR, "省下的计算"), (BL, "步时少的（profile）"), (LRD, "等待（被等回去的）"), (GY2, "搬的值"), (LOR, "交换耗时")])
     PH = 320                     # D39：第三行（激活）和右下反例挪进出处，图只留两行加右栏
     py = f.panel(0, y0, 760, PH, "省下的 vs 实际少的", GR)
     X0, SC = 230, 1.6
@@ -477,10 +477,10 @@ def fig_eaten():
     f.t(bx - 12, py_r + 132, "交换耗时", INK, True, 14, "end")
     for i, (lab, v) in enumerate((("改前", w0), ("单开", w1), ("两项一起", w2))):
         yy = py_r + 114 + i * 30
-        # 等待一律粉色；涨了的两根加红描边 ＋ ↑，不换填充色（R23 图审）
-        f.box(bx, yy, v * ws, 22, LRD, RD if i else LRD, 3, sw=1.8 if i else 1)
+        # 交换耗时用浅橙，不跟左栏「被等回去的」粉色混（R43 图审）；涨了的两根加橙描边 ＋ ↑
+        f.box(bx, yy, v * ws, 22, LOR, OR if i else LOR, 3, sw=1.8 if i else 1)
         f.t(bx + v * ws + 8, yy + 16, "%s %s 毫秒%s" % (lab, ("%.1f" % v).rstrip("0").rstrip("."), " ↑" if i else ""), INK if i else GY, i > 0, 13.5)
-    f.t(xr + 20, py_r + 230, "等待不降反升：时间从完成端挪到了发起端", RD, True, 15)
+    f.t(xr + 20, py_r + 230, "交换耗时不降反升：时间从完成端挪到了发起端", RD, True, 15)
     f.t(xr + 20, py_r + 256, "等的是对端走到同一个点，不是带宽", GY, False, 14)
     f.t(xr + 20, py_r + 280, "（单机上同样的交换每层只露 0.25 毫秒）", GY, False, 13.5)
     f._pan = None
@@ -612,7 +612,7 @@ def fig_balance():
     segs = [(nm, a, aw, b, bw) for nm, a, aw, b, bw in N.BAL_ITEMS] + [("其余", N.BAL_REST[0], N.BAL_REST_WAIT[0], N.BAL_REST[1], N.BAL_REST_WAIT[1])]
     assert abs(sum(s[1] for s in segs) - t0) < 0.05 and abs(sum(s[3] for s in segs) - t1) < 0.05
     assert abs(sum(s[2] for s in segs) - w0) < 0.05 and abs(sum(s[4] for s in segs) - w1) < 0.05
-    names = ("派发", "norm", "滑窗交换", "MoE 专家", "FSDP", "其余")
+    names = ("派发", "norm 规约", "滑窗交换", "MoE 专家", "FSDP", "其余")
     # 配色（R23 图审）：「等」一律粉色斜纹（跟 keys／eaten 的粉＝等通信同一套）；「算」才用分项色。
     # 派发＝fig-lanes 的「token 收发」，同用紫（R33）；橙在 lanes 是专家权重 all-gather，这里不用。
     # norm 用深灰蓝，跟「其余」的浅灰分开（R33）；FSDP 整项是等、分项色只出现在名字上。
@@ -673,7 +673,7 @@ def fig_balance():
     yk = yb + BH + 8
     s0, s1 = bots[0][0], bots[2][1]
     f.path([(s0, yk), (s0, yk + 6), (s1, yk + 6), (s1, yk)], RD, 1.4, arrow=False)
-    f.t(s0, yk + 28, "派发 −%d · norm −%d · 滑窗 −%d" % N.BAL_SYNC_DROP, RD, True, 14.5)
+    f.t(s0, yk + 28, "派发 −%d · norm 规约 −%d · 滑窗 −%d" % N.BAL_SYNC_DROP, RD, True, 14.5)
     f.t(s0, yk + 50, "三个同步点几乎全是等待", RD, True, 14.5)
     ew0 = bots[3][1] - N.BAL_EXP_WAIT[1] * SC
     ew1 = bots[3][1]

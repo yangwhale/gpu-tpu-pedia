@@ -76,7 +76,7 @@ def fig_curve():
         f.t(bx, BOT - 26, top_lab, GY, True, 13, "middle")
         f.t(bx, BOT - 8, bot_lab, GY, size=12, anchor="middle")
         tp = [r for r in st if r[0] == prev][0][2]
-        f.line(SX[prev] + HW, Y(tp), bx, Y(t_new), GY2, 1.3, dash="4 3", arrow=False)
+        f.line(SX[prev] + HW + (20 if prev == 12 else 0), Y(tp), bx, Y(t_new), GY2, 1.3, dash="4 3", arrow=False)   # D43：站 12 那条起点右挪，别穿过「−7.3%」
         f.box(bx - 5, Y(t_new) - 5, 10, 10, "#fff", GY2, 5, sw=1.5)
         f.t(bx, Y(t_new) - 12, "%.3f" % t_new, GY, size=11.5, anchor="middle")
         f.t(bx, BOT - 46, "不是变慢", INK, True, 13, "middle")

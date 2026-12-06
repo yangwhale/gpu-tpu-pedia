@@ -255,7 +255,7 @@ details.fold summary{cursor:pointer;color:var(--gray)}
 <rect x="572.1067415730338" y="196" width="62.078651685393254" height="408" rx="4" fill="#f1f3f4" stroke="#f1f3f4" stroke-width="1.0"/>
 <text class="svgsm" x="603" y="572" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">换底座</tspan></text>
 <text class="svgsm" x="603" y="590" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">20 层→半层</text>
-<line x1="540.3370786516854" y1="543.158304196513" x2="603.1460674157304" y2="397.93818111047227" stroke="#80868b" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="4 3"/>
+<line x1="560.3370786516854" y1="543.158304196513" x2="603.1460674157304" y2="397.93818111047227" stroke="#80868b" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="4 3"/>
 <rect x="598.1460674157304" y="392.93818111047227" width="10" height="10" rx="5" fill="#fff" stroke="#80868b" stroke-width="1.5"/>
 <text class="svgsm" x="603" y="385" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.476</text>
 <text class="svgsm" x="603" y="552" fill="#202124" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums"><tspan font-weight="700">不是变慢</tspan></text>
@@ -1003,7 +1003,7 @@ details.fold summary{cursor:pointer;color:var(--gray)}
 
 <div class="warn"><span class="k">⚠️ 这一节最容易跑偏的地方</span>
 ⛔ <b>不说「调度器有 bug」</b>：提前做在大多数程序里是对的；这里是显存余量紧时，提前做反而挤掉了重叠。<br>
-❓ 台下可能问：「另外两样调度改动是什么？」—— 答：一样是把一个中间结果存下来、反向不再重算，主核少算一百一十六、少等一百三十六毫秒，可专家权重那条链一毫秒没短，一步只快一百九十一毫秒，百分之三点六；另一样是把优化器那批 all-to-all 交给小工，师傅还得等它一百八十七毫秒，小工跑它要三百六十一，一步只少六十四毫秒。另外，限制同时在飞的通信条数，括号被压短，反而慢百分之三点六（课件 §7.2 末尾）。<br>
+❓ 台下可能问：「另外两样调度改动是什么？」—— 答：一样是把一个中间结果存下来、反向不再重算，主核少算一百一十六、少等一百三十六毫秒，可专家权重那条链一毫秒没短，一步只快一百九十一毫秒，百分之三点六；另一样是把优化器那批 all-to-all 交给小工，师傅还得等它一百八十七毫秒，小工跑它要三百六十一，一步只少六十四毫秒。另外，限制同时在飞的通信条数，括号被压短，反而慢百分之三点六（课件 §7.2 折叠小表）。<br>
 ❓ 台下可能问：「融合核在别的配置上也慢吗？」—— 答：同一颗核在 20 层底座上是误差内，在这里慢百分之二；换了条件，结论就要重测。<br>
 ❓ 台下可能问：「对照是同一个作业吗？」—— 答：不是，对照来自另一个作业的同配置；两份 profile 的前向循环一样长，说明两次分配的硬件速度一样，可以比。<br>
 ❓ 台下可能问：「为什么说调度器不敢拉长通信？」—— 答：推断。拉长一条异步通信，要在更长时间里扛住它的输出缓冲；我们只核了两头：余量少了六 GiB、括号变短了，没读调度器的源码。<br>
@@ -1539,7 +1539,7 @@ details.fold summary{cursor:pointer;color:var(--gray)}
 
 <p><b>▍四　字节少了，等待反升；行多了，开销跟着涨</b></p>
 
-<p class="board"><b>🖥 屏幕</b>：先别滚图，还停在 §14.4 那张「每个 token 12 行」（<code>fig-flash-3d</code>）；<b>问完、有人报数之前别往下滚（下一小节标题「边界字节少了 57 倍，等待不降反升」就是答案）</b>。</p>
+<p class="board"><b>🖥 屏幕</b>：先别滚图，还停在 §14.4 那张「每个 token 12 行」（<code>fig-flash-3d</code>）；<b>问完、有人报数之前别往下滚（下一小节标题「边界字节少了 57 倍，交换耗时不降反升」就是答案）</b>。</p>
 
 <p class="say">「这个模型四十二层里三十层是滑窗注意力，只看前五百一十二个 token。原来的核 q 块一千零二十四、窗口只有五百一十二，实际算的是有效的三倍，所以重写成只算那条带的带状核。」</p>
 
