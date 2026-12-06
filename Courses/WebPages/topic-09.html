@@ -2228,7 +2228,6 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p class="bridge">多花的里有一项不怪核，怪数据：长文档让最忙的设备多算了很多块。那把长文档滤掉，注意力省下来，步时能快多少？</p>
 </div></section>
 <section id="s五"><div class="wrap"><div class="stn"><span class="badge">第 五 节</span><h2>找关键路径：该省 578 毫秒，只快 148 毫秒</h2></div>
-  <p>第二段四站：站 13 在本节；站 14、16 在第六节；站 15 在第七节。</p>
   <details class="foldfig"><summary><b>这一段出现的几个「对照」各是哪一格</b>：5.476、5.448、5.311、5.300</summary>
   <p>5.476 秒：衔接①，同一份推荐配置放到半层底座的第一次读数。5.448 → 5.300 秒：站 13 自己那个作业里，滤长文档前后的对照和改后（本节自己的同作业对照）。5.311 秒：另一个作业重跑滤完以后那份配置，第一节的解剖样本、第七节屏障的对照都用它（跟 5.300 差在跨作业尺子以内）。比收益时一律用同一个作业里的那一对。</p>
   <p>站 13–16 的读数出自作者私有编年史总表；中间穿插的单项读数（例如 7.1 屏障单独 −6.9%、6.4 限 2 条在飞＋分两颗小核 −3.1%）是旁证，不是站。</p>
@@ -2873,7 +2872,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </div></section>
 <section id="s八"><div class="wrap"><div class="stn"><span class="badge">第 八 节</span><h2>编译器和运行库会变</h2></div>
   <p class="station">旁线 · 不是一站：一路上换版本、复现参照时撞到的；讲完回到编年史的站 17</p>
-  <p class="lead">前面每一刀都默认一件事：同一份代码，编出来的程序是固定的。</p>
+  <p class="lead">前面每一刀都默认一件事：同一份代码，编出来的程序是固定的。其实未必。</p>
 
   <h3 id="s8-1">8.1　同一份配方，只换软件镜像，慢 12.7%</h3>
   <p>复现一份参照配方（不是本讲的模型）时，配方、代码、开关一个不动：一步从 1.346 秒变成 1.517 秒，慢 12.7%。差在小核上的一个 kernel，每次慢到原来的三倍多。单独拿出来新旧各离线编一次：</p>
@@ -3999,11 +3998,11 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <details class="foldfig"><summary><b>考考自己</b>：一个模型的解码器用 scan 写了，层数从 39 翻到 78，编译时间却变成原来的 2.4 倍。先查哪里？</summary><p>数优化前程序的指令数，按 Python 调用栈归类，找循环外最大的那一段程序里是谁被展开了。这一讲是视觉塔逐层写和优化器逐叶展开：视觉塔每多一层，优化器就多一整套代码。改成 scan、批量以后，128 片和半层编得一样快。</p></details>
 
   <h3 id="s9-7">9.7　换成 FP32 梯度：变换挑配置，旧开关会醒</h3>
-  <p class="station">定稿之后 · 应要求把保留的三处 BF16 梯度改回 FP32 · 半层底座、长图文，同作业 24 步</p>
+  <p class="station">定稿之后 · 把保留的三处 BF16 梯度改回 FP32 · 半层底座、长图文，同作业 24 步</p>
   <p>一步 3.865 → 4.644 秒，多出的几乎全是反向里等通信（规约字节翻倍）。3.865 是页首之后又一版推荐配置。</p>
   <p>加一个调度之后改写程序的重叠变换（把通信的发起前移、完成点后移），4.354 秒；再把专家梯度规约钉到小核 0，4.223 秒、有效 MFU 24.05%。</p>
 <figure class="fbox fwide" id="fig-fp32g"><svg viewBox="0 0 1400 556" width="100%" role="img" aria-label="左边四根横条：BF16 梯度、页首之后又一版（3.865 秒）；三处梯度改回 FP32，4.644 秒；加调度后的重叠变换，4.354 秒；再把专家梯度规约改钉到小核 0，4.223 秒，有效 MFU 24.05%，对只改三处那格逐位相同。右边：BF16 配置上单加这个变换，3.866 变 4.541 秒，反而慢 0.68 秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
-<text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">应要求改成 FP32 梯度：同一个调度变换，这边救回 0.29 秒，那边多花 0.68 秒</text>
+<text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">改成 FP32 梯度以后：同一个调度变换，这边救回 0.29 秒，那边多花 0.68 秒</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 一步（秒），从 0 起画，左右同一把尺子；左边一行一步、逐行叠加；右边是同一个变换单加在 BF16 配置上</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">BF16 梯度</text>
