@@ -891,7 +891,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="chips">
     <span class="chip">前置 <b>专题二</b>（TensorCore、SparseCore，本讲叫主核、小核）、<b>专题五</b>（FSDP、all-gather）、<b>专题七</b>（MFU、读一条通信）、<b>专题八</b>（尺子）</span>
     <span class="chip">口径 <b>截至 2026-12-06</b></span>
-    <span class="chip">⏱ <b>一次课，主线约 120 分钟</b>（台词加切图约 109 分钟，其余是互动、动画静放和临场）</span>
+    <span class="chip">⏱ <b>一次课，主线约 120 分钟</b>（台词加切图约 110 分钟，其余是互动、动画静放和临场）</span>
   </div>
   <p class="author">课程作者　<b>Chris Yang</b><span class="sep">·</span>Google Cloud
     AI Infra 架构师</p>
@@ -3760,7 +3760,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>同一条规则：只改估计、不动门槛，原来不报耗时的 token 搬运核补上估计以后也被选作搭档，收集的搭档前移到搬运核和小的矩阵乘上（编译产物里读得到），括号被排短。</p>
 </details>
 
-  <p><b>最后是正路。</b>所有核照实报耗时，门槛（报的耗时低于它的核，不会被选作搭档）提到 3 毫秒：专家权重收集（64 片上）没有搭档，完成点贴着用数据的矩阵乘。</p>
+  <p><b>最后是正路。</b>所有核照实报耗时，门槛（报的耗时低于它的核，不会被选作搭档）提到 3 毫秒：专家权重收集（64 片上）没有搭档，完成点贴着用数据的矩阵乘；小核收集的延迟估计乘 0.32。</p>
   <p>融合核照实报也只有零点几毫秒，进不了候选，「不报」就不需要了。门槛从默认扫到 10 毫秒：</p>
 <details class="foldfig"><summary><b>延迟估计为什么乘 0.32</b></summary>
   <p>小核收集的延迟估计乘 0.32。调度器估 16.2 毫秒，物理上乘 0.5 得 8.1、对上实测约 8.2；0.32 是判据扫出来更好的值：比物理值还小，等于把收集估得更短，开始点就放得更晚，同一时间挤在小核车道上的通信变少。9.3 那次往大调只救回约六分之一，是因为那时门槛默认、融合核在当搭档；这里门槛 3 ms、收集没有搭档，调小让发起放晚、少挤车道（推断）。同一颗小核里的排队，编译器是按串行队列排的（从调度导出看）；没对上的更可能是同时占两颗小核的集合通信，它们的排队没被算准（推断）。这里的 16.2 是调度器的估计，跟每层图里专家梯度规约的 16.2 毫秒无关。</p>
@@ -7412,7 +7412,7 @@ def after(idx, dep):
   <p>顺着它查：同一条专家梯度规约，F 层每次 2.2 毫秒，S 层却分 6.5、8.5 毫秒两档，跟着回放挑选的层交替；再看负载：<b>profile 一直取的设备是上下文并行的 rank 0，16 个 rank 里稀疏注意力活最少的那颗</b>（均值的 0.74–0.81），最重的 rank 有 1.06–1.10。推断：这一块在关键路径上多半不是通信，而是重的那颗多做的活。</p>
   <p>在 rank 0 上挪开一处等待，等待就落到下一条全局集合通信上。<b>先查 profile 取的是哪一颗，关键路径在最重的那颗上。</b></p>
 <details class="foldfig"><summary><b>挪开一处等待，等待换个地方</b></summary>
-  <p>它顺手解释了几次「挪开一处等待，等待换个地方」：比如把一条专家梯度规约延后一层，步时反而 ＋61 毫秒。这条规约是每层第一条全局集合通信，替整层把 rank 之间的进度差等齐，像全班交卷，交得早的都在等最慢的那个；在 rank 0 上挪开它，等待就落到下一条上。<b>先查 profile 取的是哪一颗（开源的分析工具 HTA 算空闲时间也默认只算 rank 0），关键路径在最重的那颗上。</b></p>
+  <p>它顺手解释了几次「挪开一处等待，等待换个地方」：比如把一条专家梯度规约延后一层，步时反而 ＋61 毫秒。这条规约是每层第一条全局集合通信，替整层把 rank 之间的进度差等齐，像全班交卷，交得早的都在等最慢的那个；在 rank 0 上挪开它，等待就落到下一条上（规约延后一层，反而 ＋61 毫秒）。<b>先查 profile 取的是哪一颗（开源的分析工具 HTA 算空闲时间也默认只算 rank 0），关键路径在最重的那颗上。</b></p>
 </details>
 
 
@@ -8187,7 +8187,7 @@ def after(idx, dep):
 <text class="svglbl" x="20" y="649" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">只开 3D 分组矩阵乘：4.027 → 3.796 秒（−5.7%），和底座逐位</tspan></text>
 </svg><figcaption><b>12 行跨过 8 行格线；按 16 行声明，多出的 4 行不搬。</b><span class="capmore"><br><em>灰色补齐是显存里块本来就有的补齐。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：矩阵乘核里有一步布局变换，要把显存里的块看成平铺的 32 位二维数组；编译器只在每 token 行数是 8 的倍数（按块自身类型的行数算）时允许折叠。潜变量 1536 ＝ 12 × 128，12 不满足。最小复现里 bf16 每 token 24 行照样能编，所以界线按块自身类型算，不按 32 位视图的行数（报错里看到的「每 token 6 行」是 32 位视图下的现象）。改分块大小、转置权重都编不过，换 1024、2048 维就过。</p>
 <p>第一版（暂存拷贝）：能编过，但分组矩阵乘核 371 → 460 毫秒，另有约 27 毫秒布局拷贝。零拷贝版：块按 16 行声明，数组只有 12 行，块搬运只搬真实的 12 行；显存里 bf16 的 12 行本来就补成两个 8 行块。上卡同代码只开 3D 分组矩阵乘 4.027 → 3.796 秒，19 步 loss 与梯度范数和底座逐位（顺带从硬件上证实新的布局变换是对的）；派发也换 3D 那一项从第 0 步起不逐位、也不更快，没进基线。图里的 16 行声明画法是示意：灰色补齐表示显存里块的物理补齐，不是真的多存了数据。</p></details></figure>
-  <p>核编译器（Mosaic）换布局时要把每个 token 的行折成整块。先做最小复现：每个 token 的行数换成 24、40、56 都能编，<b>界线是 8，不是 16</b>。重跑程序能编过也不是反证：它不走排序那条路，输入本来就是二维的。修法是<b>把块直接按 16 行声明</b>，多出的 4 行落在数组外、不搬，字节不变：<b>只开三维矩阵乘 −5.7%，跟底座逐位</b>。</p>
+  <p>核编译器（Mosaic）换布局时要把每个 token 的行折成整块。先做最小复现：改分块大小没用；每个 token 的行数换成 24、40、56 都能编，<b>界线是 8，不是 16</b>。重跑程序能编过也不是反证：它不走排序那条路，输入本来就是二维的。修法是<b>把块直接按 16 行声明</b>，多出的 4 行落在数组外、不搬，字节不变：<b>只开三维矩阵乘 −5.7%，跟底座逐位</b>。</p>
   <p>同一段还收了一刀：存下路由专家的输出（多占 0.72 GiB），反向不再重跑到 token 合并规约那一段，<b>−3.1%</b>。</p>
 <details class="foldfig"><summary><b>报错里看到的「每 token 6 行」；第一版拷贝吃掉多少；三维派发为什么不开</b></summary>
   <p>最小复现里，改分块大小、转置权重都照样失败。</p>
@@ -8223,13 +8223,13 @@ def after(idx, dep):
 <text class="svgsm" x="564" y="188" fill="#0d652d" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">省 204</tspan></text>
 <rect x="230" y="202" width="268.8" height="24" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="498.8" y="202" width="57.6" height="24" rx="3" fill="#f6aea9" stroke="#f6aea9" stroke-width="1.0"/>
-<text class="svgsm" x="564" y="220" fill="#174ea6" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">少 168（等回去 36）</tspan></text>
+<text class="svgsm" x="564" y="220" fill="#174ea6" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">少 168（差 36）</tspan></text>
 <text class="svgsm" x="216" y="304" fill="#202124" text-anchor="end" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">路由排序换打包键</tspan></text>
 <rect x="230" y="278" width="139.20000000000002" height="24" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <text class="svgsm" x="377" y="296" fill="#0d652d" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">省 87</tspan></text>
 <rect x="230" y="310" width="107.2" height="24" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="337.2" y="310" width="32.0" height="24" rx="3" fill="#f6aea9" stroke="#f6aea9" stroke-width="1.0"/>
-<text class="svgsm" x="377" y="328" fill="#174ea6" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">少 67（等回去 20）</tspan></text>
+<text class="svgsm" x="377" y="328" fill="#174ea6" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">少 67（差 20）</tspan></text>
 <line x1="24" y1="372" x2="736" y2="372" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svgsm" x="24" y="398" fill="#202124" style="font-size:14.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">另一种拆法：激活只算有效行，只看同一项</tspan></text>
 <rect x="230" y="412" width="363.20000000000005" height="26" rx="3" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
@@ -8268,7 +8268,7 @@ def after(idx, dep):
 <rect x="0" y="522" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
 <rect x="2" y="522" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="549" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">每项都要同批实测，不能拿单项收益相加：调度一变，等待会挪走，也会被盖回去</tspan></text>
-</svg><figcaption><b>粉色那截是被等回去的；右边字节降到 1/57，等待不降反升。</b><span class="capmore"><br><em>每项各自同批实测，不能相加；「等对端进度」是推断。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（profile 拆账）：滑窗带状核＋边界只发潜变量，注意力计算省 204 毫秒，profile 步时只少 168（日志 −164），等待在专家和 norm 两个同步点多了约 120 毫秒；路由排序换打包键，排序项少 87 毫秒，中位步只少 67，稠密层权重收集的等待 54 → 95 毫秒；激活只算有效行，专家计算少 227 毫秒，同一项等待多 62，派发／norm／滑窗等待各多 20–43 毫秒。留一消融：存下合并规约的输出、只发潜变量、分块手调三项叠加后的贡献只剩单加时的约 0.7 倍。</p>
+</svg><figcaption><b>粉色那截是被等回去的；右边字节降到 1/57，等待不降反升。</b><span class="capmore"><br><em>每项各自同批实测，不能相加；「等对端进度」是推断。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（profile 拆账）：滑窗带状核＋边界只发潜变量，注意力计算省 204 毫秒，profile 步时只少 168（日志 −164），其他计算另少约 20、等待合计多约 56 毫秒（集中在专家和 norm 两个同步点），差的 36 是净值；路由排序换打包键，排序项少 87 毫秒，中位步只少 67，稠密层权重收集的等待 54 → 95 毫秒；激活只算有效行，专家计算少 227 毫秒，同一项等待多 62，派发／norm／滑窗等待各多 20–43 毫秒。留一消融：存下合并规约的输出、只发潜变量、分块手调三项叠加后的贡献只剩单加时的约 0.7 倍。</p>
 <p>边界交换：滑窗层是 MLA，K/V 都由 512 维潜变量上投影出来；原来跨分片交换展开后的 K/V（每 token 64 头 × 512 ＝ 32,768 个值），改成交换潜变量＋共享的位置分量（576 个值），32,768 ÷ 576 ≈ 57。交换耗时 44.7 → 70.2 ／ 61.1 毫秒（单开／两项一起）。「是各分片进度不齐」是推断；「不是带宽」有单机对照支撑（同样的交换单机每层只露 0.25 毫秒）。</p>
 <p>反例：搬运核那一刀，profile 两格差 0.54 秒，核自己省 0.28，集合通信变快多拿约 0.26（机理推断）；优化器专家在前叠加后的贡献是单加时的 1.2 倍。所以图里说「常常」，不说「每处」。</p></details></figure>
 <figure class="fbox fwide" id="anim-skew">
@@ -8622,7 +8622,7 @@ def after(idx, dep):
 </details>
 
 
-  <table class="t9 mini" id="tab-flash-map"><caption>这一夜用上的，前面哪一节讲过</caption><thead><tr><th>刀</th><th>规矩</th><th>前面在哪</th></tr></thead><tbody><tr><td>① 搬运核</td><td>固定开销跟行宽无关，贵在「发」</td><td>第十一节（搬比算贵）</td></tr><tr><td>② 优化器写法</td><td>看编出来的程序，不看配置</td><td>第八节</td></tr><tr><td>③ 三维布局</td><td>先做最小复现，钉住真正的界线</td><td>这一节新的</td></tr><tr><td>④ 存下合并输出</td><td>少重算一步</td><td>第九节</td></tr><tr><td>⑤ 滑窗</td><td>只兑现关键路径上那截；等的是最慢那颗</td><td>第五节、13.5</td></tr><tr><td>⑥⑦ 排序、激活</td><td>比开销看行数 × 行宽，还要看空着的那份；换了条件就重测</td><td>这一节新的；主线上同一招没采用（第四节）</td></tr><tr><td>附 · 不逐位</td><td>先问同一个起点、同一台机器、同一份程序</td><td>第十节</td></tr></tbody></table>
+  <table class="t9 mini" id="tab-flash-map"><caption>这一夜用上的，前面哪一节讲过</caption><thead><tr><th>刀</th><th>规矩</th><th>前面在哪</th></tr></thead><tbody><tr><td>① 搬运核</td><td>固定开销跟行宽无关，贵在「发」</td><td>第十一节（搬比算贵）</td></tr><tr><td>② 优化器写法</td><td>看编出来的程序，不看配置</td><td>第八节</td></tr><tr><td>③ 三维布局</td><td>先做最小复现，钉住真正的界线</td><td>这一节新的</td></tr><tr><td>④ 存下合并输出</td><td>少重算一步</td><td>第九节</td></tr><tr><td>⑤ 滑窗</td><td>只兑现关键路径上那截；等的是最慢那颗</td><td>第五节、13.5</td></tr><tr><td>⑥⑦ 排序、激活</td><td>比开销看行数 × 行宽，还要看空着的那份；换了条件就重测</td><td>这一节新的；主线上同一招没采用（4.1 的折叠）</td></tr><tr><td>附 · 不逐位</td><td>先问同一个起点、同一台机器、同一份程序</td><td>第十节</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>本课归纳。</p></details>
 
 <details class="foldfig"><summary><b>考考自己</b>：同事照着一份调好的配置搬到自己的模型上，键值逐个对过，一个不差，可步时差了一大截。你先查什么？</summary><p>一，搬过来的键在自己的程序里生效了没有：看最终编出来的程序，不看配置（参数切法一变，同一个写法可能开头就对不上，14.3）；二，按行、按次数的固定开销有没有被放大（行数 × 行宽，14.6；一行一条搬运时贵的是「发」，14.2）；三，比之前先确认第 0 步 loss 对得上、同产物复跑逐位（14.7）。</p></details>
