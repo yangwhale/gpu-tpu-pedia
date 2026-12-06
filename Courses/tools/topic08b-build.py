@@ -209,7 +209,7 @@ HERO = '''
     公开的 Hy4（770B 总参、49B 激活的多模态 MoE），在 64 片 TPU v7x（128 个设备）上、三条定死的条件下训练：从 20 层 12.9 秒（原始代码）优化到层数翻倍的 39 层 3.9 秒；有效 MFU 4.3% → 25.9%，过了 25%；编译约 25 分钟 → 3 分钟。同一套查法换到同族、个头小一些的 Hy4 flash（激活约 12B）：一夜七刀从 4.76 秒压到 3.24 秒，有效 13.6% → 19.9%（第十四节）。旁线给 Hy4 的稀疏注意力（DSA）写一颗 Pallas 核，256K 上同作业对稠密快 2.60 倍（第十一到十三节）。<br>
     <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">MFU 都是「有效 MFU」：只数模型真正需要的计算（第二节）；主线的数都量在长图文数据上。</small><br>
     <em>不在关键路径上的，省了也白省。</em><br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">另两条：先把数量准，有效口径与静态口径差近一倍（第二节）；账上「等通信」的大头，多半在等最慢的那颗（第十三、十四节）。</small><br>
+    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">另两条：先把数量准，有效口径与静态口径差近一倍，尺子差九倍（第二节）；账上「等通信」的大头，多半在等最慢的那颗（第十三、十四节）。</small><br>
     <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">给要把训练从 GPU 搬到 TPU 上调性能的工程师：听完能照七步查一个慢训练。</small>
   </div>
   <div class="chips">
@@ -768,7 +768,7 @@ __FIG_PERLAYER__
 ''' + ADMIT_TABLE + '''
 
   <h3>6.3　一加一大于二？</h3>
-  <p>在原数据上单测，梯度 BF16 快 6.5%，那组 8 条开关合起来快 5.7%（在原数据上只合起来量过），相加约 12%；合开却快了 16.9%。</p>
+  <p>在原数据上单测，梯度 BF16 快 6.5%，那组 8 条开关合起来快 5.7%（在原数据上只合起来量过），相加约 12%；合开却快了 16.9%（超可加）。</p>
   <div class="note"><span class="t">先想一想</span>这三个数，各是在哪份数据上量的？</div>
 __FIG_ADDITIVE__
   <p><b>两个单项量在原数据上，合开量在滤掉长文档的数据上。</b>原数据上注意力很长，把这条链大半盖住了（第五节），砍链的改动在那里量出来必然偏小。</p>

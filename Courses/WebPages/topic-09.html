@@ -886,13 +886,13 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     公开的 Hy4（770B 总参、49B 激活的多模态 MoE），在 64 片 TPU v7x（128 个设备）上、三条定死的条件下训练：从 20 层 12.9 秒（原始代码）优化到层数翻倍的 39 层 3.9 秒；有效 MFU 4.3% → 25.9%，过了 25%；编译约 25 分钟 → 3 分钟。同一套查法换到同族、个头小一些的 Hy4 flash（激活约 12B）：一夜七刀从 4.76 秒压到 3.24 秒，有效 13.6% → 19.9%（第十四节）。旁线给 Hy4 的稀疏注意力（DSA）写一颗 Pallas 核，256K 上同作业对稠密快 2.60 倍（第十一到十三节）。<br>
     <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">MFU 都是「有效 MFU」：只数模型真正需要的计算（第二节）；主线的数都量在长图文数据上。</small><br>
     <em>不在关键路径上的，省了也白省。</em><br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">另两条：先把数量准，有效口径与静态口径差近一倍（第二节）；账上「等通信」的大头，多半在等最慢的那颗（第十三、十四节）。</small><br>
+    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">另两条：先把数量准，有效口径与静态口径差近一倍，尺子差九倍（第二节）；账上「等通信」的大头，多半在等最慢的那颗（第十三、十四节）。</small><br>
     <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">给要把训练从 GPU 搬到 TPU 上调性能的工程师：听完能照七步查一个慢训练。</small>
   </div>
   <div class="chips">
     <span class="chip">前置 <b>专题二</b>（TensorCore、SparseCore，本讲叫主核、小核）、<b>专题五</b>（FSDP、all-gather）、<b>专题七</b>（MFU、读一条通信）、<b>专题八</b>（尺子）</span>
     <span class="chip">口径 <b>截至 2026-12-06</b></span>
-    <span class="chip">⏱ <b>一次课，主线约 120 分钟</b>（台词加切图约 110 分钟，其余是互动、动画静放和临场）</span>
+    <span class="chip">⏱ <b>一次课，主线约 120 分钟</b>（台词加切图约 108 分钟，其余是互动、动画静放和临场）</span>
   </div>
   <p class="author">课程作者　<b>Chris Yang</b><span class="sep">·</span>Google Cloud
     AI Infra 架构师</p>
@@ -2516,7 +2516,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
 
   <h3 id="s6-3">6.3　一加一大于二？</h3>
-  <p>在原数据上单测，梯度 BF16 快 6.5%，那组 8 条开关合起来快 5.7%（在原数据上只合起来量过），相加约 12%；合开却快了 16.9%。</p>
+  <p>在原数据上单测，梯度 BF16 快 6.5%，那组 8 条开关合起来快 5.7%（在原数据上只合起来量过），相加约 12%；合开却快了 16.9%（超可加）。</p>
   <div class="note"><span class="t">先想一想</span>这三个数，各是在哪份数据上量的？</div>
 <figure class="fbox fwide" id="fig-additive"><svg viewBox="0 0 1400 586" width="100%" role="img" aria-label="同一个对照 5.311 秒。拿旧数据上两个单项相加推，预计 4.663 秒，实测合开 4.413 秒，看着像一加一大于二。只把加法换成乘法，预计 4.683 秒，几乎不变；再换成新数据上重测的单项相乘推，预计 4.341 秒，实测 4.413 秒，反而略慢于相乘。差在数据，不在加法乘法。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">一加一大于二？拿同一份数据量的单项去推，就不大于了</text>
@@ -6731,7 +6731,7 @@ def after(idx, dep):
 <text class="svglbl" x="20" y="583" fill="#b06000" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">能藏的最多藏到 5.04 秒；剩下要削主核计算本身，先从逐元素和换布局拷贝下手</tspan></text>
 </svg><figcaption><b>看绿虚线：主核计算那根已经贴着它；最下面虚框那根已经越过它。</b><span class="capmore"><br><em>256K，profile 中位步，毫秒。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（256K，同作业 profile 中位步 6451 毫秒）：主核计算按类别求和 5044（稀疏注意力主核核 1796、逐元素 1126、换布局与拷贝 659、稠密矩阵乘 657、MoE 分组矩阵乘 449、主核上的集合通信 203、蒸馏 152），主核等异步完成 1355，空闲约 50。小核的「活」是车道上算子持续时间之和，集合通信那部分含等其他卡的时间。</p>
 <p>本课推导：理想打包下限 ＝ max(5044, 3811, 3200) ＝ 5044，对应 15.31 ÷ 5.044 ≈ 3.04 倍；小核的活不离开它所在的层段时，逐段取三者最大再求和 ＝ 5228。逐层的数据依赖链（挑下标 → 收行 → 注意力 → 散射）没算进去，真实下限只会更高（推断）。这本账记在 profile 取的那一颗设备上。</p></details></figure>
-  <p>主核计算 5.04 秒，<b>就算把小核的活和全部等待完美藏进主核计算，下限也是 5.04 秒</b>，离 5.10 只剩约 60 毫秒；小核的活不能离开它所在的层段时，下限 5.23 秒，已经超了。两边都得动：小核上的活要变少，主核上的逐元素和换布局拷贝（合计约 1.8 秒）也要削。先动小核。这本账记在 profile 取的那一颗设备上，真实下限更高（推断，没实测）。</p>
+  <p>主核计算 5.04 秒，<b>就算把小核的活和全部等待完美藏进主核计算，下限也是 5.04 秒</b>，离 5.10 只剩约 60 毫秒；小核的活不能离开它所在的层段时，下限 5.23 秒，已经超了。两边都得动：小核上的活要变少，主核上的逐元素和换布局拷贝（合计约 1.8 秒）也要削。先动小核。这本账记在 profile 取的那一颗设备上，这一颗是谁，13.5 再查；真实下限更高（推断，没实测）。</p>
 <details class="foldfig"><summary><b>按「稀疏碰不到的部分」摆的那本账；设计上已经对了的两处</b></summary>
   <p>稠密一步里约 3.41 秒（MoE、投影、通信、视觉塔、优化器）是稀疏碰不到的，留给注意力和稀疏全部额外开销的只有约 1.7 秒，统一配置那一版（6.51 秒）用了约 3.1 秒。下图是 7.03 秒那一版摆的：</p>
 <figure class="fbox fwide" id="fig-dsa-3x"><svg viewBox="0 0 1400 760" width="100%" role="img" aria-label="256K 到 3 倍的账。稠密一步 15.32 秒，其中约 3.41 秒（MoE、投影、通信、视觉、优化器）稀疏碰不到。3 倍要一步 5.11 秒，减掉这 3.41 秒，留给注意力和稀疏带来的全部额外开销只有约 1.7 秒；现在这部分约 3.6 秒。前向单看：稀疏 2.64 秒，稠密 5.72 秒，只快 2.17 倍；2.64 秒里 1.94 秒在算、0.70 秒在等。前向 3 倍要 1.91 秒，等待全消掉也只到 1.94 秒。等待里最大的一块是权重收集露出 483 毫秒，稠密收同样多的字节只露出 15 毫秒。"><defs><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
@@ -6898,7 +6898,7 @@ def after(idx, dep):
 <text class="svglbl" x="20" y="509" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">只把加载提前，加法顺序和写栅栏不变：输出和 2 槽逐位相同；3 槽和 4 槽差不多，4 槽已顶到本地缓冲的容量</tspan></text>
 </svg><figcaption><b>左边比蓝条和灰条：现在只用到峰值的一半多；中间红色最长：加载在等；右边下面那行，橙块挤在一起，紫块连上了。</b><span class="capmore"><br><em>单卡单测；流水是示意。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（单卡，一个设备的两颗小核）：纯搬运锚点由单独的带宽小程序测，规模照生产；顺序 HBM→小核共享 VMEM→HBM 每描述符 32 行／4 槽 3.17 TB/s，间接 scatter-add 进小核共享 VMEM 32 行／4 槽 2.33 TB/s，生产核的配置（16 行／2 槽）1.24 TB/s。现状：每次调用 HBM 字节 3.38 GB（由真实挑选回放统计）÷ 2.56 毫秒 ＝ 1.32 TB/s。</p>
 <p>拟合：对 28 种构造输入做最小二乘，时间 ≈ 每条描述符固定开销 ＋ 每字节 ＋ 每个被碰子 tile，平均误差 2.8%；每个范围的固定开销约为 0。加深在途：加载最多超前「槽数 − 1」条，可越过块尾的排空和写栅栏，加法仍按原顺序发；每个槽各有自己的加载和加法信号量。640 宽 2／3／4 槽每次 2.52／1.43／1.34 毫秒，输出与 2 槽逐元素逐位相同。子核各跑各的指令流，不是 GPU 的 warp；在途加载槽相当于 Triton 的 num_stages。</p></details></figure>
-  <p>两核间接 scatter-add 峰值 2.33 TB/s，生产核只到 57%。把一次调用拆开，<b>描述符加载延迟占 42%</b>：每个向量子核只有 2 个在途加载槽（软件里的多缓冲深度），每条加载的延迟都露在外面。像点外卖：同时只许两份在路上，后厨再快也只能干等。只把加载提前到 4 槽，加法顺序和写栅栏不动，输出逐位相同；单测每次调用 2.52 → 1.34 毫秒（−47%）。</p>
+  <p>带宽锚点（这类搬运最快多快）：两核间接 scatter-add 峰值 2.33 TB/s，生产核只到 57%。把一次调用拆开，<b>描述符加载延迟占 42%</b>：每个向量子核只有 2 个在途加载槽（软件里的多缓冲深度），每条加载的延迟都露在外面。像点外卖：同时只许两份在路上，后厨再快也只能干等。只把加载提前到 4 槽，加法顺序和写栅栏不动，输出逐位相同；单测每次调用 2.52 → 1.34 毫秒（−47%）。</p>
   <p><b>上卡：256K 6.518 → 6.318 秒（−3.1%，24 步逐位），四个长度都更快。</b>省下的小核时间，落到一步上的少得多：</p>
 <figure class="fbox fwide" id="fig-dsa-shift"><svg viewBox="0 0 1400 566" width="100%" role="img" aria-label="小核上省了 756 毫秒（两核合计），一步只省 200 毫秒。两颗小核并行，单核墙钟约省 370 毫秒；其中约 220 毫秒原本在关键路径上，约 150 毫秒本来就藏在主核计算底下（推断）；主核因为抢 HBM 慢了约 20 毫秒（推断）。256K 一步 6.518 → 6.318 秒，主核等待合计 1348 → 1126 毫秒；新瓶颈换成了和稀疏核无关的几项。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">小核省 756 毫秒，一步只省 200：只有关键路径上的那一截兑现</text>
