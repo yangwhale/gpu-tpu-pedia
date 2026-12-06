@@ -68,6 +68,7 @@ assert CUTS_PCT == (10.8, 5.3, 5.7, 3.1, 4.2, 1.8, 6.8), CUTS_PCT
 # ── 对主线 Hy4 推荐配置的「每 TFLOP」：同集群复跑 3.8115 秒 / 26.64% ──
 MAIN_STEP, MAIN_TF = 3.8115, 1172.6
 assert abs(MAIN_TF / MAIN_STEP / PEAK * 100 - 26.64) < 0.01
+# 每 TFLOP 倍数 ＝ 两边有效 MFU 之比（26.64 ÷ 13.58、26.64 ÷ 19.93）；token 数、层数、结构差都在里面，只当量级
 
 
 def per_tf_x(t):
@@ -91,8 +92,10 @@ KEYS_ALL, KEYS_SAME = 1430, 1195
 NOEFFECT = 3                                  # 值一样、没生效的三处（都用最终程序证实）
 PERMUTE_BEFORE, PERMUTE_AFTER = 40, 4         # 优化器专家重排：多出的点对点搬运条数，改批轴前后
 OPT_WAIT = (0.28, 0.18, 0.27, 0.05)           # 优化器段：flash 0.28 秒里等 0.18；主线 0.27 秒里等 0.05
-LANE_COPY = (4.758, 4.860)                    # 照搬「专家权重收集钉小核 1」：+2.2%，逐位
-assert abs((LANE_COPY[1] - LANE_COPY[0]) / LANE_COPY[0] * 100 - 2.1) < 0.1
+LANE_COPY = (4.758, 4.860)                    # 照搬「专家权重收集钉小核 1」：+2.1%，逐位
+assert abs((LANE_COPY[1] - LANE_COPY[0]) / LANE_COPY[0] * 100 - 2.1) < 0.05
+LANE_COPY2 = 4.865                            # 再把梯度规约挪到小核 0：+2.2%（2.25%，同一个基线 4.758）
+assert abs((LANE_COPY2 - LANE_COPY[0]) / LANE_COPY[0] * 100 - 2.2) < 0.06
 LANE_COPY_SUM_MS = (42, 129, 7, 22, 102)      # 反向重收露出 42→129、前向 7→22，合计 +102 毫秒 ＝ 步时 +102
 assert (LANE_COPY_SUM_MS[1] - LANE_COPY_SUM_MS[0]) + (LANE_COPY_SUM_MS[3] - LANE_COPY_SUM_MS[2]) == LANE_COPY_SUM_MS[4]
 
@@ -162,6 +165,8 @@ LEAVES = 133                                  # 逐叶整数位哈希：第 0、
 REDUCE_TOKENS = 8192                          # 那颗规约每设备对 8192 个 token 求和
 
 # ── 还差多少：结构差 ──
+STRUCT_RESID_S = 0.32                         # 两种折法之差（工作量构成不同），出处账本「残差」
+assert abs(1142.67 * 0.4619 - 527.8) < 0.05   # 主线注意力运算量＝框架日志总量 1142.67 × 份额 46.19%；÷ 有效分子 1172.6 ≈ 45%
 MAIN_ATTN_PCT = 45                            # 主线 Hy4 接近一半的有效计算在注意力核上（527.8 ÷ 1172.6；按框架日志总量算是 46%）
 assert abs(527.8 / MAIN_TF * 100 - MAIN_ATTN_PCT) < 0.5
 MAIN_ATTN_TFS = 450                           # 全注意力核约 450 TFLOP/s
@@ -172,3 +177,4 @@ assert FLASH_ATTN_PCT == 21
 # ── A 主线上搬回来的一刀：两颗搬运核改发搬运，半层底座同作业（逐位），回填后预期，页首读数暂不改 ──
 MAIN_DMA = (3.810, 3.773, 26.91)
 assert abs((MAIN_DMA[0] - MAIN_DMA[1]) / MAIN_DMA[0] * 100 - 1.0) < 0.05
+assert abs(26.64 / mfu(B5) - PERTF_B5) < 0.005 and abs(26.64 / mfu(B14) - PERTF_B14) < 0.005
