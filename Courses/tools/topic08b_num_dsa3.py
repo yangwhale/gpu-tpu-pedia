@@ -106,3 +106,40 @@ FP32G = (("BF16 梯度（现行推荐）", 3.865), ("三处梯度改 FP32", 4.64
 FP32G_MFU = 24.05
 SCHED_ON_BF16 = (3.866, 4.541)
 M1_MEM_LIMIT_GIB = 94.74                    # fig-dsa-scale 右半的显存上限线（同 topic08b_numbers.MEM_LIMIT_GIB）
+
+# ── 12-06 补：两个开关之后的三处小项、跨层预取的结论、放大的新读数（私有出处台账记原始记录）──
+# 再加三处小项（indexer 收尾挪块、F 层规约延后、KD 归一化行数存下不重算）之后的现行推荐配置，
+# 四个长度：(稠密, 稀疏) 秒。这批作业没带稠密格，稠密取上一批同一推荐配置作业里的读数（两批同配置那格步时差 0–5 毫秒）。
+LEN_SMALL3 = {"32K": (4.707, 4.486), "64K": (6.114, 4.629), "128K": (9.087, 5.100), "256K": (15.439, 5.845)}
+LEN_SMALL3_X = {k: round(d / s, 2) for k, (d, s) in LEN_SMALL3.items()}
+assert LEN_SMALL3_X == {"32K": 1.05, "64K": 1.32, "128K": 1.78, "256K": 2.64}, LEN_SMALL3_X
+CAMP3 = ("＋ 三处小项（收尾挪块、规约延后、行数不重算）", 5.845, 15.439)
+assert abs(CAMP3[2] / CAMP3[1] - 2.641) < 0.001
+TARGET3_NOW = round(15.439 / 3, 2)
+assert abs(TARGET3_NOW - 5.15) < 0.01
+GAP3_NOW = round(5.845 - 15.439 / 3, 2)    # 离 3 倍还差（本课推导）
+assert abs(GAP3_NOW - 0.70) < 0.005, GAP3_NOW
+# F 层规约延后（已进推荐配置，四个长度一套默认）：同作业 不加 → 加，秒
+FDEFER_ON = {"256K": (5.900, 5.870), "128K": (5.132, 5.107), "64K": (4.633, 4.637), "32K": (4.486, 4.499)}
+assert round((FDEFER_ON["256K"][0] - FDEFER_ON["256K"][1]) * 1000) == 30 and round((FDEFER_ON["128K"][0] - FDEFER_ON["128K"][1]) * 1000) == 25
+assert abs((FDEFER_ON["32K"][1] / FDEFER_ON["32K"][0] - 1) * 100 - 0.29) < 0.01   # 那一格 +13 毫秒；交替复跑稳定慢约 7 毫秒＝0.16%
+FDEFER_32K_STEADY_MS = 7
+assert abs(FDEFER_32K_STEADY_MS / 4486 * 100 - 0.16) < 0.005
+KD_ROWS_GAIN_256K = (5.870, 5.845)
+# 跨层预取：不采用。对照 5.917 秒；三种上卡放法比对照慢的毫秒
+PREFETCH_SLOWER = (225, 307, 137, 225)
+assert min(PREFETCH_SLOWER) == 137 and max(PREFETCH_SLOWER) == 307
+PREFETCH_EXPOSED = (130.3, 64.2)           # S 层反向专家权重收集的露出（毫秒），预取进循环体那一格的 profile
+assert round(PREFETCH_EXPOSED[0] - PREFETCH_EXPOSED[1]) == 66
+PREFETCH_TC = (4797, 4972)                 # 同一份 profile，主核计算（毫秒）
+assert PREFETCH_TC[1] - PREFETCH_TC[0] == 175
+PREFETCH_CTRL = (("空包装", -3), ("只拆循环", -5))   # 两个几乎不花钱的对照（毫秒，在噪声内）
+# 放大：新代码（现行推荐 ＋ 优化器那步的迭代不切数据并行轴）上的 256／512 片，对 64 片 5.847 秒
+SCALE_NEW = ((256, 6.124), (512, 6.117))
+SCALE_NEW_BASE = 5.847
+assert [round(SCALE_NEW_BASE / s * 100, 1) for _, s in SCALE_NEW] == [95.5, 95.6]
+# 1M 正式配置：64 片、上下文并行 64 × FSDP 2、每设备 16K（跟 256K 每设备形状一样），合成挑选、真实图文输入
+M1_FORMAL = ("1M 正式配置：64 片，每设备 16K", 8.186, 91.99)   # 一步秒（同产物复跑 10 次逐位）、实机显存峰值 GiB
+M1_FORMAL_TOK = 4003                       # token/s/芯片
+assert abs(1048576 * 2 / 64 / M1_FORMAL[1] - M1_FORMAL_TOK) < 1   # 一步 2 行、64 片
+assert M1_FORMAL[2] < M1_MEM_LIMIT_GIB
