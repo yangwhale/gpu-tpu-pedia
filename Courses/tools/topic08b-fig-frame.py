@@ -130,7 +130,12 @@ def fig_lanes():
     for s, d, k in N.TC_WAITS:
         f.box(X(s), yt, d * SC, 36, RD, RD, 2)
         f.box(X(s), yt, d * SC, 7, KCOL[k], KCOL[k], 1)
-    f.t(X(6.1) + 4, yt - 10, "等 10.1", RD, True, 14)
+    # 完成点：调度器把那条专家梯度 reduce-scatter 的完成点排在这里（结果到优化器才用）
+    tdone = N.TC_WAITS[0][0]
+    assert abs(tdone - N.HIDE[2][3]) < 0.05
+    f.line(X(tdone), yt - 30, X(tdone), yt + 40, INK, 2.2, arrow=False)
+    f.t(X(tdone) - 6, yt - 14, "完成点 %.1f" % tdone, INK, True, 14, "end")
+    f.t(X(tdone) + 6, yt - 14, "调度器排在这里，结果要到优化器才用：等 %.1f" % N.TC_WAITS[0][1], RD, True, 14)
     f.t(X(40.1), yt - 10, "等 5.6", RD, True, 14)
     f.t(X(66.3), yt - 10, "等 3.6", RD, True, 14)
     for lane, yy in ((N.SC0, rows[1][1]), (N.SC1, rows[2][1])):
