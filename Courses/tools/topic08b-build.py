@@ -115,6 +115,15 @@ body.figonly section .note:not(.vocab), body.figonly section p.bridge, body.figo
 .trail-t{font-size:14px;color:var(--gray);margin:16px 0 0}
 .hero:before{opacity:.12 !important}
 .hook{max-width:820px}
+.extband{margin:56px 0 8px;padding:14px 22px;border-top:3px solid #9aa0a6;border-bottom:1px solid #dadce0;background:#f8f9fa;color:#5f6368;font-size:17px}
+.extband b{color:#3c4043;font-size:20px}
+#s八 .badge,#s九 .badge,#s十 .badge,#s十一 .badge,#s十二 .badge,#s十三 .badge,#s十四 .badge,#s十五 .badge,#s十六 .badge{background:#9aa0a6 !important}
+.sixcard{border:2px solid var(--blue);border-radius:14px;padding:16px 26px 12px;margin:18px 0;max-width:1180px;background:#fff}
+.sixcard .sixt{font-size:22px;font-weight:700;color:var(--blue);margin-bottom:8px}
+.sixcard .sixrow{display:flex;gap:14px;align-items:baseline;padding:7px 0;border-bottom:1px solid #eef0f2;font-size:20px;line-height:1.5}
+.sixcard .sixn{flex:0 0 1.6em;font-weight:700;color:var(--gray)}
+.sixcard .sixh{flex:0 0 8.5em;font-weight:700}
+.sixcard .sixend{font-size:30px;font-weight:700;text-align:center;margin:16px 0 6px;color:#c5221f}
 </style>"""
 from course_narrow_css import CSS as _NARROW_CSS   # noqa: E402
 head += "<style>" + _NARROW_CSS + "</style>\n"
@@ -579,7 +588,9 @@ SEC_STRUCT = sec("s三", "三", "先动大结构：先定切法，再抠细节")
   <p class="station">编年史 · 站 0–12 · 64 片 v7x，20 层底座</p>
   <p class="lead">编年史从生产配方原样跑起，先用 20 层底座、短文数据：一步 «FRONT_BASE_S» 秒、有效 MFU «FRONT_BASE_MFU_T»%，13 站以后 «FRONT_END_S» 秒、«FRONT_END_MFU»%。同一份原始代码换长图文量是 12.9 秒、4.3%（页首那两个数）。</p>
 __FIG_FRONT__
+''' + fold('原样跑那一步的 profile 全貌（截图）', '''
 __SHOT_OV__
+''') + '''
   
   <h3>3.1　先砍字节（站 0–3）</h3>
   <p>原样跑，主核 59.3% 的时间在等通信。专家按 FSDP 切（每个设备只存一片，用前收齐），光把一层反向的专家字节搬完，就要这层专家矩阵乘的约 5 倍时间（本课推导），怎么排都藏不住。</p>
@@ -587,7 +598,9 @@ __SHOT_OV__
   <p>改按专家切：专家轴复用上下文并行那 8 份，也就是 64 片的 128 个设备分成 8 组、每组只管 32 个专家（组内仍按 FSDP 切、用前收齐。权重常驻不收：770B 的 BF16 约 1.54 TB，分 8 组每设备约 1.9e2 GB，放不下 94.74 GiB（本课推导）；组内再按专家切、专家并行开到 16：同批对同一基线只快 19.4%（8 组是 45.4%），token 环要走 15 跳；再大的没试过），token 挑中谁就把 token 送过去。每层每设备要收发的从约 77 GB 降到约 12 GB（专家 9.7 ＋ 换来的 token 通信 2.4，按形状推算）。截图上反向一层实际等的是专家矩阵乘的 3.9 倍：那是排出来的结果；5 倍是不管怎么排、光搬完要多久。</p>''') + '''
 __SHOT_S0__
   <p>改成专家并行（8 组、每组 16 个设备管 32 个专家）：每层要搬的只剩原来的约六分之一：<b>一刀 −45.4%</b>。</p>
+''' + fold('换切法以后同一层的 profile（截图）', '''
 __SHOT_EP8__
+''') + '''
   <p>第二刀不是自己发明的：另一个已经上线、过了数值准入的较小模型有一套注意力配置，直接搬过来（−29.0%）；再换新版分组矩阵乘核（−7.0%）。</p>
   <div class="note"><span class="t">先定切法，再抠细节</span>等的比算的多几倍，怎么排都藏不住，先换切法、减字节。两刀（按专家切 −45.4%，搬来已验证的注意力配置 −29.0%），一步从 12.743 秒到 4.948 秒，砍掉约六成（本课推导：4.948 ÷ 12.743 ≈ 0.39）；后面单刀最多快一成七（站 14）。</div>
 ''' + fold("站 0–3 逐站四件事：看到什么、怎么判断、做了什么、快了多少", FRONT_P1) + '''
@@ -645,7 +658,7 @@ FLAGCOPY_TABLE = mini("tab-flagcopy", "同一个开关，在两个模型上方�
      "实测：原样跑时主核停在小核上那些手动打包的逐层集合通信包上共 1.12 秒，关掉 BF16 中间结果传播后降到约 0.1 秒，离线峰值 89.56 → 82.67 GiB；机理（推断）：显存余量大了，这些包能提前发；本讲的模型没有这种包，关 BF16 中间结果传播只剩代价。要借的是思路（逐层打包、按车道分工、提前一层发），不是开关。"])
 
 SEC_REF = sec("s八", "八", "拿参照比：差在条件，不在模型") + '''
-  <p class="lead">这一节是延伸阅读。结论一句话：把公开模型放进我们的全部条件，它反而比本讲的模型慢；别人报的 49% 和我们的 11%，差距几乎都在精度、实现、序列长度、优化器这些条件上。</p>
+  <p class="lead">结论：把公开模型放进我们的全部条件，它反而比本讲的模型慢；别人报的 49% 和我们的 11%，差距几乎都在精度、实现、序列长度、优化器这些条件上。</p>
   <details class="foldfig"><summary><b>里面有：参照阶梯、同条件直接比、单芯片按最忙的那颗读（展开阅读）</b></summary>
   <p class="station">衔接①之后 · 半层底座起点 5.476 秒 · 不改配置，先找参照</p>
 
@@ -729,7 +742,6 @@ SEC_BUSY = sec("s五", "五", "最忙的那个设备") + '''
   </details>
 
   <p class="station">站 13 · 数据滤掉长文档（再行内重排） · 5.448 → 5.300 秒（同作业 −2.7%）</p>
-  <p class="lead">先做一道小账（分钟数是编的）：师傅一轮的活 10 分钟，小工同时跑腿 7 分钟；师傅提速到 6 分钟，一轮是几分钟？</p>
   <h3>5.2　现象：注意力的活少了一大半，一步只快 2.7%</h3>
 ''' + CAP_TABLE + '''
   <p>从这里往后，所有改动都在这份滤掉长文档的数据上比；基线记作「滤后基线」，5.311 秒。</p>
@@ -740,6 +752,7 @@ __FIG_HEAVYLIGHT__
   <p>轻的那颗注意力少了约 672 毫秒，可它在等专家权重通信上多花了 541 毫秒。小核上的活两颗一样多。</p>
 ''' + fold('这 541 毫秒里有多少是在等更重的设备', '''  <p>分不开；直接证据见 9.3：滤完后这条规约等待 153 → 500 毫秒。</p>''') + '''
 
+  <p class="lead">先做一道小账（分钟数是编的）：师傅一轮的活 10 分钟，小工同时跑腿 7 分钟；师傅提速到 6 分钟，一轮是几分钟？</p>
   <h3>5.4　关键路径：注意力本来就压在一条链底下</h3>
   <p>两件事同时干，一轮花的是长的那件，不是两件加起来：</p>
 __FIG_MAXSUM__
@@ -855,7 +868,9 @@ __FIG_BARRIER__
   <p>反向循环里小核 1 忙 1935.7 对 1936.0 毫秒。</p>
   </details>
 __ANIM_BARRIER__
+''' + fold('加屏障前后同一层的 profile（截图）', '''
 __SHOT_BAR__
+''') + '''
   <p>没有屏障时，优化器要用的一次参数收集被提前到前向之前，收进来的 7.1 GiB 一路占到优化器段；加了屏障，它挪回优化器段，反向循环里各条通信括号里夹的计算合计从 801 个变成 1261 个。调度器在紧的显存余量下不敢把通信拉长（推断）。</p>
 ''' + fold('为什么加屏障就快了', '''  <p>那次收集不依赖任何梯度，编译器在调度之前就把它提前了（推断），整个反向都占着这块显存。加了屏障，跨过反向一直占着的数据少了约 6 GiB（峰值少约 3 GiB）。括号拉得越长，通信的输出就要在显存里占得越久；显存紧，调度器就不敢拉长括号，主核就停在完成点上（推断）。做过 FSDP 的会认得：limit_all_gathers 只让当前和下一个单元的权重同时在显存里，怕的也是提前收的东西占地方；这里是编译器自己权衡，这一次权衡错了。</p>''') + '''
   
@@ -901,7 +916,7 @@ LOOK_TABLE = mini("tab-look", "这次调优里三次靠它省了事",
     ["实测：前三行出自本讲模型和参照配方的复现；两个名字不同的开关，优化后的程序只差核体里内嵌的源码位置串；反例，离线看通信窗口变没变：另一个模型上，窗口变好了上卡 «WIN_BETTER_PCT»%（噪声内）；窗口没变，上卡反而快 5.5%。窗口既不充分也不必要：变了要上卡核实，没变也不能否掉小核分配这类改动。这条反例出自另一个较小的模型的调优日志：一条通信流水开关离线让专家收集与矩阵乘重叠，上卡 +0.8%，在噪声附近；专家梯度规约改走两颗小核，离线窗口结构不变（夹的指令数、kernel 数都一样），上卡 −5.5%。"])
 
 SEC_COMPILER = sec("s十", "十", "编译器和运行库会变") + '''
-  <p class="lead">这一节是延伸阅读。结论一句话：同一份代码，换个版本编出来的程序就可能不一样（只换软件镜像慢 12.7%，默认行为也会变），所以开关叫什么、核快不快，都以编出来的程序和 profile 为准。</p>
+  <p class="lead">结论：同一份代码，换个版本编出来的程序就可能不一样（只换软件镜像慢 12.7%，默认行为也会变），所以开关叫什么、核快不快，都以编出来的程序和 profile 为准。</p>
   <details class="foldfig"><summary><b>里面有：换镜像的对照、默认行为怎么变、产物怎么当上卡前的筛子（展开阅读）</b></summary>
   <p class="station">旁线 · 不是一站：一路上换版本、复现参照时撞到的</p>
   <p>前面每一刀都默认一件事：同一份代码，编出来的程序是固定的。其实未必。</p>
@@ -1111,7 +1126,7 @@ PIECE_MUON = '''
   <p class="station">站 19、21 · 修掉优化器白搬的 FP32 主权重（−6.3%）</p>
   <p>站 18 那一格，优化器段要 «MU_SEG_MS» 毫秒，约占一步一成六（本课推导）。Muon 先把动量换一种切法送去「正交化」，再换回来、加到 FP32 主权重（混合精度另存的 32 位权重）上。</p>
   <p>以一块专家权重的 BF16 动量为 1 份，按设计一块只搬两次，共 2 份。</p>
-  <details class="foldfig"><summary><b>一块专家权重的三次搬运（静态图）</b>：原来 5 份，修好以后 2 份</summary>
+  <details class="foldfig"><summary><b>一块专家权重的三次搬运（静态图）</b>：修前修后各搬几份</summary>
 __FIG_MUON__
   </details>
   <p>编出来的程序把 FP32 主权重（一份顶 2 份；ZeRO 里它留在本卡不搬）搬到正交化那边、加完再搬回来：<b>一块搬 5 份</b>，三块都这样。</p>
@@ -1268,7 +1283,7 @@ def ext_fold(html, lead, summary):
     """整节折成延伸阅读：只留节标题、一句结论和一个折叠（照 80 分钟版第四、八节的样子）。"""
     k = html.index("</h2></div>") + len("</h2></div>")
     e = html.rindex("</div></section>")
-    return (html[:k] + '\n  <p class="lead">这一节是延伸阅读。结论一句话：%s</p>\n  <details class="foldfig"><summary><b>%s（展开阅读）</b></summary>' % (lead, summary)
+    return (html[:k] + '\n  <p class="lead">结论：%s</p>\n  <details class="foldfig"><summary><b>%s（展开阅读）</b></summary>' % (lead, summary)
             + html[k:e] + "  </details>\n" + html[e:])
 
 
@@ -1282,9 +1297,9 @@ SEC_DSA_3X = ext_fold(SEC_DSA_3X, "冲 3 倍先按车道摆账（主核下限 5.
                       "里面有：预算、小核两刀、两个开关先停下、四成在等最慢那颗、链路上限、跨层预取、放大到 1024 片")
 SEC_FLASH = ext_fold(SEC_FLASH, "同一套查法换到同族小一号的 Hy4 flash，一夜七刀从 4.76 秒压到 3.24 秒（有效 13.6% → 19.9%，随机权重，只看相对）；七刀里四刀照前面的规矩，三刀是新写的。",
                      "里面有：起点拆账、发搬运、逐键比配置、三维布局、滑窗、行数 × 行宽、数对不上先问三问、还差多少")
-SEC_DSA_WHOLE = SEC_DSA_WHOLE.replace('</h2></div>', '</h2></div>\n  <p class="lead">这一节是延伸阅读。结论一句话：单层快了，整模型未必快：32K 注意力只占一小块，256K 才赚；索引器的蒸馏贵在重复；瓶颈会搬家，组合要在最终配置里重测。</p>', 1)
+SEC_DSA_WHOLE = SEC_DSA_WHOLE.replace('</h2></div>', '</h2></div>\n  <p class="lead">结论：单层快了，整模型未必快：32K 注意力只占一小块，256K 才赚；索引器的蒸馏贵在重复；瓶颈会搬家，组合要在最终配置里重测。</p>', 1)
 EXT_BANNER = '''
-<div class="wrap" id="ext"><div class="note"><span class="t">延伸阅读</span>主线到第七节讲完。下面第八到十六节课上不讲，每节只留一句结论和一个折叠，想看经过再点开。</div></div>
+<div class="wrap" id="ext"><div class="extband"><b>延伸阅读</b>　第八到十六节 · 课上不讲 · 每节一句结论加一个折叠，想看经过再点开</div></div>
 '''
 
 
