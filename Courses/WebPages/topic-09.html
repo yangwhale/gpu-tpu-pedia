@@ -1513,7 +1513,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>⚠️ 本课推导：每设备峰值取 1155 TFLOP/s（MaxText 日志与项目报告的常数；v7x 每芯片公开值 2,307 ÷ 2 ＝ 1153.5，差 0.13%）；理想 0.583 秒 ＝ 673.5 ÷ 1155；有效 MFU 10.98% ＝ 673.5 ÷ 5.311 ÷ 1155。</p>
 <p>📌 实测（profile，第 11 步，一颗芯片上的设备 0）：设备一步 5247.8 ms；每个叶子算子的自身时间按两类加总：在算 3180.4、停着等集合通信（含主核自己跑的同步集合）2066.0，剩下 1.4 ms 是空闲。</p>
 <p>⚠️ 本课推导：主机均值比设备一步长约 63 ms，两个数取的不是同一步，这里只当量级；长出来的部分在设备一步之外（主机派发、步与步之间）。</p>
-<p>⚠️ 这颗芯片这一步注意力负载不算重（滤掉长文档以后各设备接近），所以用它的账代表一步；哪颗芯片代表关键路径，第八节专门讲。</p></details></figure>
+<p>⚠️ 这颗芯片这一步注意力负载不算重（滤掉长文档以后各设备接近），所以用它的账代表一步；哪颗芯片代表关键路径，第五节专门讲。</p></details></figure>
   <p>在算的那部分为什么也慢（算得慢、算了不需要的），第二节起讲；这一讲主要管那四成在等。</p>
 
   <h3 id="s1-3">1.3　师傅和小工：主核、小核，和「藏住」</h3>
@@ -1872,7 +1872,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s2-4">2.4　测量本身会骗人</h3>
 
-  <table class="t9 mini" id="tab-traps"><caption>这次调优里真踩过的五个坑</caption><thead><tr><th>坑</th><th>当时读到什么</th><th>怎么躲</th></tr></thead><tbody><tr><td>作业的第一格整体偏慢</td><td>有一次整格慢 3%</td><td>第一格不拿来当比较基准（放一个预热用的对照），读数窗口往后取</td></tr><tr><td>抓 profile 的那一步</td><td>主机步时多约 0.3 秒</td><td>窗口避开抓 profile 和写盘那两步</td></tr><tr><td>数据管线供不上</td><td>一格报 1.379 秒；前面几步其实约 2 秒，抓 profile 那一停，管线攒够了缓冲才快起来</td><td>先看逐步步时平不平，不平先别读</td></tr><tr><td>合成数据的图像槽太多</td><td>「加视觉塔」读成慢 27.5%；按真实数据的槽数只慢 5.6%</td><td>合成数据的形状要跟真实数据对齐</td></tr><tr><td>只录了一颗芯片</td><td>读出「注意力核每单位运算慢 2.3 倍」</td><td>按最忙的设备读（第五节、15.1）</td></tr></tbody></table>
+  <table class="t9 mini" id="tab-traps"><caption>这次调优里真踩过的五个坑</caption><thead><tr><th>坑</th><th>当时读到什么</th><th>怎么躲</th></tr></thead><tbody><tr><td>作业的第一格整体偏慢</td><td>有一次整格慢 3%</td><td>第一格不拿来当比较基准（放一个预热用的对照），读数窗口往后取</td></tr><tr><td>抓 profile 的那一步</td><td>主机步时多约 0.3 秒</td><td>窗口避开抓 profile 和写盘那两步</td></tr><tr><td>数据管线供不上</td><td>一格报 1.379 秒；前面几步其实约 2 秒，抓 profile 那一停，管线攒够了缓冲才快起来</td><td>先看逐步步时平不平，不平先别读</td></tr><tr><td>合成数据的图像槽太多</td><td>「加视觉塔」读成慢 27.5%；按真实数据的槽数只慢 5.6%</td><td>合成数据的形状要跟真实数据对齐</td></tr><tr><td>只录了一颗芯片</td><td>读出「注意力核每单位运算慢 2.3 倍」</td><td>按最忙的设备读（第五节、15.5）</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>实测：前四条都出自这次调优的作业日志；第四条是一份合成图文数据每行有 16384 个图像槽（只填了约 0.7%，真实数据填约 77%），视觉塔按槽算、空槽也算；把每行槽数改成跟真实数据同比例（2048）以后重测。</p><p>每一条当时都让我们读错过一次方向，所以这里不讲来历，只列读法。</p><p>第六个坑：拿编译产物的静态指令数挑核的块形状，预测快 13.9% 的那个，上卡慢 7.7%（第六节给稠密注意力核挑块形状时的上卡读数）；核的代码一变大就别信静态数，上卡（延伸阅读 13.4）。</p><p>数据管线那一条的后话：一个约 2 秒一步的 9 层配置（倒序阶梯里用的截层），每台加载主机只开 1 个加载进程时，整步被一台主机拖住（它每步等数据约 636 毫秒）；开到 4 个，步时 2.037 → 1.374 秒、2.044 → 1.133 秒。加载进程数不能超过每台主机分到的数据文件数，超了先报错，其余主机卡在集合通信上，半小时后才报切片故障。</p></details>
 
   <div class="note"><span class="t">两道关</span>听到一个 MFU，先问分子怎么数；听到一个提速，先问超没超尺子。</div>
@@ -8553,7 +8553,7 @@ def after(idx, dep):
 </details>
 
 
-  <h3 id="s14-6">14.6　行数 × 行宽：字节一样，行多 4 倍</h3>
+  <h3 id="s16-6">16.6　行数 × 行宽：字节一样，行多 4 倍</h3>
   <p>跟主线比账，专家那段多得最多。派发搬的字节两边一样：这里每个设备的 token 是主线的 2 倍、每个 token 挑的专家也是 2 倍，行数 4 倍；可每行是专家潜变量，只有 1536 宽，是主线 6144 的四分之一。</p>
 <figure class="fbox fwide" id="fig-flash-rows"><svg viewBox="0 0 1400 862" width="100%" role="img" aria-label="上排：派发的两块长方形，横向是行数、竖向是行宽。主线 R 行乘 6144 宽，flash 4R 行乘 1536 宽，面积也就是派发字节一样；行数 4 倍等于每设备 token 2 倍乘每 token 挑的专家 2 倍。下排：激活缓冲开到平均负载的 4 倍，平均只有约四分之一是有效行（实色），主线 4R 行乘 4096（门加上投影），flash 16R 行乘 3072，面积 3 倍，实测耗时 3.2 倍。右下：每层路由槽位 1,048,576 对 262,144，排序整项时间 4.5 倍。"><defs><marker id="ah-1a73e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1a73e8"/></marker><marker id="ah-1e8e3e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1e8e3e"/></marker><marker id="ah-b06000" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06000"/></marker><marker id="ah-d93025" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#d93025"/></marker><marker id="ah-e8710a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#e8710a"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">字节一样，行多 4 倍：flash 慢在按行算的那部分</text>
