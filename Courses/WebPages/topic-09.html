@@ -921,7 +921,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p>步时与有效 MFU 量在按生产图像比例的长图文上：20 层底座原始代码 12.9 秒、4.3%，优化到层数翻倍的 39 层 3.9 秒、25.9%；编年史前两段量在短文上（第三节）。MFU 都是「有效 MFU」：只数模型真正需要的计算（第二节）。编译约 25 分钟 → 3 分钟。</p>
   <p>差 9 倍：半层底座、短文上那一步实测 5.31 秒，有用的计算按每设备峰值 1155 TFLOP/s 只要 0.58 秒（第一节）。</p>
   <p>稀疏核：同系列一个 32 头配置；单层 256K 快 5.9 倍是一个分片的单测（前向＋反向，不含跨卡收 KV），整模型 256K 同作业对稠密快 2.60 倍（第六节）。同一套查法换到 Hy4 flash（激活约 12B），一夜 4.76 → 3.24 秒（随机权重，只看相对；延伸阅读第十六节）。</p>
-  <p>另两条：先把数量准，短文上两种口径差近一倍，同作业尺子 0.002 秒、跨作业 0.018 秒（第二节）；主核在等，先看小工闲不闲，账上的「等通信」也可能是在等最忙的那颗设备（第四到六节）。</p>
+  <p>另两条：先把数量准，短文上两种口径差近一倍，同作业尺子 0.002 秒（第二节）；主核在等，先看小工闲不闲，账上的「等通信」也可能是在等最忙的那颗设备（第四到六节）。</p>
 </details>
 
   <div class="chips">
@@ -1825,22 +1825,19 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p><b>换了数据的两格，比步时</b>；要比有效 MFU，先写明是哪份数据。</p>
 
   <h3 id="s2-3">2.3　尺子：同一份程序重跑，差多少</h3>
-<figure class="fbox fwide" id="fig-ruler"><svg viewBox="0 0 1400 556" width="100%" role="img" aria-label="两行散点，横轴是步时（秒）。上面一行是同一个作业、同一批机器上跑的五格：对照和四格编出来的程序跟对照逐条相同的开关，步时 5.309 到 5.311 秒，最大差 0.002 秒。下面一行是不同作业里的同一个对照配置，十次，5.300 到 5.318 秒，最大差 0.018 秒。两条真正生效的开关在同一个作业里是 5.166 和 5.093 秒，远在带外。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
+<figure class="fbox fwide" id="fig-ruler"><svg viewBox="0 0 1400 456" width="100%" role="img" aria-label="一行散点，横轴是步时（秒）。同一个作业、同一批机器上跑的五格：对照和四格编出来的程序跟对照逐条相同的开关，步时 5.309 到 5.311 秒，最大差 0.002 秒。两条真正生效的开关在同一个作业里是 5.166 和 5.093 秒，远在带外。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">性能的尺子：同一份程序重跑，步时差多少</text>
-<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">横轴 ＝ 步时（秒）；灰带 ＝ 同一行里两两之差的最大值；红点 ＝ 同一个作业里两条真正生效的开关</text>
+<text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">横轴 ＝ 步时（秒）；灰带 ＝ 五格两两之差的最大值；红点 ＝ 同一个作业里两条真正生效的开关</text>
 <rect x="0" y="63" width="14" height="14" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="21" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">同一个作业里的五格</text>
-<rect x="188.12" y="63" width="14" height="14" rx="3" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<text class="svgsm" x="209" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">不同作业里的对照</text>
-<rect x="360.56" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
-<text class="svgsm" x="381" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">生效的开关</text>
-<rect x="0" y="102" width="1400" height="330" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="188.12" y="63" width="14" height="14" rx="3" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
+<text class="svgsm" x="209" y="74" fill="#5f6368" style="font-size:14.0px;font-variant-numeric:tabular-nums">生效的开关</text>
+<rect x="0" y="102" width="1400" height="230" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
 <rect x="0" y="102" width="1400" height="4" rx="2" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="0" y="104" width="1400" height="4" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <line x1="0" y1="132" x2="1400" y2="132" stroke="#dadce0" stroke-width="1.0" stroke-linecap="round"/>
 <text class="svglbl" x="14" y="122" fill="#174ea6" style="font-size:13.5px;font-variant-numeric:tabular-nums"><tspan font-weight="700">半层底座、滤掉长文档的数据（实测）</tspan></text>
 <text class="svgsm" x="214" y="218" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同一个作业</tspan></text>
-<text class="svgsm" x="214" y="318" fill="#202124" text-anchor="end" style="font-size:15.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">不同作业</tspan></text>
 <rect x="1237.6000000000004" y="194" width="8.799999999999045" height="36" rx="3" fill="#e8eaed" stroke="#80868b" stroke-width="1.0"/>
 <rect x="1240.3999999999994" y="206" width="12" height="12" rx="6" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="1231.6000000000004" y="206" width="12" height="12" rx="6" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
@@ -1848,46 +1845,33 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="1231.6000000000004" y="206" width="12" height="12" rx="6" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <rect x="1235.999999999998" y="206" width="12" height="12" rx="6" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.0"/>
 <text class="svgsm" x="1246" y="184" fill="#174ea6" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">五格最大差 0.002 秒（0.04%）</tspan></text>
-<rect x="1197.9999999999989" y="294" width="79.19999999999914" height="36" rx="3" fill="#e8eaed" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1192.9999999999989" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1241.3999999999994" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1250.1999999999985" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1241.3999999999994" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1250.1999999999985" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1228.199999999999" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1236.999999999998" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1254.6" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1259.0000000000014" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<rect x="1272.199999999998" y="307" width="10" height="10" rx="5" fill="#80868b" stroke="#80868b" stroke-width="1.0"/>
-<text class="svgsm" x="1277" y="352" fill="#5f6368" text-anchor="end" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">十次最大差 0.018 秒（0.34%）</tspan></text>
 <rect x="601.4000000000013" y="205" width="14" height="14" rx="7" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="608" y="246" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">生效开关甲 5.166</tspan></text>
 <text class="svgsm" x="608" y="266" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">快 0.145 秒 ＝ 尺子 × 72</tspan></text>
 <rect x="280.1999999999996" y="205" width="14" height="14" rx="7" fill="#d93025" stroke="#d93025" stroke-width="1.0"/>
 <text class="svgsm" x="287" y="246" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">生效开关乙 5.093</tspan></text>
 <text class="svgsm" x="287" y="266" fill="#a50e0e" text-anchor="middle" style="font-size:14.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">快 0.218 秒 ＝ 尺子 × 109</tspan></text>
-<line x1="230" y1="406" x2="1330" y2="406" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="230.0" y1="401" x2="230.0" y2="411" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="230" y="430" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.08 秒</text>
-<line x1="449.9999999999992" y1="401" x2="449.9999999999992" y2="411" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="449" y="430" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.13 秒</text>
-<line x1="669.9999999999984" y1="401" x2="669.9999999999984" y2="411" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="669" y="430" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.18 秒</text>
-<line x1="890.0000000000016" y1="401" x2="890.0000000000016" y2="411" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="890" y="430" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.23 秒</text>
-<line x1="1110.000000000001" y1="401" x2="1110.000000000001" y2="411" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="1110" y="430" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.28 秒</text>
-<line x1="1330.0" y1="401" x2="1330.0" y2="411" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
-<text class="svgsm" x="1330" y="430" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.33 秒</text>
-<rect x="0" y="482" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
-<rect x="0" y="482" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
-<rect x="2" y="482" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
-<text class="svglbl" x="20" y="509" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同一个作业里比，尺子是 0.002 秒；跨作业比，尺子放宽到 0.018 秒</tspan></text>
-</svg><figcaption><b>蓝点挤成一团，红点远在带外。</b><span class="capmore"><br><em>上一行同一个作业，下一行不同作业。这是这台 TPU、这个作业里量的尺子，换硬件要自己量。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测：同一个作业里，对照 5.311 秒（第 13–20 步），四格共开了五条开关（有一格同时开两条）、编出来的程序跟对照只差步数常量（离线逐条比过），5.309、5.310、5.309、5.310 秒（第 5–9 步）。</p>
-<p>📌 实测：不同作业里同一个对照配置 10 次：5.300、5.311、5.313、5.311、5.313、5.308、5.310、5.314、5.315、5.318 秒。窗口不全相同（作业第一格取第 13–20 步或第 12–19 步，其余取第 5–9 步）。</p>
+<line x1="230" y1="306" x2="1330" y2="306" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="230.0" y1="301" x2="230.0" y2="311" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="230" y="330" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.08 秒</text>
+<line x1="449.9999999999992" y1="301" x2="449.9999999999992" y2="311" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="449" y="330" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.13 秒</text>
+<line x1="669.9999999999984" y1="301" x2="669.9999999999984" y2="311" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="669" y="330" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.18 秒</text>
+<line x1="890.0000000000016" y1="301" x2="890.0000000000016" y2="311" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="890" y="330" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.23 秒</text>
+<line x1="1110.000000000001" y1="301" x2="1110.000000000001" y2="311" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="1110" y="330" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.28 秒</text>
+<line x1="1330.0" y1="301" x2="1330.0" y2="311" stroke="#80868b" stroke-width="1.0" stroke-linecap="round"/>
+<text class="svgsm" x="1330" y="330" fill="#5f6368" text-anchor="middle" style="font-size:13.1px;font-variant-numeric:tabular-nums">5.33 秒</text>
+<rect x="0" y="382" width="1400" height="50" rx="9" fill="none" stroke="#dadce0" stroke-width="1.0"/>
+<rect x="0" y="382" width="4" height="50" rx="2" fill="#1e8e3e" stroke="#1e8e3e" stroke-width="1.0"/>
+<rect x="2" y="382" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
+<text class="svglbl" x="20" y="409" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">同一个作业里重跑，尺子是 0.002 秒：快过它几十倍才算数</tspan></text>
+</svg><figcaption><b>蓝点挤成一团，红点远在带外。</b><span class="capmore"><br><em>这是这台 TPU、这个作业里量的尺子，换硬件要自己量。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测：同一个作业里，对照 5.311 秒（第 13–20 步），四格共开了五条开关（有一格同时开两条）、编出来的程序跟对照只差步数常量（离线逐条比过），5.309、5.310、5.309、5.310 秒（第 5–9 步）。</p>
 <p>⚠️ 本课推导：尺子取同一行两两之差的最大值，跟专题八的噪声尺子同一个造法；生效开关甲比对照快 0.145 秒，是同作业尺子的 72.5 倍。</p>
-<p>⚠️ 跨作业为什么更散，素材里没有拆（推断：机器、时段不同）。</p></details></figure>
-  <p>造法跟专题八一样：同样的设置跑几份，两两之差取最大，叫尺子。同一个作业里是 0.002 秒，一条生效的开关快 0.145 秒，是尺子的 72.5 倍；跨作业比，尺子要放宽到 0.018 秒。所以比收益尽量放进同一个作业。</p>
+</details></figure>
+  <p>造法跟专题八一样：同样的设置跑几份，两两之差取最大，叫尺子。同一个作业里是 0.002 秒，一条生效的开关快 0.145 秒，是尺子的 72.5 倍。所以比收益，对照和改动放进同一个作业。</p>
 <details class="foldfig"><summary><b>那几格「白跑」是怎么来的：程序跟对照逐条相同的开关，正好当重复测量</b></summary>
 
   <p>一组 8 条开关逐条拆，两条生效，1 条改了程序但步时不变，5 条编出来的程序跟对照一模一样，上卡之前就能知道它们是空操作（第十节回来讲「看产物」）；其中两条合成一格，共 4 格跟对照排在同一个作业里上了卡，正好当重复测量。</p>
@@ -2134,7 +2118,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <details class="foldfig"><summary><b>考考自己</b>：站 8：注意力反向跳块，注意力核少算约 340 毫秒，步时只快 78 毫秒。按第一节的说法，你先怀疑什么？</summary><p>省下的计算不在关键路径上。那时关键路径是小核 0 那条队列（约 4.0 秒那格录的：占步长的 88%），主核算得再快，也只是换个地方等。把 token 排序挪回主核、给小核减负，才快了 11.3%。</p></details>
   <h3 id="s4-2">4.2　小工闲着：一道屏障，快 6.9%</h3>
   <p class="station">半层底座、短文 · 站 15</p>
-  <p>在优化器之前加一道屏障，告诉编译器：优化器那段的通信，别往前挪。不改任何数值。一步从 5.311 秒（第一节解剖的那一步）到 4.946 秒（单独量、跨作业；差 0.365 秒，是跨作业尺子 0.018 秒的二十倍，本课推导）。</p>
+  <p>在优化器之前加一道屏障，告诉编译器：优化器那段的通信，别往前挪。不改任何数值。一步从 5.311 秒（第一节解剖的那一步）到 4.946 秒（单独量、跨作业；差 0.365 秒）。</p>
 <figure class="fbox fwide" id="fig-phases"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="一步按时间段切成五段，每段一根条，画的是加屏障以后这一段变了百分之几：往左是变短，往右是变长。反向循环是一步里最长的一段，2950.0 变 2599.4 毫秒，少了约 12%，省下的时间几乎都在这里；前向之前那段本来很短，180.1 变 114.4，少约 36% 也只是一小截；前向循环 920.8 不变；前后向之间 142.2 变 153.7，多约 8%；优化器段 1055.6 变 1094.9，多约 4%。合计 5248.7 变 4883.2 毫秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">快在哪一段：最长的反向循环少了 351 毫秒，其余几段增减都很小</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 这一段变了百分之几（左短右长）；条的粗细 ＝ 这一段在一步里大致多长；右边是这一段的毫秒（对照 → 加屏障）</text>
@@ -3895,7 +3879,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
 <details class="foldfig"><summary><b>常被当成一回事、其实不是的几对词</b></summary>
 
-  <table class="t9 mini" id="tab-confuse"><caption>常被当成一回事、其实不是的</caption><thead><tr><th>这个</th><th>不等于</th><th>差在哪</th></tr></thead><tbody><tr><td>关键路径</td><td>一定是小工忙不过来</td><td>主核等的是调度器排在它眼前、还没跑完的那一趟；小核 1 只忙六成，主核照样等（第一节）</td></tr><tr><td>有效 MFU</td><td>静态公式算的 MFU</td><td>分子只数模型要的；同一次运行能差将近一倍（第二节）</td></tr><tr><td>同一个作业里的差</td><td>跨作业的差</td><td>尺子差九倍：0.002 秒对 0.018 秒（第二节）</td></tr><tr><td>藏住</td><td>省掉</td><td>藏住是通信还在、主核没等；挪到小核上不等于省（第四、九节）</td></tr><tr><td>核变快</td><td>步时变快</td><td>调度器可能把周围的通信挪到没东西盖住的地方（4.4、第十一节）</td></tr><tr><td>调度器自己估的整步落到了实测附近</td><td>排得更好</td><td>校准以后估计 5167 → 3965 毫秒，上卡反而慢 9.4%（11.4）</td></tr><tr><td>末位不一样</td><td>改动改错了</td><td>不改算法的改动，融合一变末位就变；先排除竞争和初始化，再按两道轻检查判（第十二节）</td></tr><tr><td>程序一字不差</td><td>结果一定一样</td><td>程序里有竞争、或者硬件出错时，同一份程序也会跑出两种结果（第十二节、16.7）</td></tr><tr><td>每个 query 只挑 2048 个 key</td><td>注意力核就少算了</td><td>交给按块跳的核一块都跳不掉；要先按 query 收拢并集再乘（第六节）</td></tr><tr><td>训练里的稀疏注意力</td><td>推理里的稀疏注意力</td><td>推理省的是读 KV；训练里整条序列的 query 都在，省的是两两相乘的次数（第六节）</td></tr><tr><td>稠密等价 MFU</td><td>实际执行 MFU</td><td>前者拿稠密该算的数当分子，只说明同样的训练量用了多久；后者只数真做了的，才看硬件用得好不好（13.1）</td></tr><tr><td>配置键值一样</td><td>生效了</td><td>参数原本的切法一变，同一个写法可能开头就对不上；要看编出来的程序（16.3）</td></tr><tr><td>SMEM</td><td>CUDA 的 shared memory</td><td>TPU 的 SMEM 是标量单元用的一小块存储；跟 shared memory 一样由写核的人管的片上暂存是 VMEM（15.7）</td></tr><tr><td>单测逐位</td><td>上卡逐位</td><td>单个核对得上，整模型里融合和舍入点会变；激活那一刀单测逐位，上卡从第 2 步起不逐位（16.7）</td></tr></tbody></table>
+  <table class="t9 mini" id="tab-confuse"><caption>常被当成一回事、其实不是的</caption><thead><tr><th>这个</th><th>不等于</th><th>差在哪</th></tr></thead><tbody><tr><td>关键路径</td><td>一定是小工忙不过来</td><td>主核等的是调度器排在它眼前、还没跑完的那一趟；小核 1 只忙六成，主核照样等（第一节）</td></tr><tr><td>有效 MFU</td><td>静态公式算的 MFU</td><td>分子只数模型要的；同一次运行能差将近一倍（第二节）</td></tr><tr><td>藏住</td><td>省掉</td><td>藏住是通信还在、主核没等；挪到小核上不等于省（第四、九节）</td></tr><tr><td>核变快</td><td>步时变快</td><td>调度器可能把周围的通信挪到没东西盖住的地方（4.4、第十一节）</td></tr><tr><td>调度器自己估的整步落到了实测附近</td><td>排得更好</td><td>校准以后估计 5167 → 3965 毫秒，上卡反而慢 9.4%（11.4）</td></tr><tr><td>末位不一样</td><td>改动改错了</td><td>不改算法的改动，融合一变末位就变；先排除竞争和初始化，再按两道轻检查判（第十二节）</td></tr><tr><td>程序一字不差</td><td>结果一定一样</td><td>程序里有竞争、或者硬件出错时，同一份程序也会跑出两种结果（第十二节、16.7）</td></tr><tr><td>每个 query 只挑 2048 个 key</td><td>注意力核就少算了</td><td>交给按块跳的核一块都跳不掉；要先按 query 收拢并集再乘（第六节）</td></tr><tr><td>训练里的稀疏注意力</td><td>推理里的稀疏注意力</td><td>推理省的是读 KV；训练里整条序列的 query 都在，省的是两两相乘的次数（第六节）</td></tr><tr><td>稠密等价 MFU</td><td>实际执行 MFU</td><td>前者拿稠密该算的数当分子，只说明同样的训练量用了多久；后者只数真做了的，才看硬件用得好不好（13.1）</td></tr><tr><td>配置键值一样</td><td>生效了</td><td>参数原本的切法一变，同一个写法可能开头就对不上；要看编出来的程序（16.3）</td></tr><tr><td>SMEM</td><td>CUDA 的 shared memory</td><td>TPU 的 SMEM 是标量单元用的一小块存储；跟 shared memory 一样由写核的人管的片上暂存是 VMEM（15.7）</td></tr><tr><td>单测逐位</td><td>上卡逐位</td><td>单个核对得上，整模型里融合和舍入点会变；激活那一刀单测逐位，上卡从第 2 步起不逐位（16.7）</td></tr></tbody></table>
   <details class="figsrc"><summary>出处与口径</summary><p>本课归纳。</p></details>
 
 </details>
@@ -4228,7 +4212,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <rect x="2" y="512" width="3" height="50" rx="0" fill="#fff" stroke="#fff" stroke-width="1.0"/>
 <text class="svglbl" x="20" y="539" fill="#0d652d" style="font-size:17.0px;font-variant-numeric:tabular-nums"><tspan font-weight="700">「超可加」多半是口径：两个单项和合开，不是在同一份数据上量的</tspan></text>
 </svg><figcaption><b>从①看到④，一次只变一样：①→② 只把加法换成乘法，几乎不动；②→③ 换成新数据，才跑到实测④的左边。</b><span class="capmore"><br><em>点越靠左越快；推的三行是本课推导。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测：两个单项 −6.5%、−5.7% 是在原数据上测的；合开 −16.9% 是在滤掉长文档的数据上测的。另一组不含精度改动的改动（对照 5.313）三个单项按相乘推出 4.778（本课推导，不是实测），实测 4.745，比推的再快约 0.7%；单项和合开不在同一个作业，这点差不当作协同的证据（原因没查）。</p>
-<p>实测：在新数据上重测梯度 BF16 单项：5.308 → 4.650 秒（另一个作业，对照与本作业对照差 0.003 秒，在跨作业尺子 0.018 秒以内）。</p>
+<p>实测：在新数据上重测梯度 BF16 单项：5.308 → 4.650 秒（另一个作业，对照与本作业对照差 0.003 秒）。</p>
 <p>📌 为什么旧数据上量小了：原数据上最忙设备的注意力很长，把专家梯度那条链大半盖住了；只算专家梯度规约那一段的等待，原数据 153 → 新数据 500 ms，砍它就砍得多（梯度 BF16 单项省得比这还多，多出的部分没拆账）。</p>
 <p>⚠️ 本课推导：相乘那一行 ＝ 5.311 × (4.650 ÷ 5.308) × (1 − 开关甲 2.7%) × (1 − 开关乙 4.1%) ＝ 4.341（4.650 ÷ 5.308 是梯度 BF16 在新数据上的单测；开关甲、乙是那两条开关在新数据上各自的单测）；相加那一行 ＝ 5.311 × (1 − 12.2%)；旧数据相乘那一行 ＝ 5.311 × (1 − 6.5%) × (1 − 5.7%)。</p></details></figure>
   <p><b>两个单项量在原数据上，合开量在滤掉长文档的数据上。</b>原数据上注意力很长，把这条链大半盖住了（第五节），砍链的改动在那里量出来必然偏小。</p>
