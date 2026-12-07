@@ -841,7 +841,8 @@ SMALL_SCHED = mini("tab-sched-small", "同一条规矩的另外三个例子",
      "all-to-all 那一行要先加屏障才放得下：不加屏障时强交给小核，编译器把这批通信提前进反向（推断：调度之前那一步），峰值多 8.1 GiB；加了屏障它们留在优化器段。"])
 
 SEC7_HEAD = sec("s四", "四", "主核在等，多半是调度排错了") + '''
-  <p class="lead">第一节那张图里，小核 1 这一层只忙了六成，主核照样在等。<b>看到主核在等，先看小工闲不闲</b>：小工忙不过来，就给它卸活；小工闲着，多半是调度器把活排错了，或者让它白跑了。下面三个例子，都在主线 Hy4 上。</p>'''
+  <p class="lead">第一节那张图里，小核 1 这一层只忙了六成，主核照样在等。<b>看到主核在等，先看小工闲不闲</b>：小工忙不过来，就给它卸活；小工闲着，多半是调度器把活排错了，或者让它白跑了。下面三个例子，都在主线 Hy4 上。</p>
+__FIG_WAITFORK__'''
 PIECE_BARRIER = '''
   <h3>4.2　小工闲着：一道屏障，快 6.9%</h3>
   <p class="station">半层底座、短文 · 站 15</p>
@@ -1343,6 +1344,8 @@ FOOT = '''
 </body></html>'''
 
 FIGS = {
+    "__FIG_WAITFORK__": ("fig-waitfork", "fig8b-waitfork.svg", "topic08b-fig-sixty.py",
+        '<b>从上往下走一遍：先问小工闲不闲，再看三条路各做了什么。</b><br><em>三个例子在三个阶段量的，收益不能相加。</em>'),
     "__FIG_BUDGET__": ("fig-budget", "fig8b-budget.svg", "topic08b-fig-frame.py",
         '<b>上面绿条是理想，下面是实测：蓝是在算，红是在等。</b><br><em>一步的账取 profile 里的一步；绿条按每设备峰值算。</em>'),
     "__FIG_HIDE__": ("fig-hide", "fig8b-hide.svg", "topic08b-fig-frame.py",
