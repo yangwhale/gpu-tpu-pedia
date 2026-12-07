@@ -115,6 +115,21 @@ body.figonly section .note:not(.vocab), body.figonly section p.bridge, body.figo
 .trail-t{font-size:14px;color:var(--gray);margin:16px 0 0}
 .hero:before{opacity:.12 !important}
 .hook{max-width:820px}
+.kcards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 12px;max-width:1240px}
+.kc{border-radius:14px;padding:16px 18px 14px;border:1px solid transparent}
+.kc .kn{font-size:30px;font-weight:800;line-height:1.15;white-space:nowrap}
+.kc .ks{font-size:14.5px;color:var(--ink);margin-top:6px;line-height:1.45}
+.kc.kb{background:var(--blue-l);border-color:#aecbfa}.kc.kb .kn{color:var(--blue-d)}
+.kc.kg{background:var(--green-l);border-color:#a8dab5}.kc.kg .kn{color:#137333}
+.kc.ky{background:var(--yellow-l);border-color:#fdd663}.kc.ky .kn{color:#b06000}
+.kcards.sm{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
+.kcards.sm .kn{font-size:24px}
+.kc.kr{background:var(--red-l);border-color:#f6aea9}.kc.kr .kn{color:#c5221f}
+.kc.kp{background:#f3e8fd;border-color:#d7aefb}.kc.kp .kn{color:#8430ce}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.cchips span{font-size:14px;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--gray)}
+p.kline{font-size:26px;font-weight:700;color:var(--red);margin:10px 0 6px}
+p.kwho{font-size:14.5px;color:var(--gray);margin:2px 0 8px}
 .tgood .trail .tk{color:#1a73e8}
 .tgood .trail .st.end .tk{color:#188038}
 .extband{margin:56px 0 8px;padding:14px 22px;border-top:3px solid #9aa0a6;border-bottom:1px solid #dadce0;background:#f8f9fa;color:#5f6368;font-size:17px}
@@ -164,6 +179,11 @@ def _cn(n):
 def nsec(n, title):
     """按阿拉伯数字给节号（12-07 起新写的节头用它，免得跟按旧节号改指针的脚本打架）。"""
     return sec("s" + _cn(n), _cn(n), title)
+
+
+def kcards(cards, cls="sm"):
+    """一排彩色数字卡（12-07 首屏起）：cards ＝ [(颜色 kb/kg/ky/kp/kr, 大字, 一行小字), …]。"""
+    return ('\n  <div class="kcards %s">' % cls + "".join('<div class="kc %s"><div class="kn">%s</div><div class="ks">%s</div></div>' % c for c in cards) + '</div>\n')
 
 
 def quiz(q, a):
@@ -228,13 +248,19 @@ HERO = '''
     ／ <b>GPU→TPU 训练性能优化</b>
     <a class="lecbtn" href="topic-09-lecture.html">📝 讲义（授课稿）</a></div>
   <h1>GPU→TPU 训练性能优化</h1>
-  <div class="hook">
-    公开的 Hy4（770B 总参、49B 激活的多模态 MoE），在 64 片 TPU v7x（128 个设备）上、三条定死的条件下训练：从 20 层 12.9 秒（原始代码）优化到层数翻倍的 39 层 3.9 秒，有效 MFU 4.3% → 25.9%。中途拿一步看：实测 5.31 秒，按峰值只要 0.58 秒，差九倍；这一讲讲这九倍去哪了、怎么一截一截要回来。最后换到同系列一个 32 头的配置，给稀疏注意力（DSA）手写一颗核：单层 256K（一个分片单测）快 5.9 倍，整模型 256K 同作业对稠密快 2.60 倍（第六节）。<br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">MFU 都是「有效 MFU」：只数模型真正需要的计算（第二节）；首尾两个数量在长图文上，编年史前两段量在短文上（第三节）。</small><br>
-    <em>不在关键路径上的，省了也白省。</em><br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">另两条：先把数量准，短文上两种口径差近一倍，跨作业尺子 0.018 秒、同作业 0.002 秒（第二节）；主核在等，先看小工闲不闲，账上的「等通信」也可能是在等最忙的那颗设备（第四到六节）。</small><br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">给要把训练从 GPU 搬到 TPU 上调性能的工程师：听完能照七步查一个慢训练。</small>
+  <div class="kcards">
+    <div class="kc kb"><div class="kn">12.9 s → 3.9 s</div><div class="ks">一步的步时（20 层 → 层数翻倍的 39 层）</div></div>
+    <div class="kc kg"><div class="kn">4.3% → 25.9%</div><div class="ks">有效 MFU（只数模型真正要的计算）</div></div>
+    <div class="kc ky"><div class="kn">差 9 倍</div><div class="ks">中途一步：实测 5.31 s，按峰值只要 0.58 s</div></div>
+    <div class="kc kp"><div class="kn">5.9× → 2.6×</div><div class="ks">高潮：手写稀疏注意力核，单层 → 整模型（256K）</div></div>
   </div>
+  <div class="cchips"><span>公开的 Hy4 · 770B 总参 / 49B 激活</span><span>64 片 TPU v7x</span><span>每设备 4096 token</span><span>Muon 优化器</span></div>
+  <p class="kline">不在关键路径上的，省了也白省。</p>
+  <p class="kwho">🎯 给要把训练从 GPU 搬到 TPU 上调性能的工程师 · 听完能照七步查一个慢训练</p>
+''' + fold('口径怎么算：这几个数量在哪、跟谁比', '''  <p>步时与有效 MFU 量在按生产图像比例的长图文上：20 层底座原始代码 12.9 秒、4.3%，优化到层数翻倍的 39 层 3.9 秒、25.9%；编年史前两段量在短文上（第三节）。MFU 都是「有效 MFU」：只数模型真正需要的计算（第二节）。编译约 25 分钟 → 3 分钟。</p>
+  <p>差 9 倍：半层底座、短文上那一步实测 5.31 秒，有用的计算按每设备峰值 1155 TFLOP/s 只要 0.58 秒（第一节）。</p>
+  <p>稀疏核：同系列一个 32 头配置；单层 256K 快 5.9 倍是一个分片的单测（前向＋反向，不含跨卡收 KV），整模型 256K 同作业对稠密快 2.60 倍（第六节）。同一套查法换到 Hy4 flash（激活约 12B），一夜 4.76 → 3.24 秒（随机权重，只看相对；延伸阅读第十六节）。</p>
+  <p>另两条：先把数量准，短文上两种口径差近一倍，同作业尺子 0.002 秒、跨作业 0.018 秒（第二节）；主核在等，先看小工闲不闲，账上的「等通信」也可能是在等最忙的那颗设备（第四到六节）。</p>''') + '''
   <div class="chips">
     <span class="chip">前置 <b>专题二</b>（TensorCore、SparseCore，本讲叫主核、小核）、<b>专题五</b>（FSDP、all-gather）、<b>专题七</b>（MFU、读一条通信）、<b>专题八</b>（尺子）</span>
     <span class="chip">口径 <b>截至 2026-12-07</b></span>
@@ -588,7 +614,8 @@ FRONT_P3 = mini("tab-front3", "站 8–12：小核队列，再回到排法",
 
 SEC_STRUCT = sec("s三", "三", "先动大结构：先定切法，再抠细节") + '''
   <p class="station">编年史 · 站 0–12 · 64 片 v7x，20 层底座</p>
-  <p class="lead">编年史从生产配方原样跑起，先用 20 层底座、短文数据：一步 «FRONT_BASE_S» 秒、有效 MFU «FRONT_BASE_MFU_T»%，13 站以后 «FRONT_END_S» 秒、«FRONT_END_MFU»%。同一份原始代码换长图文量是 12.9 秒、4.3%（页首那两个数）。</p>
+  <p class="lead">20 层底座、短文数据，从生产配方原样跑起：</p>
+''' + kcards([("kr", "12.743 s", "原样跑；主核 59.3% 在等通信"), ("kb", "−45.4%", "第一刀：按专家切，每层要搬的 77 → 12 GB"), ("kg", "−29.0%", "第二刀：搬来已验证的整套注意力配置"), ("ky", "2.731 s", "13 站以后（有效 MFU 2.30% → 12.25%）")]) + '''
 __FIG_FRONT__
 ''' + fold('原样跑那一步的 profile 全貌（截图）', '''
 __SHOT_OV__
@@ -735,7 +762,8 @@ CAP_TABLE = mini("tab-cap", "",
      "推断：「本该省」按最忙设备每个子块的实测耗时（前向 ＋ 反向）乘层数估算，是上限。"])
 
 SEC_BUSY = sec("s五", "五", "最忙的那个设备") + '''
-  <p class="lead">长文档让一个设备多算，所有设备都得等它。负载不均还会伪装：在别的设备的 profile 上，它看着像核慢（5.1）；第六节在稀疏核上，它还伪装成「等通信」。</p>
+  <p class="lead">长文档让一个设备多算，所有设备都得等它；负载不均还会伪装。</p>
+''' + kcards([("kr", "66 对 8", "一颗芯片分到一整篇：子块数差八倍"), ("ky", "578 → 148 ms", "滤掉长文档：该省的 对 实际省的"), ("kb", "？", "剩下的四百多毫秒去哪了（5.4）")]) + '''
 ''' + PIECE_BUSIEST + '''
   <p class="bridge">那把长文档滤掉，最忙那颗的活少了，步时能快多少？</p>
   <details class="foldfig"><summary><b>这一段出现的几个「对照」各是哪一格</b>：5.476、5.448、5.311、5.300</summary>
@@ -856,7 +884,7 @@ SMALL_SCHED = mini("tab-sched-small", "同一条规矩的另外三个例子",
      "all-to-all 那一行要先加屏障才放得下：不加屏障时强交给小核，编译器把这批通信提前进反向（推断：调度之前那一步），峰值多 8.1 GiB；加了屏障它们留在优化器段。"])
 
 SEC7_HEAD = sec("s四", "四", "主核在等，多半是调度排错了") + '''
-  <p class="lead">小核 1 只忙六成，主核照样在等（第一节）。<b>看到主核在等，先看小工闲不闲</b>：三条路，三个例子，都在主线 Hy4 上。</p>
+  <p class="lead">小核 1 只忙六成，主核照样在等（第一节）。下面三个例子都在主线 Hy4 上，各走一条路。</p>
 __FIG_WAITFORK__'''
 PIECE_BARRIER = '''
   <h3>4.2　小工闲着：一道屏障，快 6.9%</h3>

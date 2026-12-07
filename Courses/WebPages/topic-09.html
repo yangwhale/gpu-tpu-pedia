@@ -762,6 +762,21 @@ body.figonly section .note:not(.vocab), body.figonly section p.bridge, body.figo
 .trail-t{font-size:14px;color:var(--gray);margin:16px 0 0}
 .hero:before{opacity:.12 !important}
 .hook{max-width:820px}
+.kcards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 12px;max-width:1240px}
+.kc{border-radius:14px;padding:16px 18px 14px;border:1px solid transparent}
+.kc .kn{font-size:30px;font-weight:800;line-height:1.15;white-space:nowrap}
+.kc .ks{font-size:14.5px;color:var(--ink);margin-top:6px;line-height:1.45}
+.kc.kb{background:var(--blue-l);border-color:#aecbfa}.kc.kb .kn{color:var(--blue-d)}
+.kc.kg{background:var(--green-l);border-color:#a8dab5}.kc.kg .kn{color:#137333}
+.kc.ky{background:var(--yellow-l);border-color:#fdd663}.kc.ky .kn{color:#b06000}
+.kcards.sm{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
+.kcards.sm .kn{font-size:24px}
+.kc.kr{background:var(--red-l);border-color:#f6aea9}.kc.kr .kn{color:#c5221f}
+.kc.kp{background:#f3e8fd;border-color:#d7aefb}.kc.kp .kn{color:#8430ce}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.cchips span{font-size:14px;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--gray)}
+p.kline{font-size:26px;font-weight:700;color:var(--red);margin:10px 0 6px}
+p.kwho{font-size:14.5px;color:var(--gray);margin:2px 0 8px}
 .tgood .trail .tk{color:#1a73e8}
 .tgood .trail .st.end .tk{color:#188038}
 .extband{margin:56px 0 8px;padding:14px 22px;border-top:3px solid #9aa0a6;border-bottom:1px solid #dadce0;background:#f8f9fa;color:#5f6368;font-size:17px}
@@ -893,13 +908,22 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     ／ <b>GPU→TPU 训练性能优化</b>
     <a class="lecbtn" href="topic-09-lecture.html">📝 讲义（授课稿）</a></div>
   <h1>GPU→TPU 训练性能优化</h1>
-  <div class="hook">
-    公开的 Hy4（770B 总参、49B 激活的多模态 MoE），在 64 片 TPU v7x（128 个设备）上、三条定死的条件下训练：从 20 层 12.9 秒（原始代码）优化到层数翻倍的 39 层 3.9 秒，有效 MFU 4.3% → 25.9%。中途拿一步看：实测 5.31 秒，按峰值只要 0.58 秒，差九倍；这一讲讲这九倍去哪了、怎么一截一截要回来。最后换到同系列一个 32 头的配置，给稀疏注意力（DSA）手写一颗核：单层 256K（一个分片单测）快 5.9 倍，整模型 256K 同作业对稠密快 2.60 倍（第六节）。<br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">MFU 都是「有效 MFU」：只数模型真正需要的计算（第二节）；首尾两个数量在长图文上，编年史前两段量在短文上（第三节）。</small><br>
-    <em>不在关键路径上的，省了也白省。</em><br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">另两条：先把数量准，短文上两种口径差近一倍，跨作业尺子 0.018 秒、同作业 0.002 秒（第二节）；主核在等，先看小工闲不闲，账上的「等通信」也可能是在等最忙的那颗设备（第四到六节）。</small><br>
-    <small style="font-size:14px;line-height:1.6;display:inline-block;color:var(--gray)">给要把训练从 GPU 搬到 TPU 上调性能的工程师：听完能照七步查一个慢训练。</small>
+  <div class="kcards">
+    <div class="kc kb"><div class="kn">12.9 s → 3.9 s</div><div class="ks">一步的步时（20 层 → 层数翻倍的 39 层）</div></div>
+    <div class="kc kg"><div class="kn">4.3% → 25.9%</div><div class="ks">有效 MFU（只数模型真正要的计算）</div></div>
+    <div class="kc ky"><div class="kn">差 9 倍</div><div class="ks">中途一步：实测 5.31 s，按峰值只要 0.58 s</div></div>
+    <div class="kc kp"><div class="kn">5.9× → 2.6×</div><div class="ks">高潮：手写稀疏注意力核，单层 → 整模型（256K）</div></div>
   </div>
+  <div class="cchips"><span>公开的 Hy4 · 770B 总参 / 49B 激活</span><span>64 片 TPU v7x</span><span>每设备 4096 token</span><span>Muon 优化器</span></div>
+  <p class="kline">不在关键路径上的，省了也白省。</p>
+  <p class="kwho">🎯 给要把训练从 GPU 搬到 TPU 上调性能的工程师 · 听完能照七步查一个慢训练</p>
+<details class="foldfig"><summary><b>口径怎么算：这几个数量在哪、跟谁比</b></summary>
+  <p>步时与有效 MFU 量在按生产图像比例的长图文上：20 层底座原始代码 12.9 秒、4.3%，优化到层数翻倍的 39 层 3.9 秒、25.9%；编年史前两段量在短文上（第三节）。MFU 都是「有效 MFU」：只数模型真正需要的计算（第二节）。编译约 25 分钟 → 3 分钟。</p>
+  <p>差 9 倍：半层底座、短文上那一步实测 5.31 秒，有用的计算按每设备峰值 1155 TFLOP/s 只要 0.58 秒（第一节）。</p>
+  <p>稀疏核：同系列一个 32 头配置；单层 256K 快 5.9 倍是一个分片的单测（前向＋反向，不含跨卡收 KV），整模型 256K 同作业对稠密快 2.60 倍（第六节）。同一套查法换到 Hy4 flash（激活约 12B），一夜 4.76 → 3.24 秒（随机权重，只看相对；延伸阅读第十六节）。</p>
+  <p>另两条：先把数量准，短文上两种口径差近一倍，同作业尺子 0.002 秒、跨作业 0.018 秒（第二节）；主核在等，先看小工闲不闲，账上的「等通信」也可能是在等最忙的那颗设备（第四到六节）。</p>
+</details>
+
   <div class="chips">
     <span class="chip">前置 <b>专题二</b>（TensorCore、SparseCore，本讲叫主核、小核）、<b>专题五</b>（FSDP、all-gather）、<b>专题七</b>（MFU、读一条通信）、<b>专题八</b>（尺子）</span>
     <span class="chip">口径 <b>截至 2026-12-07</b></span>
@@ -1882,7 +1906,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </div></section>
 <section id="s三"><div class="wrap"><div class="stn"><span class="badge">第 三 节</span><h2>先动大结构：先定切法，再抠细节</h2></div>
   <p class="station">编年史 · 站 0–12 · 64 片 v7x，20 层底座</p>
-  <p class="lead">编年史从生产配方原样跑起，先用 20 层底座、短文数据：一步 12.743 秒、有效 MFU 2.30%，13 站以后 2.731 秒、12.25%。同一份原始代码换长图文量是 12.9 秒、4.3%（页首那两个数）。</p>
+  <p class="lead">20 层底座、短文数据，从生产配方原样跑起：</p>
+
+  <div class="kcards sm"><div class="kc kr"><div class="kn">12.743 s</div><div class="ks">原样跑；主核 59.3% 在等通信</div></div><div class="kc kb"><div class="kn">−45.4%</div><div class="ks">第一刀：按专家切，每层要搬的 77 → 12 GB</div></div><div class="kc kg"><div class="kn">−29.0%</div><div class="ks">第二刀：搬来已验证的整套注意力配置</div></div><div class="kc ky"><div class="kn">2.731 s</div><div class="ks">13 站以后（有效 MFU 2.30% → 12.25%）</div></div></div>
+
 <figure class="fbox fwide" id="fig-front"><svg viewBox="0 0 1400 796" width="100%" role="img" aria-label="前半程 20 层底座，十三站的步时：站 0 原样跑：专家按 FSDP 切 12.743 秒；站 1 换切法：权重只收八分之一，其余挪 token 6.951 秒，-45.4%；站 2 搬来已上线的注意力配置（少重算、块更大） 4.948 秒，-29.0%；站 3 换新版的专家矩阵乘 kernel 4.601 秒，-7.0%；站 4 专家权重收集流水化 4.260 秒，-7.5%；站 5 注意力的通信改成收压缩后的中间量 4.101 秒，-3.7%；站 6 注意力里几次小矩阵乘并成一次 4.021 秒，-2.0%；站 7 Muon 换切法只搬一段 3.577 秒，-11.2%；站 8 注意力反向跳过空块 3.496 秒，-2.2%；站 9 token 排序挪回主核 3.100 秒，-11.3%；站 10 数据换成离线预打包 3.031 秒，-2.4%；站 11 MoE 缓冲只读写有效行 2.946 秒，-2.9%；站 12 对照参照，重分小核的活 ＋ 缓冲 4 倍 2.731 秒，-7.3%。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">前半程：20 层底座，13 站，12.743 → 2.731 秒</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 步时；颜色 ＝ 这一刀打在哪类瓶颈上（最上面灰框是原样起点，不算一刀）；右边是这一刀对同作业对照快了多少</text>
@@ -2030,7 +2057,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p class="bridge">有效 MFU 11% 是高还是低？拿公开模型放进同样条件比，放在延伸阅读第八节。下一节回到这一讲最常见的现象：主核在等。</p>
 </div></section>
 <section id="s四"><div class="wrap"><div class="stn"><span class="badge">第 四 节</span><h2>主核在等，多半是调度排错了</h2></div>
-  <p class="lead">小核 1 只忙六成，主核照样在等（第一节）。<b>看到主核在等，先看小工闲不闲</b>：三条路，三个例子，都在主线 Hy4 上。</p>
+  <p class="lead">小核 1 只忙六成，主核照样在等（第一节）。下面三个例子都在主线 Hy4 上，各走一条路。</p>
 <figure class="fbox fwide" id="fig-waitfork"><svg viewBox="0 0 1400 782" width="100%" role="img" aria-label="一张分叉图。顶上一个框：主核停着等。往下先问一句：小工闲不闲？分三条路。左边：小工忙不过来（小核 0 那条队占了步长的 88%），给它卸活：token 排序挪回主核，快 11.3%。中间：小工闲着（反向里小核忙的时间前后都是 1936 毫秒），是调度排错了：加一道屏障，快 6.9%。右边：小工在白跑（优化器搬的份数比设计多），只搬该搬的：只沿一个轴搬快 11.2%，去掉白搬快 6.3%。底下一条灰框：真卡在链路带宽上的，本讲只有每层专家权重那一条，每设备约 186 GB/s，只能少搬字节。"><defs><marker id="ah-80868b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#80868b"/></marker><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">主核在等：先看小工闲不闲</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">三条路各配本讲一个例子；括号里是在第四节哪一小节、快了多少</text>
@@ -2441,7 +2468,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p class="bridge">三个例子都在问同一件事：主核在等谁？有时候它等的是另一颗设备。</p>
 </div></section>
 <section id="s五"><div class="wrap"><div class="stn"><span class="badge">第 五 节</span><h2>最忙的那个设备</h2></div>
-  <p class="lead">长文档让一个设备多算，所有设备都得等它。负载不均还会伪装：在别的设备的 profile 上，它看着像核慢（5.1）；第六节在稀疏核上，它还伪装成「等通信」。</p>
+  <p class="lead">长文档让一个设备多算，所有设备都得等它；负载不均还会伪装。</p>
+
+  <div class="kcards sm"><div class="kc kr"><div class="kn">66 对 8</div><div class="ks">一颗芯片分到一整篇：子块数差八倍</div></div><div class="kc ky"><div class="kn">578 → 148 ms</div><div class="ks">滤掉长文档：该省的 对 实际省的</div></div><div class="kc kb"><div class="kn">？</div><div class="ks">剩下的四百多毫秒去哪了（5.4）</div></div></div>
+
 
   <h3 id="s5-1">5.1　一颗芯片分到一整篇长文档，大家都等它</h3>
   <p class="station">半层底座、短文 · 衔接①之后</p>
@@ -2671,7 +2701,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </div></section>
 <section id="s六"><div class="wrap"><div class="stn"><span class="badge">第 六 节</span><h2>长序列 ＋ 稀疏注意力：手写一颗核</h2></div>
   <p class="station">换一个配置 · 同系列 32 头的配置（要用稀疏注意力训练）· 同样 64 片 v7x · 32K 到 256K</p>
-  <p class="lead">主线讲完，换到同系列一个 32 头的配置（35 层，同样 64 片）。新要求两条：序列拉到 256K，每个设备 16K 个 token；注意力换成稀疏的（DSA），每个 query 只挑 2048 个 key。</p>
+  <p class="lead">主线讲完，换到同系列一个 32 头的配置（35 层，64 片）。新要求：序列拉到 256K，注意力换成稀疏的（DSA，每个 query 只挑 2048 个 key）。</p>
+
+  <div class="kcards sm"><div class="kc kr"><div class="kn">＝ 稠密</div><div class="ks">原来的块稀疏核：一块都跳不掉</div></div><div class="kc ky"><div class="kn">29 轮</div><div class="ks">手写 Pallas 核：拼单 ＋ 小工搬、师傅算</div></div><div class="kc kb"><div class="kn">5.9×</div><div class="ks">单层 256K（一个分片单测）</div></div><div class="kc kg"><div class="kn">2.6×</div><div class="ks">整模型 256K，同作业对稠密</div></div></div>
+
   <p>替每个 query 挑 key 的是一个轻量的稀疏索引器（indexer）。</p>
 
   <h3 id="s6-1">6.1　原来的核：挑了 2048 个，一块都没跳掉</h3>
@@ -3751,7 +3784,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <p class="bridge">整模型怎么一刀刀推到 2.60 倍、核里的先后和正确怎么保证，在延伸阅读第十三到十五节。</p>
 </div></section>
 <section id="s七"><div class="wrap"><div class="stn"><span class="badge">第 七 节</span><h2>拿回去用</h2></div>
-  <p class="lead">同一套查法换到同族小一号的 Hy4 flash（激活约 12B）：一夜七刀，一步 4.76 秒压到 3.24 秒，少三成（随机权重起跑，只看相对）。七刀里四刀是照前面的规矩扫出来的，三刀得新写（延伸阅读第十六节）。<b>以往模型上的优化，一部分能直接拿来扫新模型；剩下的，得新写。</b></p>
+
+  <div class="kcards sm"><div class="kc kb"><div class="kn">4.76 → 3.24 s</div><div class="ks">Hy4 flash 一夜七刀，少三成（随机权重，只看相对）</div></div><div class="kc kg"><div class="kn">4 刀</div><div class="ks">照前面的规矩扫出来的</div></div><div class="kc ky"><div class="kn">3 刀</div><div class="ks">得新写（延伸阅读第十六节）</div></div></div>
+
+  <p class="lead">以往模型上的优化，一部分能直接拿来扫新模型；剩下的，得新写。</p>
 
   <div class="sixcard" id="tab-six"><div class="sixt">一讲七句话：每一节留下的那一句</div>
   <div class="sixrow"><span class="sixn">一</span><span class="sixh">一步的时间去哪了</span><span class="sixs">步时 ＝ 在算 ＋ 在等 ＋ 空着；只有露出的那一截算进步时，最长的那条依赖链决定步时</span></div>
