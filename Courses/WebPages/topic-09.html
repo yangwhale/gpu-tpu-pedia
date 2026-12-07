@@ -1220,7 +1220,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <div class="wrap">
 <div class="foundbox" id="found">
   <div class="ft">开场：这次调优查清的 30 件事</div>
-  <p class="fsub">台上只看主线上的 7 件：前四件快了一大截，后三件省了活却没快、或者读错了。</p>
+  <p class="fsub">台上只看主线上的 7 件，按讲的顺序排：有的一刀快一大截，有的省了活却没快，有的一开始读错了。</p>
   <table class="t9 ftab"><thead><tr><th>现象</th><th>多大</th><th>在哪讲</th></tr></thead><tbody>
 <tr><td>原样跑（短文 12.743 秒），主核 59.3% 在等通信</td><td class="fimp">改切法一刀 −45.4%：每层每设备要搬的约 77 → 12 GB</td><td><a href="#s三">第三节 · 站 1</a></td></tr>
 <tr><td>注意力反向跳块，少算约 340 毫秒</td><td class="fimp">步时只快 78 毫秒</td><td><a href="#s四">第四节 · 4.1</a></td></tr>
@@ -1954,7 +1954,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <figure class="fbox fwide shot" id="shot-ep8"><img src="media/topic08b-shot-ep8.webp" loading="lazy" alt="站 1 之后的同一位置：反向一层的等待从 246 毫秒降到 34 毫秒（窗宽跟上一张不同，只看框里的数；图上标题里的 EP 8 就是换成专家并行）。① 红框：专家权重收集的完成点，7.0 毫秒；② 红框：FP32 专家梯度规约的完成点，21.1 毫秒；③ 绿框：专家矩阵乘，13.7 毫秒；④ 橙框：新换来的 token 收发的完成点，5.6 毫秒" style="width:100%;height:auto;border:1px solid #dadce0;border-radius:6px">
 <figcaption><b>站 1 之后的同一位置：反向一层的等待从 246 毫秒降到 34 毫秒（窗宽跟上一张不同，只看框里的数；图上标题里的 EP 8 就是换成专家并行）</b><ol class="shotkey" style="margin:.3em 0 .2em 1.2em;padding:0;list-style:none"><li>① 红框：专家权重收集的完成点，7.0 毫秒</li><li>② 红框：FP32 专家梯度规约的完成点，21.1 毫秒</li><li>③ 绿框：专家矩阵乘，13.7 毫秒</li><li>④ 橙框：新换来的 token 收发的完成点，5.6 毫秒</li></ol><details class="figsrc"><summary>出处与口径</summary><p>这一层等通信 ①＋②＋④ ＝ 33.7 毫秒（站 0 是 246.1）；一层从约 466 毫秒缩到 126 毫秒。实测：XProf，站 1 那一格，窗宽 138 毫秒（上一张站 0 是 427 毫秒，两张横向比例不同）。</p></details></figcaption></figure>
 
-  <p><b>先看等的比算的多多少：多几倍，先减字节。</b>接着搬来已上线的那一包配置（−29.0%）、换新版分组矩阵乘核（−7.0%）。</p>
+  <p>第二刀不是自己发明的：另一个已经上线、过了数值准入的较小模型有一套注意力配置，直接搬过来（−29.0%）；再换新版分组矩阵乘核（−7.0%）。</p>
+  <div class="note"><span class="t">先定切法，再抠细节</span>等的比算的多几倍，怎么排都藏不住，先换切法、减字节。两刀（按专家切 −45.4%，搬来已验证的注意力配置 −29.0%），一步从 12.743 秒到 4.948 秒，砍掉约六成（本课推导：4.948 ÷ 12.743 ≈ 0.39）；后面每一刀最多快一成多。</div>
 <details class="foldfig"><summary><b>站 0–3 逐站四件事：看到什么、怎么判断、做了什么、快了多少</b></summary>
 
   <table class="t9 mini" id="tab-front1"><caption>站 0–3：通信字节</caption><thead><tr><th>站</th><th>看到什么</th><th>怎么判断的</th><th>做了什么</th><th>快了多少（对同作业对照）</th></tr></thead><tbody><tr><td>0 → 1</td><td>一步里主核 59.3% 的时间在等通信，大半在等专家权重的收发</td><td>反向一层等 246.1 毫秒，专家矩阵乘只有 63.3；通信进行的那段时间里，主核上一个计算都没有。专家按 FSDP 切，字节本身太多，怎么排都藏不住（字节账见 3.1 的折叠）</td><td>换切法：专家轴复用上下文并行那 8 份，每 16 个设备一组合管 32 个专家，组内仍按 FSDP 收齐本组的专家（专家字节降到原来的约八分之一），另外换来 token 通信，约是专家字节的四分之一</td><td>12.743 → 6.951 秒（−45.4%）</td></tr><tr><td>2</td><td>步时砍掉一半以后，注意力计算仍要约 1,975 毫秒</td><td>另一个较小的模型已经上线、过了数值准入的那套注意力配置，可以直接搬</td><td>搬过来（存注意力输出、调注意力块大小、免一次重排）＋ 层调度器（编译器里专给通信找搭档计算的一道排程，11.4 细讲）</td><td>6.951 → 4.948 秒（−29.0%，对同作业里站 1 加小核分工那格 6.971 秒）；注意力计算 1,975 → 796 毫秒</td></tr><tr><td>3</td><td>专家的矩阵乘用的还是旧版核</td><td>没单独诊断：新版核已经在别处验证过</td><td>换新版分组矩阵乘核</td><td>4.948 → 4.601 秒（−7.0%）</td></tr></tbody></table>
@@ -2005,7 +2006,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   
 
 
-  <p class="bridge">有效 MFU 11% 是高还是低？拿公开模型放进同样条件比，放在第八节当延伸阅读。那一回还查出一条线索：长文档让最忙的设备多算了很多块。下面直接从半层底座起点找关键路径。</p>
+  <p class="bridge">有效 MFU 11% 是高还是低？拿公开模型放进同样条件比，放在延伸阅读第八节。下一节回到这一讲最常见的现象：主核在等。</p>
 </div></section>
 <section id="s四"><div class="wrap"><div class="stn"><span class="badge">第 四 节</span><h2>主核在等，多半是调度排错了</h2></div>
   <p class="lead">第一节那张图里，小核 1 这一层只忙了六成，主核照样在等。<b>看到主核在等，先看小工闲不闲</b>：小工忙不过来，就给它卸活；小工闲着，多半是调度器把活排错了，或者让它白跑了。下面三个例子，都在主线 Hy4 上。</p>
@@ -2252,7 +2253,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </details>
 
   
-  <div class="note"><span class="t">少搬字节之前，先查有没有白搬的</span>查法：按精度合计编译产物里通信的字节，对设计份数。第九节那条链要改精度才能再短；优化器这两趟不用改，它本来就不该搬。</div>
+  <div class="note"><span class="t">少搬字节之前，先查有没有白搬的</span>查法：按精度合计编译产物里通信的字节，对设计份数。延伸阅读第九节那条链要改精度才能再短；优化器这两趟不用改，它本来就不该搬。</div>
 <details class="foldfig"><summary><b>怎么查出来的、还有哪些同类：沿编译产物追操作数；另一类权重用「全收再切」也在白搬</b></summary>
 
   <ul>
@@ -2584,9 +2585,9 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <details class="foldfig"><summary><b>考考自己</b>：滤掉长文档以后，如果再把注意力的活砍掉一半，步时会快多少？</summary><p>几乎不快。现在主核在等专家权重那条链，注意力已经比它短了；再砍注意力，主核只是多等一会儿。要先把那条链变短或者藏起来（第九节）。</p></details>
 
   <p class="trail-t">回看：这一节的调查线（每一步只看一个数）</p>
-  <div class="trail"><div class="st"><div class="tq">① 现象（5.2）</div><div class="tk">−148 ms</div><div class="tw">滤掉长文档，一步只快 2.7%</div></div><div class="ar">→</div><div class="st"><div class="tq">② 预期（5.2）</div><div class="tk">−578 ms</div><div class="tw">按省下的块数推，本该省这么多</div></div><div class="ar">→</div><div class="st"><div class="tq">③ 一重一轻（5.3）</div><div class="tk">＋541 ms</div><div class="tw">注意力少了，等专家权重通信的时间多了</div></div><div class="ar">→</div><div class="st"><div class="tq">④ 等的是谁（5.4）</div><div class="tk">一条链</div><div class="tw">每层专家权重的收集和梯度规约，在小核上</div></div><div class="ar">→</div><div class="st"><div class="tq">⑤ 为什么（5.4）</div><div class="tk">≈ 130 ms</div><div class="tw">注意力本来就压在链底下，只有超出的那截兑现</div></div><div class="ar">→</div><div class="st end"><div class="tq">⑥ 下一步</div><div class="tk">砍链</div><div class="tw">第九节</div></div></div>
+  <div class="trail"><div class="st"><div class="tq">① 现象（5.2）</div><div class="tk">−148 ms</div><div class="tw">滤掉长文档，一步只快 2.7%</div></div><div class="ar">→</div><div class="st"><div class="tq">② 预期（5.2）</div><div class="tk">−578 ms</div><div class="tw">按省下的块数推，本该省这么多</div></div><div class="ar">→</div><div class="st"><div class="tq">③ 一重一轻（5.3）</div><div class="tk">＋541 ms</div><div class="tw">注意力少了，等专家权重通信的时间多了</div></div><div class="ar">→</div><div class="st"><div class="tq">④ 等的是谁（5.4）</div><div class="tk">一条链</div><div class="tw">每层专家权重的收集和梯度规约，在小核上</div></div><div class="ar">→</div><div class="st"><div class="tq">⑤ 为什么（5.4）</div><div class="tk">≈ 130 ms</div><div class="tw">注意力本来就压在链底下，只有超出的那截兑现</div></div><div class="ar">→</div><div class="st end"><div class="tq">⑥ 换个角度</div><div class="tk">最忙那颗</div><div class="tw">大家都等它；它的活少了，省下的也只兑现超出链的一截</div></div></div>
 
-  <p class="bridge">下一节就砍这条链。可它为什么这么长，能不能缩？</p>
+  <p class="bridge">主线 Hy4 讲到这里。下一节换一个配置、提一个新要求：长文 ＋ 稀疏注意力。</p>
 </div></section>
 <section id="s六"><div class="wrap"><div class="stn"><span class="badge">第 六 节</span><h2>长文 ＋ 稀疏注意力：手写一颗核</h2></div>
   <p class="station">换一个配置 · 同系列 32 头的配置（要用稀疏注意力训练）· 同样 64 片 v7x · 32K 到 256K</p>
