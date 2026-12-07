@@ -752,17 +752,6 @@ table.ftab tr.fgrp td{background:var(--blue-l);padding:1px 12px;border-bottom:no
 table.ftab tr.fgrp span{color:var(--gray);font-size:13px}
 .newtag{margin-right:4px}
 .foundbox .fnote{font-size:13px;color:var(--gray);margin:2px 0;line-height:1.5}
-.foundbox .flegend{margin:2px 0 6px;font-size:13px}
-.foundbox .flegend .chip{margin-right:6px}
-.foundbox .chip{display:inline-block;padding:1px 9px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.foundbox .chip.r{background:#fce8e6;color:#c5221f}
-.foundbox .chip.y{background:#fef7e0;color:#b06000}
-.foundbox .chip.g{background:#f1f3f4;color:#5f6368}
-table.ftab td.fph b{font-weight:600}
-table.ftab td.fph{width:50%}
-table.ftab td.fimp{width:34%}
-.foundbox .fdet{display:block;color:var(--gray);font-size:13px;line-height:1.5;margin:2px 0 4px}
-table.ftab tr.fgrp td{border-left:4px solid var(--blue)}
 .foundbox .fbridge{font-weight:600;margin:2px 0 4px}
 /* 11-16 负责人：默认折叠时，屏上要讲的框不能跟着藏 —— 一句话框、先想一想、调查线标题、公式卡说明、节末过渡问句 */
 body.figonly section .note:not(.vocab), body.figonly section p.trail-t, body.figonly section p.asub, body.figonly section p.bridge{display:block !important}
@@ -946,35 +935,35 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
 <div class="wrap" id="found">
 <div class="foundbox">
-  <div class="ft">开场：真正查清的 19 处</div><div class="flegend"><span class="chip r">曲线判不过</span><span class="chip y">张量级越线 / 待定</span><span class="chip g">机制，曲线上看不出</span><span class="fnote">　r：曲线差 ÷ GPU 噪声上限，&gt;2 判不过（<a href="#s3-3">§3.3</a>）；R：离 FP64 的距离之比（<a href="#s4-2">§4.2</a>）；「…」看细数</span></div>
-  <table class="t9 ftab"><thead><tr><th>查出来的现象</th><th>影响</th><th>在哪讲</th></tr></thead><tbody>
+  <div class="ft">开场：真正查清的 19 处<span class="fnote" style="float:right;font-weight:400;margin:0;padding-top:4px">读法：先只看浅蓝底的分组标题。R：离 FP64 的距离之比（<a href="#s4-2">§4.2</a>）；r：曲线上的差 ÷ GPU 自己的噪声上限，超过 2 判不过（<a href="#s3-3">§3.3</a>）；格：末位差几格（<a href="#s5-5">§5.5</a> 折叠）。</span></div>
+  <table class="t9 ftab"><thead><tr><th>查出来的现象</th><th>影响多大</th><th>在哪讲</th></tr></thead><tbody>
 <tr class="fgrp"><td colspan="3"><b>写的，不是生效的</b>　<span>3 处</span></td></tr>
-<tr><td class="fph"><b>权重衰减：两个默认值打架</b><details class="fmore"><summary>…</summary><span class="fdet">权重衰减：GPU 框架模板里两个默认值分了家，优化器写 0.1、调度器写 0.033，调度器每步覆盖。<br>实际生效 0.033，0.1 一步没用上：差 3 倍；GPU↔TPU 曲线上看不出</span></details></td><td class="fimp"><span class="chip g">实际 0.033，写的 0.1</span></td><td><a href="#s2-3">§2.3</a></td></tr>
-<tr><td class="fph"><b>路由回放的配置被悄悄忽略</b><details class="fmore"><summary>…</summary><span class="fdet">「存下路由、反向不重选」，配错一种重算策略就被悄悄忽略。<br>平均 2.4% 的 token（一个词或词的一块）按另一套路由算梯度：最多 3.05%；参数范数 r 4.56，存下路由后 2.27</span></details></td><td class="fimp"><span class="chip r">2.4% token 换了路由</span></td><td><a href="#s2-3">§2.3 折叠</a></td></tr>
-<tr><td class="fph"><b>TF32 开关说的不算</b><details class="fmore"><summary>…</summary><span class="fdet">TF32 开关说的不算：只关 PyTorch 的，另一条路照样走 TF32；设环境变量全关了，开关读回来反倒是「开」。<br>离 FP64：只关 PyTorch 的 2.94e-4，全关 1.15e-6：FP32 矩阵乘离 FP64（64 位双精度，当靶心用）的距离；全关是设 <code>NVIDIA_TF32_OVERRIDE=0</code>；GPU↔TPU 曲线上看不出</span></details></td><td class="fimp"><span class="chip g">离 FP64 差约 250 倍</span></td><td><a href="#s5-5">§5.5 折叠</a></td></tr>
+<tr><td>权重衰减：GPU 框架模板里两个默认值分了家，优化器写 0.1、调度器写 0.033，调度器每步覆盖</td><td class="fimp">实际生效 0.033，0.1 一步没用上<details class="fmore"><summary>…</summary>：差 3 倍；GPU↔TPU 曲线上看不出</details></td><td><a href="#s2-3">§2.3</a></td></tr>
+<tr><td>「存下路由、反向不重选」，配错一种重算策略就被悄悄忽略</td><td class="fimp">平均 2.4% 的 token（一个词或词的一块）按另一套路由算梯度<details class="fmore"><summary>…</summary>：最多 3.05%；参数范数 r 4.56，存下路由后 2.27</details></td><td><a href="#s2-3">§2.3 折叠</a></td></tr>
+<tr><td>TF32 开关说的不算：只关 PyTorch 的，另一条路照样走 TF32；设环境变量全关了，开关读回来反倒是「开」</td><td class="fimp">离 FP64：只关 PyTorch 的 2.94e-4，全关 1.15e-6<details class="fmore"><summary>…</summary>：FP32 矩阵乘离 FP64（64 位双精度，当靶心用）的距离；全关是设 <code>NVIDIA_TF32_OVERRIDE=0</code>；GPU↔TPU 曲线上看不出</details></td><td><a href="#s5-5">§5.5 折叠</a></td></tr>
 <tr class="fgrp"><td colspan="3"><b>在哪儿舍、怎么舍</b>　<span>6 处</span></td></tr>
-<tr><td class="fph"><b>GPU 张量核每 16 项抹零</b><details class="fmore"><summary>…</summary><span class="fdet">GPU 张量核每 16 个乘积抹一次零。<br>长 65,536 的求和朝零偏 3.1e-4（相对）：合成输入；同一次求和越长越偏</span></details></td><td class="fimp"><span class="chip g">长求和朝零偏 3.1e-4</span></td><td><a href="#s5-2">§5.2</a></td></tr>
-<tr><td class="fph"><b>4→8 设备：舍 1 次变 6 次</b><details class="fmore"><summary>…</summary><span class="fdet">4 个设备上验过的程序，换到 8 个设备，一次求和从舍 1 次变成舍 6 次。<br>那批投影离 FP64 是 GPU 的 1.41 倍：TPU 2.35e-3，GPU 1.66e-3（R 1.41）；代码一行没改</span></details></td><td class="fimp"><span class="chip y">GPU 的 1.41 倍</span></td><td><a href="#s5-3">§5.3</a></td></tr>
-<tr><td class="fph"><b>名义 FP32 的输出头只算一遍 BF16</b><details class="fmore"><summary>…</summary><span class="fdet">名义 FP32 的输出头，在 TPU 默认精度下只算一遍 BF16；第 1 步看不出。<br>前 300 步主 loss r 7.32，换 high 档 1.03：权重离开格点后 logits 误差是真 FP32 的约 5000 倍（本课复算：1.9e-3 对 3.7e-7，在模拟离格 10 步的权重上测）</span></details></td><td class="fimp"><span class="chip r">主 loss r 7.32</span></td><td><a href="#s5-5">§5.5</a></td></tr>
-<tr><td class="fph"><b>TPU 默认 exp / log 图快不图准</b><details class="fmore"><summary>…</summary><span class="fdet">TPU 默认的 exp、log 图快不图准。<br>v5p 上 exp 最多差 105 格（GPU ≤ 2 格）：log 62 格；单算子离 FP64 最多是 GPU 的 8.68 倍；GPU↔TPU 曲线上看不出</span></details></td><td class="fimp"><span class="chip g">exp 最多差 105 格</span></td><td><a href="#s5-5">§5.5 折叠</a></td></tr>
-<tr><td class="fph"><b>常数 log₂e 被跟着舍成 BF16</b><details class="fmore"><summary>…</summary><span class="fdet">一个 Python 常数（log₂e）跟着 BF16 的 q 一起被舍。<br>注意力 logits 整体放大 1.8e-3</span></details></td><td class="fimp"><span class="chip y">logits 放大 1.8e-3</span></td><td><a href="#s5-5">§5.5 折叠</a></td></tr>
-<tr><td class="fph"><b>MTP 梯度舍入前两边系数不同</b><details class="fmore"><summary>…</summary><span class="fdet">MTP 头的梯度舍成 BF16 之前，两边乘的系数不同（GPU ×0.1，TPU ×0.1 再除以 token 数）。<br>1000 步 MTP 偏到尺子的 3.02–4.28 倍：正确词那一项挤在一个 BF16 格距里，两边舍的方向相反；诊断已定位（TPU 改在 GPU 的尺度上舍，回到 0.15–0.68 倍）；修法定了、还没收尾</span></details></td><td class="fimp"><span class="chip r">偏到尺子 3–4 倍</span></td><td><a href="#mtp-head">§5.5 折叠</a></td></tr>
+<tr><td>GPU 张量核每 16 个乘积抹一次零</td><td class="fimp">长 65,536 的求和朝零偏 3.1e-4（相对）<details class="fmore"><summary>…</summary>：合成输入；同一次求和越长越偏</details></td><td><a href="#s5-2">§5.2</a></td></tr>
+<tr><td>4 个设备上验过的程序，换到 8 个设备，一次求和从舍 1 次变成舍 6 次</td><td class="fimp">那批投影离 FP64 是 GPU 的 1.41 倍<details class="fmore"><summary>…</summary>：TPU 2.35e-3，GPU 1.66e-3（R 1.41）；代码一行没改</details></td><td><a href="#s5-3">§5.3</a></td></tr>
+<tr><td>名义 FP32 的输出头，在 TPU 默认精度下只算一遍 BF16；第 1 步看不出</td><td class="fimp">前 300 步主 loss r 7.32，换 high 档 1.03<details class="fmore"><summary>…</summary>：权重离开格点后 logits 误差是真 FP32 的约 5000 倍（本课复算：1.9e-3 对 3.7e-7，在模拟离格 10 步的权重上测）</details></td><td><a href="#s5-5">§5.5</a></td></tr>
+<tr><td>TPU 默认的 exp、log 图快不图准</td><td class="fimp">v5p 上 exp 最多差 105 格（GPU ≤ 2 格）<details class="fmore"><summary>…</summary>：log 62 格；单算子离 FP64 最多是 GPU 的 8.68 倍；GPU↔TPU 曲线上看不出</details></td><td><a href="#s5-5">§5.5 折叠</a></td></tr>
+<tr><td>一个 Python 常数（log₂e）跟着 BF16 的 q 一起被舍</td><td class="fimp">注意力 logits 整体放大 1.8e-3</td><td><a href="#s5-5">§5.5 折叠</a></td></tr>
+<tr><td>MTP 头的梯度舍成 BF16 之前，两边乘的系数不同（GPU ×0.1，TPU ×0.1 再除以 token 数）</td><td class="fimp">1000 步 MTP 偏到尺子的 3.02–4.28 倍<details class="fmore"><summary>…</summary>：正确词那一项挤在一个 BF16 格距里，两边舍的方向相反；诊断已定位（TPU 改在 GPU 的尺度上舍，回到 0.15–0.68 倍）；修法定了、还没收尾</details></td><td><a href="#mtp-head">§5.5 折叠</a></td></tr>
 <tr class="fgrp"><td colspan="3"><b>编译器替你省掉的舍入</b>　<span>2 处</span></td></tr>
-<tr><td class="fph"><b>RMSNorm 的舍入在 32K 被删</b><details class="fmore"><summary>…</summary><span class="fdet">RMSNorm scale 那次「舍成 BF16」：4K 程序里在，32K 程序里 8 个全被删。<br>1000 步主 loss r 7.8，不过：二分时只补这一处降到尺子的 0.54 倍，补别处的都还在 28 倍左右</span></details></td><td class="fimp"><span class="chip r">主 loss r 7.8</span></td><td><a href="#s5-4">§5.4</a></td></tr>
-<tr><td class="fph"><b>三份梯度相加，舍的次数不同</b><details class="fmore"><summary>…</summary><span class="fdet">三份梯度相加，两边舍的次数不一样。<br>主 loss 待定（r 1.55），残余没定责：第 551–1000 步对 GPU 16 份均值偏 ＋9.4e-6，照 GPU 写法全补上还剩 ＋6.9e-6；被省是推断</span></details></td><td class="fimp"><span class="chip y">r 1.55，残余待定</span></td><td><a href="#s9-1">§9.1</a></td></tr>
+<tr><td>RMSNorm scale 那次「舍成 BF16」：4K 程序里在，32K 程序里 8 个全被删</td><td class="fimp">1000 步主 loss r 7.8，不过<details class="fmore"><summary>…</summary>：二分时只补这一处降到尺子的 0.54 倍，补别处的都还在 28 倍左右</details></td><td><a href="#s5-4">§5.4</a></td></tr>
+<tr><td>三份梯度相加，两边舍的次数不一样</td><td class="fimp">主 loss 待定（r 1.55），残余没定责<details class="fmore"><summary>…</summary>：第 551–1000 步对 GPU 16 份均值偏 ＋9.4e-6，照 GPU 写法全补上还剩 ＋6.9e-6；被省是推断</details></td><td><a href="#s9-1">§9.1</a></td></tr>
 <tr class="fgrp"><td colspan="3"><b>一个专家的梯度大得离谱</b>　<span>2 处</span></td></tr>
-<tr><td class="fph"><b>第 1 步一个专家的梯度差最远</b><details class="fmore"><summary>…</summary><span class="fdet">第 1 步，一个专家的梯度差得最远：TPU 的专家矩阵乘算错了吗？。<br>差距是全部张量合起来的约 80 倍：第 1 步 TPU 对 GPU 的 rel_L2，比到的 50 个张量合起来 1.28e-3，这个专家的梯度 0.102；是不是算错，<a href="#s4-3">§4.3</a> 揭晓</span></details></td><td class="fimp"><span class="chip y">整体的约 80 倍</span></td><td><a href="#s4-3">§4.3</a></td></tr>
-<tr><td class="fph"><b>视觉塔 q、k 梯度也越线</b><details class="fmore"><summary>…</summary><span class="fdet">视觉塔自己不选专家，q、k 的梯度照样越线。<br>R 1.21–1.53，越过 1.2：原因跟上一行是同一件事（<a href="#s4-3">§4.3</a> 折叠）</span></details></td><td class="fimp"><span class="chip y">R 1.21–1.53</span></td><td><a href="#vit-flip">§4.3 折叠</a></td></tr>
+<tr><td>第 1 步，一个专家的梯度差得最远：TPU 的专家矩阵乘算错了吗？</td><td class="fimp">差距是全部张量合起来的约 80 倍<details class="fmore"><summary>…</summary>：第 1 步 TPU 对 GPU 的 rel_L2，比到的 50 个张量合起来 1.28e-3，这个专家的梯度 0.102；是不是算错，<a href="#s4-3">§4.3</a> 揭晓</details></td><td><a href="#s4-3">§4.3</a></td></tr>
+<tr><td>视觉塔自己不选专家，q、k 的梯度照样越线</td><td class="fimp">R 1.21–1.53，越过 1.2<details class="fmore"><summary>…</summary>：原因跟上一行是同一件事（<a href="#s4-3">§4.3</a> 折叠）</details></td><td><a href="#vit-flip">§4.3 折叠</a></td></tr>
 <tr class="fgrp"><td colspan="3"><b>两个案例，一个编译器 bug</b>　<span>3 处</span></td></tr>
-<tr><td class="fph"><b>300 步后 TPU 的 loss 偏低</b><details class="fmore"><summary>…</summary><span class="fdet">TPU 的主 loss 三百步以后平均比 GPU 低约 1.7e-4：TPU 算错了吗？。<br>第 301–1000 步带符号均值 −1.66e-4（相对）：对一份 GPU 基线；第 1000 步参数范数多涨 2.1e-2（绝对差，参数范数约 3042）。答案在一个谁都没怀疑的地方</span></details></td><td class="fimp"><span class="chip r">−1.66e-4</span></td><td><a href="#s七">第七节</a></td></tr>
-<tr><td class="fph"><b>DDP 与 FSDP 曲线对不上</b><details class="fmore"><summary>…</summary><span class="fdet">DDP 和 FSDP 数学等价，曲线却超出噪声。<br>词嵌入梯度离 FP64 是 GPU 的 3.62 倍：纯数据并行 1.51e-2，GPU 4.17e-3（R 3.62）；全出在 39 个词上</span></details></td><td class="fimp"><span class="chip r">GPU 的 3.62 倍</span></td><td><a href="#s八">第八节</a></td></tr>
-<tr><td class="fph"><b>开一个 FP32 开关，梯度凭空没了</b><details class="fmore"><summary>…</summary><span class="fdet">一个 FP32 开关打开，一块梯度凭空没了。<br>r 冲到 611</span></details></td><td class="fimp"><span class="chip r">r 611</span></td><td><a href="#s8-2">§8.2</a></td></tr>
-<tr class="fgrp"><td colspan="3"><b>TPU 程序和编译器自己出的错</b>　<span>3 处</span></td></tr>
-<tr><td class="fph"><b>同一程序复跑 92 次，2 次分开</b><details class="fmore"><summary>…</summary><span class="fdet">同一份程序、同样的输入，复跑 92 次有 2 次在某一步分开：TPU 复跑不是逐位的吗？。<br>梯度范数只差相对 4e-7，曲线看不出：分开那一步；没报错；根子在一个自写内核只等「读完」、不等「写完」；修好的代价：每步慢约 0.1%</span></details></td><td class="fimp"><span class="chip y">差 4e-7，是竞争</span></td><td><a href="#s10-3">§10.3</a></td></tr>
-<tr><td class="fph"><b>只改专家切法，随机出 NaN</b><details class="fmore"><summary>…</summary><span class="fdet">只改专家权重的切法，同一份程序、同样的输入，参数在随机的一步变 NaN，学习率为 0 的第 0 步也坏，有时只悄悄分叉。<br>复跑不逐位，严重时 NaN：没报错；根子在编译器：一条融合内核往 SMEM 写值，下一条读它，读抢在写完之前；编译器已知问题，当前稳定版实测仍在；规避：关掉小标量跨指令进 SMEM，步时约 0.03%</span></details></td><td class="fimp"><span class="chip r">复跑不逐位 / NaN</span></td><td><a href="#s10-3">§10.3</a></td></tr>
-<tr><td class="fph"><b>一层路由梯度少了约 5%</b><details class="fmore"><summary>…</summary><span class="fdet">总梯度范数只差 9e-6，一层路由的梯度却少了约 5%：梯度是怎么丢的？。<br>那层路由权重的梯度只剩 0.948 倍：反向靠「两个数相等」找位置，编译器重算出的那份末位变了（推断），约 5% 的位置对不上；开关修好，代价：每步慢约 2%</span></details></td><td class="fimp"><span class="chip r">只剩 0.948 倍</span></td><td><a href="#s10-4">§10.4</a></td></tr>
+<tr><td>TPU 的主 loss 三百步以后平均比 GPU 低约 1.7e-4：TPU 算错了吗？</td><td class="fimp">第 301–1000 步带符号均值 −1.66e-4（相对）<details class="fmore"><summary>…</summary>：对一份 GPU 基线；第 1000 步参数范数多涨 2.1e-2（绝对差，参数范数约 3042）。答案在一个谁都没怀疑的地方</details></td><td><a href="#s七">第七节</a></td></tr>
+<tr><td>DDP 和 FSDP 数学等价，曲线却超出噪声</td><td class="fimp">词嵌入梯度离 FP64 是 GPU 的 3.62 倍<details class="fmore"><summary>…</summary>：纯数据并行 1.51e-2，GPU 4.17e-3（R 3.62）；全出在 39 个词上</details></td><td><a href="#s八">第八节</a></td></tr>
+<tr><td>一个 FP32 开关打开，一块梯度凭空没了</td><td class="fimp">r 冲到 611</td><td><a href="#s8-2">§8.2</a></td></tr>
+<tr class="fgrp"><td colspan="3"><b>TPU 程序和编译器自己出的错：参照不稳，后面的比较都不作数</b>　<span>3 处</span></td></tr>
+<tr><td>同一份程序、同样的输入，复跑 92 次有 2 次在某一步分开：TPU 复跑不是逐位的吗？</td><td class="fimp">梯度范数只差相对 4e-7，曲线看不出<details class="fmore"><summary>…</summary>：分开那一步；没报错；根子在一个自写内核只等「读完」、不等「写完」；修好的代价：每步慢约 0.1%</details></td><td><a href="#s10-3">§10.3</a></td></tr>
+<tr><td>只改专家权重的切法，同一份程序、同样的输入，参数在随机的一步变 NaN，学习率为 0 的第 0 步也坏，有时只悄悄分叉</td><td class="fimp">复跑不逐位，严重时 NaN<details class="fmore"><summary>…</summary>：没报错；根子在编译器：一条融合内核往 SMEM 写值，下一条读它，读抢在写完之前；编译器已知问题，当前稳定版实测仍在；规避：关掉小标量跨指令进 SMEM，步时约 0.03%</details></td><td><a href="#s10-3">§10.3</a></td></tr>
+<tr><td>总梯度范数只差 9e-6，一层路由的梯度却少了约 5%：梯度是怎么丢的？</td><td class="fimp">那层路由权重的梯度只剩 0.948 倍<details class="fmore"><summary>…</summary>：反向靠「两个数相等」找位置，编译器重算出的那份末位变了（推断），约 5% 的位置对不上；开关修好，代价：每步慢约 2%</details></td><td><a href="#s10-4">§10.4</a></td></tr>
   </tbody></table>
-  <p class="fnote">19 处出自三次迁移和混元 4（最后三行：一行内部配置、两行长上下文配置）。另有七十来处改动、一份程序被省的舍入 272 处，多数盖不过噪声。</p>
+  <p class="fnote">上面 19 处是三次迁移和混元 4 里真正查清的（最后三行：编译器那行出自一个内部配置，另两行出自一套长上下文配置）；后两次迁移另改了七十来处、被省的舍入一份程序 272 处，多数盖不过噪声。「…」看细数。</p>
 </div>
 </div>
 <section id="s一"><div class="wrap"><div class="stn"><span class="badge">第 一 节</span><h2>什么叫对齐</h2></div>
@@ -9032,12 +9021,12 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="aw"><span class="k">形状</span>隐状态 H：4096 token × 4096 维　　输出矩阵 W：120,832 词 × 4096 维（每个词一行）</div>
   <div class="aw"><span class="k">① 前向</span>logits Z ＝ H · Wᵀ　→　4096 token × 120,832 词　<em>（每个分数是 token 向量和一个词那一行的点积，沿 4096 维求和）</em></div>
   <div class="aw"><span class="k">② loss</span>p ＝ softmax(Z) 逐 token；loss ＝ 对所有 token 平均的 −log p<sub>正确词</sub></div>
-  <div class="aw"><span class="k">③ 求导</span>dZ<sub>t,v</sub> ＝ (p<sub>t,v</sub> − [v 是正确词]) ÷ token 数　<em>（正确词一项为负，等于 p − 1；其余十二万多项就是各自的概率，是很小的正数；负的那项正好等于其余之和，整行加起来精确为 0）</em></div>
+  <div class="aw"><span class="k">③ 求导</span>dZ<sub>t,v</sub> ＝ (p<sub>t,v</sub> − [v 是正确词]) ÷ token 数　<em>（正确词一项接近 −1，其余十二万多项是很小的正数，整行加起来精确为 0）</em></div>
   <div class="af long">dH ＝ dZ · W　　dH<sub>t,j</sub> ＝ Σ<sub>v＝1…120,832</sub> dZ<sub>t,v</sub> · W<sub>v,j</sub></div>
   <p class="asub">大白话：dH 的每个数，都要把 12 万个小数加成一个数。<b>十二万项的求和只在这一步</b>：输出头反向，把梯度传回隐状态（dgrad）。</p>
   <details class="foldfig"><summary><b>为什么偏偏是这一次求和，另外两处为什么没有十二万项</b></summary>
   <div class="acases">
-    <div><b>为什么这次求和最容易出事</b><br>一项负数（正确词的 p − 1），十二万项小正数，二者大小相等，要加出一个很小的结果：大量抵消。每项截掉一点、小项整个被舍掉，相对结果都不小；五万八千多个从没出现过的词，概率越压越小，正是最容易被吞的那批。</div>
+    <div><b>为什么这次求和最容易出事</b><br>一项接近 −1，十二万项小正数，要加出一个很小的结果：大量抵消。每项截掉一点、小项整个被舍掉，相对结果都不小；五万八千多个从没出现过的词，概率越压越小，正是最容易被吞的那批。</div>
     <div><b>另外两处没有十二万项</b><br>输出矩阵自己的梯度 dW ＝ dZᵀ · H，收缩的是 token 那一维（4096 项）。输入词嵌入是查表，反向按 token 编号把梯度加回对应行（第八节），不沿词表求和。</div>
   </div>
   </details>
@@ -12755,22 +12744,6 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
     <li><b>第 1 步一样、后面分开，不一定是 bug</b>：把 all-reduce 交给 SparseCore（芯片上的专用小核），第 1 步 loss 逐位不变，可 14 个专家权重的梯度变了，更新以后第 2 步起分开；300 步 r 1.03。一次集合通信换一条硬件路径，就能造出这个现象。</li>
     <li><b>编译器重算出来的那一份，末位不保证跟原来一样</b>（<a href="topic-04.html#s2-5b">专题四 §2.5b</a> 讲过重算的逐位不一致，这里是它的又一个受害者）：显存紧时编译器会把一段计算克隆一份到反向里重算。案例 18 里，原来那块是多输出融合（顺带算了一个归约），克隆出的是单输出融合，编译出来是另一颗 kernel，切块也不同（窗口 416 行对 410 行）；据推断累加顺序跟着变，末位就可能不同。只进乘法时它只是末位舍入；要是反向靠「两个浮点数相等」找位置，就会静默丢梯度（<a href="#s10-4">§10.4</a> 坑表「反向靠浮点相等找位置」）。</li>
   </ul></details>
-  <details class="foldfig"><summary><b>做性能优化时，哪种改动逐位、哪种不逐位</b>：混元 4 稀疏注意力长上下文调优里攒下的规律</summary>
-  <p>上面量的是对齐时会碰到的改动。对齐做完、转去 TPU 上做性能优化，又攒下一批实测：混元 4 稀疏注意力的长上下文配置，两种并行切法，每一格都在同一个作业里背靠背跑 10 步，逐步比 loss 和梯度范数的每一位。一句话：<b>逐位是编译出来的那份程序的性质，不是源码改动的性质。</b></p>
-  <table class="t9"><thead><tr><th>改动的样子</th><th>结果</th><th>例子</th></tr></thead><tbody>
-  <tr><td>只搬数据、只换执行时机：每一次求和的成员、顺序、舍入点都没变</td><td>逐位</td><td>打分核的分块从 256×2048 换成 1024×1024：每个点积在 128 维里一次算完，分块只决定哪些行和列一起算；KV 打包从三趟改成一趟；换一种收集方式，省掉整段重排的拷贝；把一次 reduce-scatter 挪早（逐位，但更慢）</td></tr>
-  <tr><td>换了求和的算法、分组，或换了在哪儿求和</td><td>不逐位，舍入点不增不删</td><td>反向那次 BF16 reduce-scatter 换了从哪张卡开始加：第 0 步梯度范数差约 1e-2，可三种写法离 FP32 真值一样远，不是算错；反向改回原路就逐位。换掉 SparseCore 上 reduce-scatter 的算法：约 2e-3</td></tr>
-  <tr><td>编译器的融合或代数改写变了</td><td>不逐位，舍入点有增删</td><td>视觉塔改成循环（scan）：循环体里 GELU 融进矩阵乘的 FP32 输出，少舍一次；像素除以 255 被编译器改写成乘倒数，256 个值里 205 个差 1 ulp，补一次残差修正后 256 个全对、整网逐位</td></tr>
-  <tr><td>改动本身逐位，程序其余部分重新调度</td><td>有的配置逐位，有的不逐位</td><td>直方图边界去掉一次大排序：新旧两条路在整网里同时算、逐元素比，结果相同；可一种切法整网逐位，另一种不逐位。只改 SparseCore 卸载的排队上限：舍入点 0 处增删，照样不逐位</td></tr>
-  </tbody></table>
-  <p>还有两条容易判错：</p>
-  <ul>
-    <li><b>离散选择会放大</b>：top-k 选词、MoE 路由，能把舍入级的差翻成「选了别的」。视觉塔改循环那次，合成选择下第 0 步 loss 一样，随机初始化的真实选择下第 0 步就不同。这是 <a href="#fig-ongrid">§6.3「第 1 步逐位相同，不等于开关没用」</a> 的另一面：那边差藏着看不见，这边差被一下子放大。</li>
-    <li><b>同一份产物复跑不逐位，不归上面这几类</b>：那是 bug（<a href="#s10-3">§10.3</a>）。性能对比里的不逐位，先证明两边各自复跑逐位，再谈差多少；拿来比的噪声也只能用只改调度、自己复跑逐位的程序造，不能拿带竞争的复跑造。</li>
-  </ul>
-  <p>所以 <a href="#s10-3">§10.3</a> 声明表里「会改变融合、分块的性能改动」要细看：分块以后一次求和仍在一块里做完的，照样逐位；只改调度的开关，也可能不逐位。<b>每个配置都要实测</b>；开关关着时，还要证明编译出的程序跟改之前逐字节相同。</p>
-  <details class="figsrc"><summary>出处与口径</summary><p>📌 实测（混元 4 稀疏注意力长上下文配置，TPU v7x；每格同一作业 10 步，「逐位」指 loss、梯度范数、原始梯度范数、索引器 loss 每步每位相同；三种写法离 FP32 真值的比较是单主机 8 路上下文并行的单测）。</p><p>⚠️ 「程序其余部分重新调度」那一行，机制只查到「程序变了」，没有逐算子钉到是哪一处求和（推断）。</p></details>
-  </details>
   <details class="foldfig"><summary><b>这把尺子能抓多小</b>：故意埋 bug 扫大小（图）</summary>
   <p><b>这把尺子能抓多小？</b>反过来故意埋 bug、扫大小：学习率偏大 1e-4 就抓得到，偏 3e-5 以下跟重跑分不开。也有尺子量不出来的：</p>
 <figure class="fbox fwide" id="fig-sens"><svg viewBox="0 0 1400 626" width="100%" role="img" aria-label="两块。左块是对数对数图：横轴是故意埋的 bug 有多大，纵轴是 300 步曲线的 r。蓝线是学习率偏大，1e-4 时 r 4.1，之后每大十倍 r 也大十倍；3e-5 和 1e-5 时 r 只有 1.06 和 1.21，跟纯噪声分不开。橙色实线是 MTP loss 的权重偏大：对主 loss 的影响要到 1e-2 才显出来（r 6.2），可记下的 MTP loss 本身 1e-3 时 r 就是 50。右块五根横条：五个动了精度的改动跑满 1000 步，r 1.64、1.37、1.06、1.07、0.97，都没超过纯噪声最大值 1.82。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
@@ -13493,7 +13466,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <div class="note"><span class="t">自写内核的一条规矩</span>
   凡是对同一个目的地多次写、或者写完紧接着读，都要等「写完成」。见到每一对 start／wait，问一句：<b>等的是读，还是写？</b>对错靠「时序一般来得及」成立的写法，一律按 bug 处理。</div>
   <details class="foldfig"><summary><b>按调查顺序：怎么从一位之差查到那一对 start／wait</b>；统计口径；验收门槛</summary>
-  <p>配置：开稀疏注意力的 256K／64K 长上下文（<a href="topic-09.html#s11-1">专题九第十一、十二节</a>那套稀疏注意力配置），v7x 128 个设备，同一份产物 24 步复跑。256K 那次第 16 步裁剪前梯度范数 9.1164389 对 9.1164427；那一步前向 loss 全部逐位，下一步起才分开；没 NaN。</p>
+  <p>配置：开稀疏注意力的 256K／64K 长上下文（<a href="topic-09.html#s6-1">专题九第十一、十二节</a>那套稀疏注意力配置），v7x 128 个设备，同一份产物 24 步复跑。256K 那次第 16 步裁剪前梯度范数 9.1164389 对 9.1164427；那一步前向 loss 全部逐位，下一步起才分开；没 NaN。</p>
   <ol>
     <li><b>钉在同一个切片、同样的机器映射重跑</b>：复现不出。不是确定性的程序缺陷（那种会随程序稳定复现），是偶发。</li>
     <li><b>加跨运行指纹</b>（每步、每个设备、每个参数叶，把各自的数按位模式当 32 位整数加起来，外加一个按位置加权的和，当一个指纹；这次的指纹算在训练步里，是改过程序的诊断版，不进验收；不改训练程序、另起一个程序读步间状态的版本还没合进共享分支），256K 跑 8 份 × 300 步，碰上一次。逐叶看：反传最先经过的输出头、MTP、最后一层都逐位；起点定到稀疏注意力反向的 dq／dKV 那条路。落到「把 dKV 的部分行加回累加器」那一步，是下一步读代码推出来的。</li>
@@ -13707,7 +13680,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <tr><td>把工具和结论混在一起</td><td>通用文档里夹着某个模型的数字，换模型时没人敢删</td><td>工具目录只放方法</td></tr>
   </tbody></table></details>
   <details class="foldfig"><summary><b>修法里要排先后时</b>：用真实依赖或空内核，不靠 optimization_barrier</summary>
-  <p>要排先后，用真实的数据依赖，做不到就让后一步的一个输入过一道空内核；optimization_barrier 不拿来排先后，三级次序和实测见<a href="topic-09.html#s12-2">专题九 §12.2</a>。跟数值有关的只有一句：空内核会挡住跨它的融合，加完要重新验数值。第八节修法里那道屏障是靠上卡结果验过的（r 0.98、golden 重跑逐位），它在最终程序里还在不在，本课没有核。</p>
+  <p>要排先后，用真实的数据依赖，做不到就让后一步的一个输入过一道空内核；optimization_barrier 不拿来排先后，三级次序和实测见<a href="topic-09.html#s14-2">专题九 §14.2</a>。跟数值有关的只有一句：空内核会挡住跨它的融合，加完要重新验数值。第八节修法里那道屏障是靠上卡结果验过的（r 0.98、golden 重跑逐位），它在最终程序里还在不在，本课没有核。</p>
   <p class="codeline"><a class="codelink" href="https://github.com/yangwhale/janus/blob/9bd374da024114feab5b3e6c0f47ebbc012807d9/docs/guide/06-debugging.md">代码：排查指南「要排先后：用空的 Pallas／Mosaic 内核接真实依赖」</a></p></details>
   <details class="foldfig"><summary><b>第二次迁移：哪些原样带过去省了时间，哪些是新的</b></summary>
   <ul>
