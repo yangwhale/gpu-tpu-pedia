@@ -762,6 +762,8 @@ body.figonly section .note:not(.vocab), body.figonly section p.bridge, body.figo
 .trail-t{font-size:14px;color:var(--gray);margin:16px 0 0}
 .hero:before{opacity:.12 !important}
 .hook{max-width:820px}
+.tgood .trail .tk{color:#1a73e8}
+.tgood .trail .st.end .tk{color:#188038}
 .extband{margin:56px 0 8px;padding:14px 22px;border-top:3px solid #9aa0a6;border-bottom:1px solid #dadce0;background:#f8f9fa;color:#5f6368;font-size:17px}
 .extband b{color:#3c4043;font-size:20px}
 #s八 .badge,#s九 .badge,#s十 .badge,#s十一 .badge,#s十二 .badge,#s十三 .badge,#s十四 .badge,#s十五 .badge,#s十六 .badge{background:#9aa0a6 !important}
@@ -3741,10 +3743,10 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </svg><figcaption><b>上图从上往下看条一截截变短，绿虚线是 3 倍；下图四个箭头都往右，32K 跨过了打平线。</b><span class="capmore"><br><em>每一格各对自己作业里的稠密（最后一行稠密取上一批）；台阶之间跨作业。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>实测（256K，64 片 v7x，上下文并行 16 × FSDP 8，每设备 16K token，回放公开的 Hy4 预览版真实挑选、全层蒸馏；每格稠密与稀疏同一作业，第 12–21 步中位）：同作业稠密依次 15.321（前两行）、15.303、15.433、15.403 秒（第五到八行）。第二到四行对上一行 24 步逐位；第六到八行不逐位（改了累加顺序或切法；转置开关过了两道轻检查，第十二节）；两个开关一起复跑 3 次 × 100 步逐位。最后一行三处小项分两批作业量，那一批没带稠密格，稠密取上一批同配置作业的 15.439 秒；同一产物复跑 10 次逐位。</p>
 <p>Ⓑ 同作业（关掉小标量进 SMEM 的底座）：稠密 4.706／6.118／9.079／15.403 秒，不开两个开关 4.821／4.970／5.438／6.195 秒，两个都开 4.488／4.640／5.150／5.915 秒；关这个开关本身的代价在 ±0.1% 以内。已进推荐配置（两个开关必须和关掉小标量进 SMEM 一起用）。3 倍的线按最新的 256K 稠密 15.439 秒算，差 ＝ 5.845 − 15.439 ÷ 3（本课推导）；各行倍数按各自作业的稠密，拿竖线去量第一行会差约 0.04 秒。</p></details></figure>
   <p><b>256K 同作业对稠密 2.60 倍（5.915 对 15.403 秒）；32K 1.05 倍，第一次快过稠密</b>。再加三处小项，256K 5.845 秒，约 2.64 倍（那批作业没带稠密格，稠密取上一批同配置作业）。</p>
-
+  <div class="tgood">
   <p class="trail-t">回看：这颗核一路的读数</p>
   <div class="trail"><div class="st"><div class="tq">原来的核</div><div class="tk">＝ 稠密</div><div class="tw">块稀疏一块都跳不掉</div></div><div class="ar">→</div><div class="st"><div class="tq">32K 第一版</div><div class="tk">43.4 对 4.87</div><div class="tw">毫秒，前向；主核自己搬行</div></div><div class="ar">→</div><div class="st"><div class="tq">32K 定稿</div><div class="tk">快 1.29 倍</div><div class="tw">前向＋反向，一个分片</div></div><div class="ar">→</div><div class="st"><div class="tq">256K 定稿</div><div class="tk">快 5.9 倍</div><div class="tw">前向＋反向，一个分片</div></div><div class="ar">→</div><div class="st end"><div class="tq">整模型 256K</div><div class="tk">2.60 倍</div><div class="tw">同作业；2.18 → 2.35 → 2.60</div></div></div>
-
+</div>
   <div class="note"><span class="t">省多少，看被加速的那部分占多少</span>单层快 5.9 倍，整模型只有 2.6 倍：稠密 256K 一步约 15.3 秒里，会缩的只有注意力核约 11.9 秒；就算它整体快 5.9 倍，整步也只到约 2.8 倍（本课推导：15.27 ÷（3.41 ＋ 11.86 ÷ 5.9），按较早一版 profile 的拆账）。实测 2.6，差的那点是稀疏新添的活：挑下标的索引器、等小工搬行（推断）。</div>
   <p class="bridge">整模型怎么一刀刀推到 2.60 倍、核里的先后和正确怎么保证，在延伸阅读第十三到十五节。</p>
 </div></section>

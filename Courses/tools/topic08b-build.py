@@ -115,6 +115,8 @@ body.figonly section .note:not(.vocab), body.figonly section p.bridge, body.figo
 .trail-t{font-size:14px;color:var(--gray);margin:16px 0 0}
 .hero:before{opacity:.12 !important}
 .hook{max-width:820px}
+.tgood .trail .tk{color:#1a73e8}
+.tgood .trail .st.end .tk{color:#188038}
 .extband{margin:56px 0 8px;padding:14px 22px;border-top:3px solid #9aa0a6;border-bottom:1px solid #dadce0;background:#f8f9fa;color:#5f6368;font-size:17px}
 .extband b{color:#3c4043;font-size:20px}
 #s八 .badge,#s九 .badge,#s十 .badge,#s十一 .badge,#s十二 .badge,#s十三 .badge,#s十四 .badge,#s十五 .badge,#s十六 .badge{background:#9aa0a6 !important}
