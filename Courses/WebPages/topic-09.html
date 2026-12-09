@@ -2462,7 +2462,8 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 
   <h3 id="s5-1">5.1　一颗芯片分到一整篇长文档，大家都等它</h3>
   <p class="station">半层底座、短文 · 衔接①之后</p>
-  <p>刚换到半层底座时，拿一颗芯片的 profile 跟公开模型比，读出我们的注意力核「每单位运算慢 2.3 倍」。先数这颗芯片这一步算了多少块：</p>
+  <p>刚换到半层底座时，拿一颗芯片的 profile 跟公开模型比，读出我们的注意力核「每单位运算慢 2.3 倍」——其实是我们那颗芯片分到了一整篇长文档，活多了八倍；按活折算，我们反而快 1.7 倍。<b>拿到一颗芯片的 profile，先数它干了多少活、是不是最忙的那颗，再比耗时。</b></p>
+<details class="foldfig"><summary><b>66 块对 8 块：同一步、两颗芯片各算了多少</b>（展开看图）</summary>
 <figure class="fbox fwide" id="fig-busiest"><svg viewBox="0 0 1400 526" width="100%" role="img" aria-label="只录了一颗芯片时的两组读数。本讲模型那颗芯片这一步算了 66 个注意力子块，前向 9.31 毫秒；DeepSeek V3 那颗芯片只算了 8 个子块，前向 2.37 毫秒，而它那一步最忙的设备算了 46 个。拿耗时直接比会读成我们慢；按各自执行的块和运算量折算，我们的速度约是对方的 1.7 倍，反而快。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">只录一颗芯片：它这一步算了多少块，决定了你读到什么</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">左：这颗芯片这一步算了多少个注意力子块（满因果每设备 66 个）；右：按这颗芯片自己执行的块折算的速度</text>
@@ -2502,6 +2503,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 </svg><figcaption><b>左边数活，右边算速度：活不一样多，耗时不能直接比。</b><span class="capmore"><br><em>两份 profile 都只录了设备 0。</em></span></figcaption><details class="figsrc"><summary>出处与口径</summary><p>📌 实测：两份 profile 都是进程 0 的设备 0（它对应第 0 行、上下文并行的第 0 段，是按切分规则推断的，证据较强）。用 CPU 按同一步的真实分段重放、按注意力核的剪块规则逐块数：本讲模型这颗芯片 66 个子块（那一行是一整篇 32K 文档），对方这颗 8 个，对方那一步最忙的设备 46 个；每设备满因果是 66 个（1024 × 1024 子块；一整篇 32K 文档就是满因果）。</p>
 <p>📌 实测：前向每次 9.31 对 2.37 ms；每个子块前向 68.7 对 85.9 GFLOP（两边头数、头维不同），折算 487 对 290 万亿次/秒，本讲模型约是对方的 1.7 倍。</p>
 <p>📌 实测：单芯片单测用同一组分段、按实际执行的块算，本讲模型的形状比 DeepSeek V3 的形状快 1.4–1.6 倍，并且复现了 profile 里的耗时。</p></details></figure>
+</details>
   <p>注意力的活随数据在设备之间分得不匀；所有设备每层要对一次账，<b>大家等的是最慢的那一个</b>。所以拿到一颗芯片的 profile，先数活，再问它是不是最忙的那颗。</p>
 <details class="foldfig"><summary><b>坦白：「慢 2.3 倍」是怎么读错的：分母选错了一颗芯片</b></summary>
 
