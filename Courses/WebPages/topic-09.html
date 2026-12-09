@@ -2120,6 +2120,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
   <h3 id="s4-2">4.2　小工闲着：一道屏障，快 6.9%</h3>
   <p class="station">半层底座、短文 · 站 15</p>
   <p>在优化器之前加一道屏障，告诉编译器：优化器那段的通信，别往前挪。不改任何数值。一步从 5.311 秒（第一节解剖的那一步）到 4.946 秒（单独量、跨作业；差 0.365 秒）。</p>
+<details class="foldfig"><summary><b>快在哪一段：最长的反向循环少了 351 毫秒，其余几段增减都很小</b>（展开看分段图）</summary>
 <figure class="fbox fwide" id="fig-phases"><svg viewBox="0 0 1400 576" width="100%" role="img" aria-label="一步按时间段切成五段，每段一根条，画的是加屏障以后这一段变了百分之几：往左是变短，往右是变长。反向循环是一步里最长的一段，2950.0 变 2599.4 毫秒，少了约 12%，省下的时间几乎都在这里；前向之前那段本来很短，180.1 变 114.4，少约 36% 也只是一小截；前向循环 920.8 不变；前后向之间 142.2 变 153.7，多约 8%；优化器段 1055.6 变 1094.9，多约 4%。合计 5248.7 变 4883.2 毫秒。"><defs><pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M 7 0 L 0 0 0 7" fill="none" stroke="#00000014" stroke-width="0.75"/></pattern><filter id="sh" x="-8%" y="-8%" width="118%" height="124%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#202124" flood-opacity="0.10"/></filter></defs>
 <text class="svglbl" x="0" y="22" fill="#202124" style="font-size:20.0px;font-variant-numeric:tabular-nums">快在哪一段：最长的反向循环少了 351 毫秒，其余几段增减都很小</text>
 <text class="svgsm" x="0" y="50" fill="#5f6368" style="font-size:15.0px;font-variant-numeric:tabular-nums">条长 ＝ 这一段变了百分之几（左短右长）；条的粗细 ＝ 这一段在一步里大致多长；右边是这一段的毫秒（对照 → 加屏障）</text>
@@ -2160,6 +2161,7 @@ body.figonly .peekbtn:hover{color:#1a73e8;border-color:#1a73e8}
 <p>实测：前向之前那 66 ms 是同一件事的另一半：被提前的几条优化器收集原来挡在前向之前，加屏障后挪进优化器段。</p>
 <p>显存：加屏障后正常步峰值少约 3 GiB；腾出来的空间还让另一处 all-to-all 能交给小核（只多兑现 64 ms，见下面的小表）。</p>
 <p>站 15 是屏障、all-to-all 交给小核、MoE 分支输出不重算三样叠在一起；这张图只量屏障单独一项。</p></details></figure>
+</details>
   <p>快的几乎全在反向循环：2950 → 2599 毫秒，每层 79.7 → 70.3 毫秒。可反向循环里小核的活一点没少，主核的计算也没少。少的是等。</p>
 <details class="foldfig"><summary><b>完成点为什么排得那么早</b></summary>
   <p>第一节那条第 6.1 毫秒就让主核停下的专家梯度规约也是这一类：结果到优化器才用，完成点却排得很早。完成点排在哪，是调度器在显存和重叠之间权衡出来的（推断），下面就是一个看得见的例子。</p>
