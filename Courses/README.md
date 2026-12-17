@@ -4,7 +4,7 @@
 
 ### 📖 [**在线阅读 · 课程总纲**](https://gist.higcp.com/Courses/WebPages/)
 
-### 🌐 [**English edition · course hub**](https://gist.higcp.com/Courses/WebPages/index.en.html) — Topic 2 so far
+### 🌐 [**English edition · course hub**](https://gist.higcp.com/Courses/WebPages/index.en.html) — Topics 1–7 so far
 
 > 🛠 **想知道这门课是怎么做出来的，或者照着做一门自己的课？** → [**课程构建手册**](构建手册/README.md)：理念、架构、质量保证、绘图、讲义、评审迭代、检查器、踩坑库、开工清单，附模板和脚本。
 
