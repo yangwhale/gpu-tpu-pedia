@@ -296,7 +296,7 @@ TPU 的 loss 一直低万分之一点五，查到最后**偏的是 GPU 那一次
 
 ### ⑨ [GPU→TPU 训练性能优化](https://gist.higcp.com/Courses/WebPages/topic-09.html)
 
-📖 [**课件**](https://gist.higcp.com/Courses/WebPages/topic-09.html)　📝 [**讲义（授课稿）**](https://gist.higcp.com/Courses/WebPages/topic-09-lecture.html)
+📖 [**课件**](https://gist.higcp.com/Courses/WebPages/topic-09.html)　📝 [**讲义（授课稿）**](https://gist.higcp.com/Courses/WebPages/topic-09-lecture.html)　🔭 [**外传：视觉塔**](https://gist.higcp.com/Courses/WebPages/topic-09x.html)
 
 > **不在关键路径上的，省了也白省。**
 
